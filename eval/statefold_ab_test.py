@@ -19,7 +19,7 @@ from statefold.constants import (
     STATEFOLD_SYSTEM_PROMPT,
     STUDENT_Q5_GGUF,
 )
-from statefold.schema import StateFoldOutput, estimate_tokens, extract_json_from_text
+from statefold.schema import StateFoldOutput, estimate_tokens, extract_json_from_text, validate_output
 
 
 def main():
@@ -32,7 +32,7 @@ def main():
     gguf = Path(args.gguf)
     port = 7863
     proc = subprocess.Popen(
-        [str(LLAMA_SERVER), "-m", str(gguf), "--port", str(port), "-ngl", "99", "-c", "2048", "--jinja"],
+        [str(LLAMA_SERVER), "-m", str(gguf), "--port", str(port), "-ngl", "99", "-c", "8192", "--jinja"],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
@@ -52,16 +52,17 @@ def main():
         raw_toks, fold_toks, latencies = [], [], []
         by_domain: dict[str, list[float]] = {}
 
+        schema = StateFoldOutput.model_json_schema()
         for item in items:
             raw_ctx = item["input"]["raw_context"]
             raw_t = estimate_tokens(raw_ctx)
             payload = json.dumps({
                 "messages": item["messages"][:-1],
-                "max_tokens": 350,
+                "max_tokens": 512,
                 "temperature": 0.1,
                 "reasoning_budget": 0,
                 "chat_template_kwargs": {"enable_thinking": False},
-                "response_format": {"type": "json_object"},
+                "response_format": {"type": "json_schema", "json_schema": {"name": "statefold", "strict": True, "schema": schema}},
             }).encode("utf-8")
             t0 = time.perf_counter()
             c = http.client.HTTPConnection("127.0.0.1", port, timeout=30)
@@ -71,7 +72,9 @@ def main():
             latencies.append((time.perf_counter() - t0) * 1000)
 
             try:
-                out = StateFoldOutput.model_validate(json.loads(extract_json_from_text(resp["choices"][0]["message"]["content"])))
+                if "choices" not in resp:
+                    continue
+                out = validate_output(extract_json_from_text(resp["choices"][0]["message"]["content"]))
                 ft = estimate_tokens(out.fold)
                 raw_toks.append(raw_t)
                 fold_toks.append(ft)

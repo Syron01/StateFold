@@ -27,6 +27,7 @@ from statefold.schema import (
     estimate_tokens,
     extract_json_from_text,
     format_user_prompt,
+    validate_output,
 )
 
 LLAMA_BACKEND_PORT = 7862
@@ -52,7 +53,7 @@ def _ensure_llama_running():
             "-m", str(STUDENT_Q5_GGUF),
             "--port", str(LLAMA_BACKEND_PORT),
             "-ngl", "99",
-            "-c", "4096",
+            "-c", "8192",
             "--jinja",
         ],
         stdout=subprocess.DEVNULL,
@@ -91,26 +92,42 @@ class StateFoldResponse(BaseModel):
 async def run_statefold(inp: StateFoldInput) -> StateFoldResponse:
     t0 = time.perf_counter()
     user_msg = format_user_prompt(inp)
-    payload = {
-        "messages": [
-            {"role": "system", "content": STATEFOLD_SYSTEM_PROMPT},
-            {"role": "user", "content": user_msg},
-        ],
-        "max_tokens": 350,
-        "temperature": 0.1,
-        "reasoning_budget": 0,
-        "chat_template_kwargs": {"enable_thinking": False},
-        "response_format": {"type": "json_object"},
-        "cache_prompt": True,
-    }
-    async with httpx.AsyncClient(timeout=30.0) as client:
-        resp = await client.post(f"{LLAMA_BACKEND_URL}/v1/chat/completions", json=payload)
-        resp.raise_for_status()
-        data = resp.json()
+    schema = StateFoldOutput.model_json_schema()
+    out = None
+    last_err = None
 
-    text = data["choices"][0]["message"].get("content", "")
-    js = extract_json_from_text(text)
-    out = StateFoldOutput.model_validate(json.loads(js))
+    for temp in (0.1, 0.0):
+        payload = {
+            "messages": [
+                {"role": "system", "content": STATEFOLD_SYSTEM_PROMPT},
+                {"role": "user", "content": user_msg},
+            ],
+            "max_tokens": 768,
+            "temperature": temp,
+            "reasoning_budget": 0,
+            "chat_template_kwargs": {"enable_thinking": False},
+            "response_format": {"type": "json_schema", "json_schema": {"name": "statefold", "strict": True, "schema": schema}},
+            "cache_prompt": True,
+        }
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            resp = await client.post(f"{LLAMA_BACKEND_URL}/v1/chat/completions", json=payload)
+            resp.raise_for_status()
+            data = resp.json()
+
+        text = data["choices"][0]["message"].get("content", "")
+        try:
+            out = validate_output(extract_json_from_text(text))
+            break
+        except Exception as e:
+            last_err = e
+
+    if out is None:
+        # Graceful fallback so production callers never receive 500
+        out = StateFoldOutput(
+            state=[],
+            fold=inp.raw_context[:800],
+            decision={"route": "big_llm", "tool": None, "args": {}, "confidence": 0.5, "reason": f"fallback:{last_err}"},
+        )
 
     raw_tok = estimate_tokens(inp.raw_context)
     fold_tok = estimate_tokens(out.fold)

@@ -19,7 +19,7 @@ from statefold.constants import (
     STATEFOLD_SYSTEM_PROMPT,
     STUDENT_Q5_GGUF,
 )
-from statefold.schema import StateFoldOutput, estimate_tokens, extract_json_from_text
+from statefold.schema import StateFoldOutput, estimate_tokens, extract_json_from_text, validate_output
 
 
 def run_llama_bench(gguf_path: Path) -> dict:
@@ -41,7 +41,7 @@ def run_llama_bench(gguf_path: Path) -> dict:
 
 def eval_on_dataset(gguf_path: Path, eval_path: Path, port: int = 7862, max_samples: int = 48) -> dict:
     proc = subprocess.Popen(
-        [str(LLAMA_SERVER), "-m", str(gguf_path), "--port", str(port), "-ngl", "99", "-c", "2048", "--jinja"],
+        [str(LLAMA_SERVER), "-m", str(gguf_path), "--port", str(port), "-ngl", "99", "-c", "8192", "--jinja"],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
@@ -65,15 +65,16 @@ def eval_on_dataset(gguf_path: Path, eval_path: Path, port: int = 7862, max_samp
         latencies_ms = []
         fold_tokens = []
 
+        schema = StateFoldOutput.model_json_schema()
         for item in items:
             msgs = item["messages"][:-1]
             payload = json.dumps({
                 "messages": msgs,
-                "max_tokens": 350,
+                "max_tokens": 512,
                 "temperature": 0.1,
                 "reasoning_budget": 0,
                 "chat_template_kwargs": {"enable_thinking": False},
-                "response_format": {"type": "json_object"},
+                "response_format": {"type": "json_schema", "json_schema": {"name": "statefold", "strict": True, "schema": schema}},
             }).encode("utf-8")
             t0 = time.perf_counter()
             c = http.client.HTTPConnection("127.0.0.1", port, timeout=30)
@@ -81,9 +82,11 @@ def eval_on_dataset(gguf_path: Path, eval_path: Path, port: int = 7862, max_samp
             resp = json.loads(c.getresponse().read().decode("utf-8", errors="replace"))
             c.close()
             latencies_ms.append((time.perf_counter() - t0) * 1000)
+            if "choices" not in resp:
+                continue
             text = resp["choices"][0]["message"].get("content", "")
             try:
-                out = StateFoldOutput.model_validate(json.loads(extract_json_from_text(text)))
+                out = validate_output(extract_json_from_text(text))
                 valid += 1
                 fold_tokens.append(estimate_tokens(out.fold))
                 if out.decision.route == item["output"]["decision"]["route"]:

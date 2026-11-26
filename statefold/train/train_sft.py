@@ -25,9 +25,24 @@ from statefold.constants import (
 )
 
 
+def _build_text(msgs: list[dict], add_gen_prompt: bool) -> str:
+    """Simple Gemma4-style text builder as fallback."""
+    out = ""
+    for m in msgs:
+        role = m.get("role", "user")
+        content = m.get("content", "")
+        out += f"<|turn>{role}\n{content}<turn|>\n"
+    if add_gen_prompt:
+        out += "<|turn>model\n"
+    return out
+
+
 class StateFoldSFTDataset(Dataset):
     def __init__(self, path: Path, tokenizer, max_len: int = 1536):
         self.samples = []
+        PROMPT_BUDGET = max_len * 2 // 3   # ~1024 for prompt
+        RESPONSE_BUDGET = max_len // 3     # ~512 for response
+
         for line in path.read_text(encoding="utf-8").splitlines():
             line = line.strip()
             if not line:
@@ -37,17 +52,34 @@ class StateFoldSFTDataset(Dataset):
             if len(msgs) < 2:
                 continue
             prompt_msgs = msgs[:-1]
-            full_text = tokenizer.apply_chat_template(
-                msgs, tokenize=False, add_generation_prompt=False
-            )
-            prompt_text = tokenizer.apply_chat_template(
-                prompt_msgs, tokenize=False, add_generation_prompt=True
-            )
-            full_ids = tokenizer(full_text, truncation=True, max_length=max_len, add_special_tokens=False)["input_ids"]
-            prompt_ids = tokenizer(prompt_text, truncation=True, max_length=max_len, add_special_tokens=False)["input_ids"]
-            if len(full_ids) <= len(prompt_ids):
+            response_content = msgs[-1].get("content", "")
+            if not response_content:
                 continue
-            labels = [-100] * len(prompt_ids) + full_ids[len(prompt_ids):]
+
+            try:
+                prompt_text = tokenizer.apply_chat_template(
+                    prompt_msgs, tokenize=False, add_generation_prompt=True
+                )
+            except Exception:
+                prompt_text = _build_text(prompt_msgs, add_gen_prompt=True)
+
+            try:
+                prompt_ids = tokenizer(
+                    prompt_text, truncation=True, max_length=PROMPT_BUDGET,
+                    add_special_tokens=False
+                )["input_ids"]
+                response_ids = tokenizer(
+                    response_content + "<turn|>\n", truncation=True, max_length=RESPONSE_BUDGET,
+                    add_special_tokens=False
+                )["input_ids"]
+            except Exception:
+                continue
+
+            if not response_ids:
+                continue
+
+            full_ids = prompt_ids + response_ids
+            labels = [-100] * len(prompt_ids) + response_ids
             self.samples.append({
                 "input_ids": torch.tensor(full_ids, dtype=torch.long),
                 "attention_mask": torch.ones(len(full_ids), dtype=torch.long),
@@ -119,7 +151,7 @@ def main():
         gradient_accumulation_steps=args.grad_accum,
         learning_rate=args.lr,
         lr_scheduler_type="cosine",
-        warmup_ratio=0.06,
+        warmup_steps=50,
         weight_decay=0.01,
         bf16=True,
         gradient_checkpointing=True,

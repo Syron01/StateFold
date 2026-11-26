@@ -95,9 +95,23 @@ def extract_json_from_text(text: str) -> str:
     raise ValueError("No valid JSON object found in text")
 
 
+def normalize_statefold_dict(data: dict) -> dict:
+    """Normalize minor numeric/route edge cases from GBNF-constrained JSON."""
+    if not isinstance(data, dict):
+        return data
+    dec = data.get("decision")
+    if isinstance(dec, dict):
+        conf = dec.get("confidence", 0.5)
+        if isinstance(conf, (int, float)):
+            if conf > 1.0:
+                conf = conf / 100.0 if conf <= 100.0 else 1.0
+            dec["confidence"] = round(min(1.0, max(0.0, float(conf))), 4)
+    return data
+
+
 def validate_output(json_str: str) -> StateFoldOutput:
     """JSON string'i parse edip StateFoldOutput olarak doğrula."""
-    data = json.loads(json_str)
+    data = normalize_statefold_dict(json.loads(json_str))
     return StateFoldOutput.model_validate(data)
 
 

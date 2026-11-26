@@ -63,6 +63,20 @@ MODELS = {
             "--draft-min", "2",
         ],
     },
+    "statefold-v1-q5": {
+        "label": "StateFold v1 · Ultra-Fast Context & Decision Core (Q5_K_M · 205 MB)",
+        "short": "StateFold Q5 · <300MB",
+        "path": MODELS_DIR / "statefold-v1-q5_k_m.gguf",
+        "supports_think": False,
+        "extra_args": ["--reasoning-budget", "0"],
+    },
+    "statefold-v1-q8": {
+        "label": "StateFold v1 · Ultra-Fast Context & Decision Core (Q8_0 · 298 MB)",
+        "short": "StateFold Q8 · <300MB",
+        "path": MODELS_DIR / "statefold-v1-q8_0.gguf",
+        "supports_think": False,
+        "extra_args": ["--reasoning-budget", "0"],
+    },
 }
 
 TURKISH_GRAMMAR_LOCK = (

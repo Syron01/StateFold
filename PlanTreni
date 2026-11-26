@@ -1,40 +1,10 @@
-StateFold: Şirketlerin 4 ayrı AI sistemini (Embed+VectorDB+Rerank+Decisions) tek yerel çekirdekle (<300MB VRAM, 1000+ TPS) değiştiren yeni model türü.
+# PlanTreni — StateFold v1
 
-Taban: Gemma-4 E4B → 42L→10L budama → SFT+GRPO → Q5_K GGUF
-Öğretmen: Dripfore-TurboX (42L tam, chat_app/runtime/models/dripfore-turboX.gguf)
-
-[x] Faz 0 — Şema + Dizin İskeleti
-    [x] statefold/__init__.py
-    [x] statefold/schema.py → Pydantic: StateFoldInput, StateFoldOutput, StateOp, Decision
-    [x] statefold/constants.py → Dizinler, hedefler, system prompt
-[x] Faz 1a — Veri Fabrikası Kodu
-    [x] statefold/data_factory/generate.py → Öğretmen çağrısı + 5 domain üretici
-    [x] statefold/data_factory/validators.py → 5 katmanlı kalite filtresi
-    [x] statefold/data_factory/prepare.py → Dedup + stratified split
-    [x] statefold/data_factory/prompts/ → 5 domain prompt dosyası
-[~] Faz 1b — Veri Üretimi (GPU)
-    [ ] Öğretmeni başlat → python chat_app/server.py
-    [ ] python -m statefold.data_factory.generate --domains all
-    [ ] python -m statefold.data_factory.prepare
-[ ] Faz 2 — 16K Tokenizer
-    [ ] statefold/tokenizer/build_tokenizer.py
-[ ] Faz 3 — Öğrenci Model (Budama)
-    [ ] statefold/model/build_student.py → BI analiz + SLERP + tokenizer swap
-[ ] Faz 4 — SFT Eğitimi
-    [ ] statefold/train/train_sft.py
-[ ] Faz 5 — GRPO
-    [ ] statefold/train/train_grpo.py + rewards.py
-[ ] Faz 6 — Quantize + GGUF
-    [ ] statefold/quantize/to_gguf.py
-[ ] Faz 7 — Benchmark
-    [ ] eval/statefold_benchmark.py
-[ ] Faz 8 — API + MCP
-    [ ] statefold/server/app.py + proxy.py + mcp/tool.py
-[ ] Faz 9 — GenText Studio Entegrasyon
-    [ ] chat_app/server.py güncelleme
-[ ] Faz 10 — A/B Rapor
-    [ ] eval/statefold_ab_test.py
-
-! Risk: 10 katmana budanmış E4B yeterli kapasite tutmayabilir → 12-14 katmana çık
-! Risk: GRPO kararsız olabilir → Sadece SFT ile başla
-? Açık: Veri üretimi sırasında öğretmen kalitesi → ilk 50 örneği elle kontrol et
+- [x] Faz 0: Ortam, schema (`statefold/schema.py`), sabitler (`statefold/constants.py`), git + gizli GitHub (`Syron01/StateFold`)
+- [x] Faz 1: 12 evrensel kategori veri fabrikası (539 ham -> 538 geçerli -> 514 train + 84 eval, ort. kalite 0.877)
+- [x] Faz 2: 262K -> 16K BPE tokenizer (`statefold/tokenizer/build_tokenizer.py`, 16.384 vocab, 21.202 merge)
+- [x] Faz 3: Gemma-4 E4B -> Nano 291.99M budanmış öğrenci (`statefold/model/build_student.py`, 12L, 1280H, 128 PLE)
+- [x] Faz 4-5: SFT + GRPO eğitimi (`statefold/train/train_sft.py`, `train_grpo.py`, `rewards.py`)
+- [x] Faz 6: GGUF Q8_0 (298.58 MB) & Q5_K_M (205.17 MB) — sıfır FP4 (`statefold/quantize/to_gguf.py`)
+- [x] Faz 7 & 10: Gerçek `llama-bench` + eval + A/B raporu (`reports/statefold_benchmark.json`, `reports/statefold_ab_report.json`)
+- [x] Faz 8 & 9: FastAPI (`7870`), OpenAI proxy, MCP aracı (`statefold/mcp/tool.py`), `chat_app/server.py` entegrasyonu ve canlı test

@@ -19,9 +19,9 @@ from statefold.constants import (
 )
 
 
-def _run(cmd: list[str], label: str):
+def _run(cmd: list[str], label: str, cwd: str | None = None):
     print(f"[QUANT] {label}: {' '.join(cmd)}", flush=True)
-    res = subprocess.run(cmd, capture_output=True, text=True)
+    res = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd)
     if res.returncode != 0:
         print(res.stdout[-2000:], flush=True)
         print(res.stderr[-2000:], flush=True)
@@ -44,9 +44,15 @@ def main():
     f16_out.parent.mkdir(parents=True, exist_ok=True)
     q8_out.parent.mkdir(parents=True, exist_ok=True)
 
+    llama_src_dir = CONVERT_HF_TO_GGUF.parent / "llama_src"
+    convert_script = llama_src_dir / "convert_hf_to_gguf.py"
+    if not convert_script.exists():
+        convert_script = CONVERT_HF_TO_GGUF
+        llama_src_dir = CONVERT_HF_TO_GGUF.parent
     _run(
-        [sys.executable, str(CONVERT_HF_TO_GGUF), str(hf_dir), "--outfile", str(f16_out), "--outtype", "f16"],
+        [sys.executable, str(convert_script.resolve()), str(hf_dir.resolve()), "--outfile", str(f16_out.resolve()), "--outtype", "f16"],
         "HF->F16 GGUF",
+        cwd=str(llama_src_dir),
     )
     _run([str(LLAMA_QUANTIZE), str(f16_out), str(q8_out), "Q8_0"], "F16->Q8_0")
     _run([str(LLAMA_QUANTIZE), str(f16_out), str(q5_out), "Q5_K_M"], "F16->Q5_K_M")

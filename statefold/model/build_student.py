@@ -137,9 +137,9 @@ def build_student_model(
         out_tensors[f"{p_new}.self_attn.o_proj.weight"] = g("self_attn.o_proj.weight")[:H_new, :q_out].contiguous()
         out_tensors[f"{p_new}.self_attn.q_norm.weight"] = g("self_attn.q_norm.weight")[:hdim].contiguous()
 
-        out_tensors[f"{p_new}.self_attn.k_proj.weight"] = g("self_attn.k_proj.weight", kv_donor)[:kv_out, :H_new].contiguous()
-        out_tensors[f"{p_new}.self_attn.v_proj.weight"] = g("self_attn.v_proj.weight", kv_donor)[:kv_out, :H_new].contiguous()
-        out_tensors[f"{p_new}.self_attn.k_norm.weight"] = g("self_attn.k_norm.weight", kv_donor)[:hdim].contiguous()
+        out_tensors[f"{p_new}.self_attn.k_proj.weight"] = g("self_attn.k_proj.weight", kv_donor)[:kv_out, :H_new].contiguous().clone()
+        out_tensors[f"{p_new}.self_attn.v_proj.weight"] = g("self_attn.v_proj.weight", kv_donor)[:kv_out, :H_new].contiguous().clone()
+        out_tensors[f"{p_new}.self_attn.k_norm.weight"] = g("self_attn.k_norm.weight", kv_donor)[:hdim].contiguous().clone()
 
         out_tensors[f"{p_new}.mlp.gate_proj.weight"] = g("mlp.gate_proj.weight")[:FFN_new, :H_new].contiguous()
         out_tensors[f"{p_new}.mlp.up_proj.weight"] = g("mlp.up_proj.weight")[:FFN_new, :H_new].contiguous()

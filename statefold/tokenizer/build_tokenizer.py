@@ -86,11 +86,13 @@ def build_pruned_tokenizer(
         if tid in old_id_to_tok:
             add_tok(old_id_to_tok[tid])
 
-    # Single-char tokens (ASCII + Turkish + common punctuation) in old_vocab
+    # Single-char tokens: ONLY ASCII + Turkish + Gemma space marker (▁) so byte-fallback handles rare Unicode
+    # and we reserve ~15,700 slots for real BPE merges!
+    allowed_single = set("çğıöşüÇĞİÖŞÜ\u2581")
     for t in old_id_to_tok.values():
         if len(kept_tokens) >= target_vocab:
             break
-        if len(t) == 1 and t not in kept_set:
+        if len(t) == 1 and t not in kept_set and (ord(t) < 128 or t in allowed_single):
             add_tok(t)
 
     # 2. Walk BPE merges in priority order to guarantee 100% merge closure.
