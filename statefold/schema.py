@@ -11,12 +11,10 @@ from typing import Literal
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 
-# ── Çıktı Kontratı ──────────────────────────────────────────────
-
 class StateOp(BaseModel):
     """Tek bir durum güncelleme operasyonu."""
     op: Literal["DROP", "ADD"]
-    fact: str = Field(min_length=3, max_length=250)
+    fact: str = Field(min_length=3, max_length=300)
 
 
 class Decision(BaseModel):
@@ -36,66 +34,65 @@ class Decision(BaseModel):
 class StateFoldOutput(BaseModel):
     """StateFold'un tek ileri geçişte ürettiği evrensel çıktı."""
     state: list[StateOp] = Field(default_factory=list, max_length=30)
-    fold: str = Field(min_length=5, max_length=12000)
+    fold: str = Field(min_length=8, max_length=12000)
     decision: Decision
 
     @field_validator("fold")
     @classmethod
     def fold_not_empty(cls, v: str) -> str:
         stripped = v.strip()
-        if len(stripped) < 5:
-            raise ValueError("fold must contain meaningful content (≥5 chars)")
+        if len(stripped) < 8:
+            raise ValueError("fold must contain meaningful content (>=8 chars)")
         return stripped
 
 
-# ── Girdi Kontratı ───────────────────────────────────────────────
-
 class StateFoldInput(BaseModel):
-    """StateFold'a gönderilen istek."""
+    """StateFold'a gönderilen istek (herhangi bir alan/kategori)."""
     raw_context: str = Field(min_length=1, max_length=250_000)
     query: str = Field(min_length=1, max_length=4000)
     current_state: list[str] = Field(default_factory=list)
     tools: list[str] = Field(default_factory=list)
-    domain: Literal[
-        "code", "support", "security", "finance", "document", "general"
-    ] = "general"
+    domain: str = Field(default="general", min_length=1, max_length=64)
 
-
-# ── Eğitim Verisi Kontratı ──────────────────────────────────────
 
 class TrainingSample(BaseModel):
     """Tek bir eğitim/eval örneği."""
     domain: str
     input: StateFoldInput
     output: StateFoldOutput
-    messages: list[dict]  # [{role, content}, ...] chat formatı
+    messages: list[dict]
 
-
-# ── Yardımcı Fonksiyonlar ────────────────────────────────────────
 
 def extract_json_from_text(text: str) -> str:
     """Model çıktısından ilk geçerli JSON nesnesini çıkar."""
-    text = text.strip()
-    # Markdown code block içinden
+    text = re.sub(r"<think>[\s\S]*?</think>\s*", "", text).strip()
     md = re.search(r"```(?:json)?\s*(\{[\s\S]*?\})\s*```", text)
     if md:
         return md.group(1)
-    # Doğrudan JSON
-    if text.startswith("{"):
-        # En dıştaki süslü parantez çiftini bul
+    start = text.find("{")
+    if start != -1:
         depth = 0
-        for i, ch in enumerate(text):
-            if ch == "{":
-                depth += 1
-            elif ch == "}":
-                depth -= 1
-                if depth == 0:
-                    return text[: i + 1]
-    # Metin içindeki JSON
-    m = re.search(r"\{[\s\S]*\}", text)
-    if m:
-        return m.group(0)
-    raise ValueError("No JSON object found in text")
+        in_str = False
+        esc = False
+        for i in range(start, len(text)):
+            ch = text[i]
+            if esc:
+                esc = False
+                continue
+            if ch == "\\" and in_str:
+                esc = True
+                continue
+            if ch == '"':
+                in_str = not in_str
+                continue
+            if not in_str:
+                if ch == "{":
+                    depth += 1
+                elif ch == "}":
+                    depth -= 1
+                    if depth == 0:
+                        return text[start : i + 1]
+    raise ValueError("No valid JSON object found in text")
 
 
 def validate_output(json_str: str) -> StateFoldOutput:
@@ -115,5 +112,18 @@ def try_parse_output(raw_text: str) -> tuple[StateFoldOutput | None, str | None]
 
 
 def estimate_tokens(text: str) -> int:
-    """Yaklaşık token sayısı (char/3.4 tahmini, Gemma/Qwen için makul)."""
+    """Yaklaşık token sayısı."""
     return max(1, int(len(text) / 3.4 + 0.5))
+
+
+def format_user_prompt(inp: StateFoldInput) -> str:
+    """Girdi nesnesini tek tip standart model promptuna çevir."""
+    tools_str = ", ".join(inp.tools) if inp.tools else "none"
+    state_str = json.dumps(inp.current_state, ensure_ascii=False)
+    return (
+        f"DOMAIN: {inp.domain}\n"
+        f"TOOLS: {tools_str}\n"
+        f"STATE: {state_str}\n"
+        f"<context>\n{inp.raw_context}\n</context>\n"
+        f"QUERY: {inp.query}"
+    )

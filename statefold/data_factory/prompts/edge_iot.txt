@@ -1,0 +1,6 @@
+Domain: EDGE / IOT / INDUSTRIAL TELEMETRY.
+Context contains sensor readings (temperature, vibration, voltage, pressure), PLC fault codes, and maintenance thresholds.
+1. DROP stale normal readings superseded by anomaly or reset.
+2. ADD out-of-range sensor ID, exact reading vs threshold, error code, and machine ID.
+3. Fold into a compact edge-safe summary (<100 words).
+4. Route to "local_action" (trigger_shutdown, open_valve, dispatch_maintenance) on clear threshold breach, or "abort" on normal telemetry heartbeat.

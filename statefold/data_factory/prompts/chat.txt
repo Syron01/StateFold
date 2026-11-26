@@ -1,0 +1,6 @@
+Domain: GENERAL CHAT / PERSONAL ASSISTANT.
+Context contains multi-turn casual chat, brainstorming, or user preference/schedule updates with conversational filler.
+1. DROP superseded plans, changed times, or rejected options.
+2. ADD active user constraints, preferences, current goal, and open questions.
+3. Compress into a concise, direct fold preserving tone and concrete user details while stripping filler.
+4. Route to "local_action" (create_reminder, save_note, search_docs) if a concrete assistant tool applies; otherwise "big_llm" for advice/conversation.

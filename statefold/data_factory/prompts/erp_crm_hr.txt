@@ -1,0 +1,6 @@
+Domain: ERP / CRM / HR / OPERATIONS.
+Context contains CRM deal updates, ERP warehouse stock transfers, HR policy/leave changes, or multi-step workflow records.
+1. DROP old deal stage, old warehouse quantity, or superseded approval status.
+2. ADD latest owner, exact quantities, updated SLA/dates, and approval status.
+3. Fold into an exact operational record preserving IDs, amounts, dates, and action owner.
+4. Route to "local_action" (update_crm_stage, adjust_inventory, approve_leave) when deterministic; otherwise "big_llm".
