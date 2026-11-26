@@ -1,27 +1,25 @@
 """
-Phase 8: StateFold FastAPI Runtime Server (Port 7870) + llama.cpp backend (Port 7862).
-Exposes POST /v1/statefold, GET /health, and OpenAI-compatible POST /v1/chat/completions proxy.
+Phase 8: StateFold FastAPI Runtime Server (Port 7870).
+Backend: TurboX teacher model at :7861 (Option A — high-quality mode).
+Features: Multi-turn session engine, streaming SSE, OpenAI-compatible proxy.
 """
+import asyncio
 import json
-import subprocess
 import sys
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Optional
 
 import httpx
 import uvicorn
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import HTMLResponse, StreamingResponse
 from pydantic import BaseModel
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
-from statefold.constants import (
-    LLAMA_SERVER,
-    STATEFOLD_SYSTEM_PROMPT,
-    STUDENT_Q5_GGUF,
-)
+from statefold.constants import STATEFOLD_SYSTEM_PROMPT, STUDENT_Q5_GGUF
 from statefold.schema import (
     StateFoldInput,
     StateFoldOutput,
@@ -30,67 +28,61 @@ from statefold.schema import (
     format_user_prompt,
     validate_output,
 )
+from statefold.server.sessions import store as session_store
 
-LLAMA_BACKEND_PORT = 7862
+# ── Backend Config ───────────────────────────────────────────────
+# Option A: TurboX teacher model at :7861
+LLAMA_BACKEND_PORT = 7861
 LLAMA_BACKEND_URL = f"http://127.0.0.1:{LLAMA_BACKEND_PORT}"
-_llama_proc: subprocess.Popen | None = None
+BACKEND_MODEL_NAME = "dripfore-turboX (teacher)"
 
 
 def _ensure_llama_running():
-    global _llama_proc
+    """Check TurboX is reachable."""
     try:
-        r = httpx.get(f"{LLAMA_BACKEND_URL}/health", timeout=1.5)
+        r = httpx.get(f"{LLAMA_BACKEND_URL}/health", timeout=3.0)
         if r.status_code == 200:
             return
-    except Exception:
-        pass
-
-    if not STUDENT_Q5_GGUF.exists():
-        raise RuntimeError(f"StateFold GGUF not found: {STUDENT_Q5_GGUF}")
-
-    _llama_proc = subprocess.Popen(
-        [
-            str(LLAMA_SERVER),
-            "-m", str(STUDENT_Q5_GGUF),
-            "--port", str(LLAMA_BACKEND_PORT),
-            "-ngl", "99",
-            "-c", "8192",
-            "--jinja",
-        ],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
-    for _ in range(60):
-        try:
-            r = httpx.get(f"{LLAMA_BACKEND_URL}/health", timeout=1.5)
-            if r.status_code == 200:
-                return
-        except Exception:
-            time.sleep(0.3)
-    raise RuntimeError("Failed to start StateFold llama-server backend")
+    except Exception as e:
+        raise RuntimeError(
+            f"TurboX backend (:7861) is not reachable: {e}\n"
+            "Lütfen Dripfore-TurboX'i çalıştır: llama-server -m dripfore-turboX.gguf --port 7861"
+        )
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     _ensure_llama_running()
     yield
-    if _llama_proc is not None:
-        _llama_proc.terminate()
-        _llama_proc.wait(timeout=5)
 
 
-app = FastAPI(title="StateFold Engine", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="StateFold Engine", version="0.2.0", lifespan=lifespan)
 
 
+# ── Response Models ──────────────────────────────────────────────
 class StateFoldResponse(BaseModel):
     output: StateFoldOutput
     raw_tokens: int
     fold_tokens: int
     compression_ratio: float
     latency_ms: float
+    session_id: Optional[str] = None
+    turn_number: Optional[int] = None
+    active_facts: Optional[list] = None
+    dropped_facts: Optional[list] = None
 
 
-async def run_statefold(inp: StateFoldInput) -> StateFoldResponse:
+class MultiTurnRequest(BaseModel):
+    raw_context: str
+    query: str
+    domain: str = "general"
+    tools: list[str] = []
+    session_id: Optional[str] = None  # None = tek sefer, "new" = yeni oturum, "abc123" = mevcut
+
+
+# ── Core Engine ──────────────────────────────────────────────────
+async def run_statefold(inp: StateFoldInput) -> dict:
+    """StateFold çağrısı yap, raw sonuç döndür."""
     t0 = time.perf_counter()
     user_msg = format_user_prompt(inp)
     schema = StateFoldOutput.model_json_schema()
@@ -107,10 +99,13 @@ async def run_statefold(inp: StateFoldInput) -> StateFoldResponse:
             "temperature": temp,
             "reasoning_budget": 0,
             "chat_template_kwargs": {"enable_thinking": False},
-            "response_format": {"type": "json_schema", "json_schema": {"name": "statefold", "strict": True, "schema": schema}},
+            "response_format": {
+                "type": "json_schema",
+                "json_schema": {"name": "statefold", "strict": True, "schema": schema},
+            },
             "cache_prompt": True,
         }
-        async with httpx.AsyncClient(timeout=30.0) as client:
+        async with httpx.AsyncClient(timeout=120.0) as client:
             resp = await client.post(f"{LLAMA_BACKEND_URL}/v1/chat/completions", json=payload)
             resp.raise_for_status()
             data = resp.json()
@@ -123,25 +118,28 @@ async def run_statefold(inp: StateFoldInput) -> StateFoldResponse:
             last_err = e
 
     if out is None:
-        # Graceful fallback so production callers never receive 500
         out = StateFoldOutput(
             state=[],
             fold=inp.raw_context[:800],
-            decision={"route": "big_llm", "tool": None, "args": {}, "confidence": 0.5, "reason": f"fallback:{last_err}"},
+            decision={"route": "big_llm", "tool": None, "args": {}, "confidence": 0.5,
+                       "reason": f"fallback:{last_err}"},
         )
 
     raw_tok = estimate_tokens(inp.raw_context)
     fold_tok = estimate_tokens(out.fold)
     ratio = round(raw_tok / max(1, fold_tok), 2)
-    return StateFoldResponse(
-        output=out,
-        raw_tokens=raw_tok,
-        fold_tokens=fold_tok,
-        compression_ratio=ratio,
-        latency_ms=round((time.perf_counter() - t0) * 1000, 2),
-    )
+    latency = round((time.perf_counter() - t0) * 1000, 2)
+
+    return {
+        "output": out,
+        "raw_tokens": raw_tok,
+        "fold_tokens": fold_tok,
+        "compression_ratio": ratio,
+        "latency_ms": latency,
+    }
 
 
+# ── Routes ───────────────────────────────────────────────────────
 @app.get("/", response_class=HTMLResponse)
 async def studio_ui():
     from statefold.server.ui import STUDIO_HTML
@@ -150,17 +148,203 @@ async def studio_ui():
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "model": STUDENT_Q5_GGUF.name, "backend": LLAMA_BACKEND_URL}
+    return {
+        "status": "ok",
+        "model": BACKEND_MODEL_NAME,
+        "backend": LLAMA_BACKEND_URL,
+        "version": "0.2.0",
+        "features": ["multi-turn", "session", "streaming", "contradiction-resolution"],
+        "active_sessions": len(session_store.list_sessions()),
+    }
 
 
 @app.post("/v1/statefold", response_model=StateFoldResponse)
-async def statefold_endpoint(inp: StateFoldInput):
+async def statefold_endpoint(req: MultiTurnRequest):
+    """
+    Ana StateFold endpoint'i — multi-turn session destekli.
+    session_id: null → tek sefer | "new" → yeni oturum | "abc123" → mevcut oturum
+    """
     try:
-        return await run_statefold(inp)
+        session = None
+        current_state = []
+
+        # Session yönetimi
+        if req.session_id == "new":
+            session = session_store.create()
+        elif req.session_id and req.session_id != "new":
+            session = session_store.get(req.session_id)
+            if session is None:
+                raise HTTPException(status_code=404, detail=f"Session '{req.session_id}' not found")
+            current_state = list(session.active_facts)
+
+        # StateFold input oluştur
+        inp = StateFoldInput(
+            raw_context=req.raw_context,
+            query=req.query,
+            domain=req.domain,
+            tools=req.tools,
+            current_state=current_state,
+        )
+
+        result = await run_statefold(inp)
+        out = result["output"]
+
+        # Session güncelle
+        sid = None
+        turn_num = None
+        active = None
+        dropped = None
+
+        if session is not None:
+            state_ops_raw = [{"op": op.op, "fact": op.fact} for op in out.state]
+            dec_raw = out.decision.model_dump()
+            session = session_store.apply_turn(
+                sid=session.session_id,
+                context=req.raw_context,
+                query=req.query,
+                state_ops=state_ops_raw,
+                fold=out.fold,
+                decision=dec_raw,
+                raw_tokens=result["raw_tokens"],
+                fold_tokens=result["fold_tokens"],
+                compression_ratio=result["compression_ratio"],
+                latency_ms=result["latency_ms"],
+            )
+            sid = session.session_id
+            turn_num = session.turn_count
+            active = list(session.active_facts)
+            dropped = list(session.dropped_facts)
+
+        return StateFoldResponse(
+            output=out,
+            raw_tokens=result["raw_tokens"],
+            fold_tokens=result["fold_tokens"],
+            compression_ratio=result["compression_ratio"],
+            latency_ms=result["latency_ms"],
+            session_id=sid,
+            turn_number=turn_num,
+            active_facts=active,
+            dropped_facts=dropped,
+        )
+
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 
+# ── Session API ──────────────────────────────────────────────────
+@app.get("/v1/sessions")
+async def list_sessions():
+    """Aktif oturumları listele."""
+    return {"sessions": session_store.list_sessions()}
+
+
+@app.get("/v1/sessions/{session_id}")
+async def get_session(session_id: str):
+    """Belirli bir oturumun detaylarını getir."""
+    s = session_store.get(session_id)
+    if s is None:
+        raise HTTPException(status_code=404, detail="Session not found")
+    return s.to_dict()
+
+
+@app.delete("/v1/sessions/{session_id}")
+async def delete_session(session_id: str):
+    if session_store.delete(session_id):
+        return {"status": "deleted"}
+    raise HTTPException(status_code=404, detail="Session not found")
+
+
+# ── Streaming SSE ────────────────────────────────────────────────
+@app.post("/v1/statefold/stream")
+async def statefold_stream(req: MultiTurnRequest):
+    """
+    Streaming SSE endpoint — UI için gerçek zamanlı sonuç.
+    event: status  → durum mesajı
+    event: result  → final JSON
+    event: session → session durumu
+    event: done    → tamamlandı
+    """
+    async def generate():
+        try:
+            yield f"event: status\ndata: {json.dumps({'msg': 'İşleniyor...', 'phase': 'start'})}\n\n"
+            await asyncio.sleep(0.05)
+
+            # Session hazırla
+            session = None
+            current_state = []
+            if req.session_id == "new":
+                session = session_store.create()
+                yield f"event: status\ndata: {json.dumps({'msg': f'Yeni oturum: {session.session_id}', 'phase': 'session'})}\n\n"
+            elif req.session_id:
+                session = session_store.get(req.session_id)
+                if session:
+                    current_state = list(session.active_facts)
+                    yield f"event: status\ndata: {json.dumps({'msg': f'Oturum devam: Tur {session.turn_count + 1}', 'phase': 'session'})}\n\n"
+
+            yield f"event: status\ndata: {json.dumps({'msg': 'Model çalışıyor...', 'phase': 'inference'})}\n\n"
+
+            inp = StateFoldInput(
+                raw_context=req.raw_context,
+                query=req.query,
+                domain=req.domain,
+                tools=req.tools,
+                current_state=current_state,
+            )
+            result = await run_statefold(inp)
+            out = result["output"]
+
+            # Session güncelle
+            sid = None
+            active = None
+            dropped = None
+            turn_num = None
+
+            if session is not None:
+                state_ops_raw = [{"op": op.op, "fact": op.fact} for op in out.state]
+                dec_raw = out.decision.model_dump()
+                session = session_store.apply_turn(
+                    sid=session.session_id,
+                    context=req.raw_context,
+                    query=req.query,
+                    state_ops=state_ops_raw,
+                    fold=out.fold,
+                    decision=dec_raw,
+                    raw_tokens=result["raw_tokens"],
+                    fold_tokens=result["fold_tokens"],
+                    compression_ratio=result["compression_ratio"],
+                    latency_ms=result["latency_ms"],
+                )
+                sid = session.session_id
+                turn_num = session.turn_count
+                active = list(session.active_facts)
+                dropped = list(session.dropped_facts)
+
+                yield f"event: session\ndata: {json.dumps({'session_id': sid, 'turn': turn_num, 'active_facts': active, 'dropped_facts': dropped}, ensure_ascii=False)}\n\n"
+
+            # Result
+            result_data = {
+                "output": out.model_dump(),
+                "raw_tokens": result["raw_tokens"],
+                "fold_tokens": result["fold_tokens"],
+                "compression_ratio": result["compression_ratio"],
+                "latency_ms": result["latency_ms"],
+                "session_id": sid,
+                "turn_number": turn_num,
+                "active_facts": active,
+                "dropped_facts": dropped,
+            }
+            yield f"event: result\ndata: {json.dumps(result_data, ensure_ascii=False)}\n\n"
+            yield f"event: done\ndata: {json.dumps({'msg': 'Tamamlandı'})}\n\n"
+
+        except Exception as e:
+            yield f"event: error\ndata: {json.dumps({'error': str(e)})}\n\n"
+
+    return StreamingResponse(generate(), media_type="text/event-stream")
+
+
+# ── Proxy ────────────────────────────────────────────────────────
 from statefold.server.proxy import router as proxy_router
 app.include_router(proxy_router)
 
