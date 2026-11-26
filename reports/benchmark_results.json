@@ -1,0 +1,143 @@
+[
+  {
+    "model": "Base Qwen3-0.6B (BF16)",
+    "disk_mb": null,
+    "load_sec": 4.87,
+    "ram_delta_mb": 289.95,
+    "peak_vram_mb": 2683.45,
+    "eval_loss": 3.8931,
+    "eval_ppl": 49.06,
+    "avg_tps_gpu": 27.39,
+    "samples": [
+      {
+        "id": "tr_roleplay_1",
+        "category": "tr_roleplay",
+        "tokens": 13,
+        "tps": 12.34,
+        "response": "Merak etme! Kursu kurtar!"
+      },
+      {
+        "id": "tr_normal_chat_1",
+        "category": "tr_normal_chat",
+        "tokens": 29,
+        "tps": 28.3,
+        "response": "Bugün yorgunum var, yeni projeye başlamak istiyorsan senin nerede başlayabilirsin?"
+      },
+      {
+        "id": "en_roleplay_1",
+        "category": "en_roleplay",
+        "tokens": 52,
+        "tps": 28.96,
+        "response": "I see. It's been a while since the last time I walked you down the path. You're feeling a bit overwhelmed, maybe? I'm here to help. Let's take a step back and see if there's something we can do together."
+      },
+      {
+        "id": "logic_1",
+        "category": "logic",
+        "tokens": 129,
+        "tps": 28.74,
+        "response": "1. **Elma**: Elma etiketli kutudan çekiliyor.  \n2. **Portakal**: Portakal etiketli kutudan çekiliyor.  \n3. **Karışık**: Karışık etiketli kutudan çekiliyor.  \n\nTüm kutuların gerçek içeriğini adım adım kanıtla:  \n- Elma: Elma (yanlış etiketi)  \n- Portakal: Portakal (yanlış etiketi)  \n- Karışık: Karışık (yanlış etiketi)"
+      },
+      {
+        "id": "code_1",
+        "category": "coding",
+        "tokens": 98,
+        "tps": 29.18,
+        "response": "```python\ndef is_balanced(s: str) -> bool:\n    balance = 0\n    for char in s:\n        if char in \"([{\":\n            balance += 1\n        elif char in \")]}\":\n            balance -= 1\n        if balance < 0:\n            return False\n    return balance == 0\n```\n\n**Time Complexity**: O(n)  \n**Space Complexity**: O(1) (only a few variables are used)"
+      }
+    ]
+  },
+  {
+    "model": "GenText-v1 (BF16 Distilled)",
+    "disk_mb": 1147.81,
+    "load_sec": 1.18,
+    "ram_delta_mb": 87.36,
+    "peak_vram_mb": 2529.89,
+    "eval_loss": 3.3203,
+    "eval_ppl": 27.67,
+    "avg_tps_gpu": 28.55,
+    "samples": [
+      {
+        "id": "tr_roleplay_1",
+        "category": "tr_roleplay",
+        "tokens": 103,
+        "tps": 28.51,
+        "response": "Merak etmeyin. Merak etmeyin. Merak etmeyin. Bir şey söyleyeceğim. Merak etmeyin. Merak etmeyin. Bir şey söyleyeceğim. Merak etmeyin. Merak etmeyin. Bir şey söyleyeceğim. Merak etmeyin. Merak etmeyin. Bir şey söyleyeceğim. Merak etmeyin."
+      },
+      {
+        "id": "tr_normal_chat_1",
+        "category": "tr_normal_chat",
+        "tokens": 160,
+        "tps": 29.05,
+        "response": "Bugün biraz yorgunum, projenin başlangıcı sana yoruma yoruma bakıyorum. Projeyi başlamak istiyorsanız, bir kitapta anlatılır, bir konu başlığı, bir sayfa numarası, bir başlık ve bir sonraki sayfada ilgili bilgiler varsa bu sayfa numarasını yazın. Yoruma bakıyorum, projenin başlangıç noktasında nasıl bir başlık varsa da onu yazın. Sonra projenin başlangıcı sana yoruma bakıyorum. Yoruma bakıyorum, projenin başlangıç noktasında nasıl bir başlık varsa da onu yazın. Sonra proj"
+      },
+      {
+        "id": "en_roleplay_1",
+        "category": "en_roleplay",
+        "tokens": 160,
+        "tps": 29.08,
+        "response": "*Walks into the snow, pausing at a small clearing. A single white poplar is standing there, its branches barely brushing the ground. Milo's breath hitches as he looks up.*\n\nSnowflakes are falling all at once today. It's not just cold, it's a quiet language. The poplar is the only thing that's still standing. And I'm not sure if it's because of the wind, or because of the weight of the world around me.\n\nYou feel heavy? I don't know if you feel it or not. Maybe it's just the way the world feels when you're too tired to move. Maybe it's because you're not sleeping enough, or because you're too tired to breathe. Either way, I can't lie to you. I"
+      },
+      {
+        "id": "logic_1",
+        "category": "logic",
+        "tokens": 160,
+        "tps": 29.11,
+        "response": "1. Elma kütüye gelir, içeriğini öğrenmek için bir önceki adım yok. 2. Portakal kütüye gelir, içeriğini öğrenmek için bir önceki adım yok. 3. Karışık kütüye gelir, içeriğini öğrenmek için bir önceki adım yok. 4. Elma kütüye gelir, içeriğini öğrenmek için bir önceki adım yok. 5. Portakal kütüye gelir, içeriğini öğrenmek için bir önceki adım yok. 6. Karışık kütüye gelir, içeriğini öğrenmek için bir önceki adım yok. 7. Elma kütüye gelir, iç"
+      },
+      {
+        "id": "code_1",
+        "category": "coding",
+        "tokens": 109,
+        "tps": 26.48,
+        "response": "```python\ndef is_balanced(s: str) -> bool:\n    stack = []\n    for c in s:\n        if c in '([{':\n            stack.append(c)\n        elif c in ')]}':\n            if not stack or stack[-1] != c:\n                return False\n            stack.pop()\n    return not stack\n```\n\nTime complexity: O(n), since each character is processed at most once. Space complexity: O(n), for the stack, which is at most O(n) in the worst case."
+      }
+    ]
+  },
+  {
+    "model": "GenText-v1 (Mixed INT8+INT6, No FP4)",
+    "disk_mb": 673.6,
+    "load_sec": 33.91,
+    "ram_delta_mb": 413.89,
+    "peak_vram_mb": 2357.16,
+    "eval_loss": 3.3464,
+    "eval_ppl": 28.4,
+    "avg_tps_gpu": 14.25,
+    "samples": [
+      {
+        "id": "tr_roleplay_1",
+        "category": "tr_roleplay",
+        "tokens": 43,
+        "tps": 14.78,
+        "response": "Merak etme: \"Bana iki şeyi söyleyin. Bir, mesafenin kaç kilometre olduğunu; ikisidir. Bana iki şeyi söyleyin.\""
+      },
+      {
+        "id": "tr_normal_chat_1",
+        "category": "tr_normal_chat",
+        "tokens": 160,
+        "tps": 15.15,
+        "response": "İşte biraz bir şey daha açıklayayım: biraz yorgunum var, ama başlamam gereken şey kendi başına değil. Yergün değil, bir projenin başlaması. Neden başlamak istiyorum? Biraz ne gibi bir şey varsa, onu bilirsin, ama başlamak için bir şey kalmamalıdır. Bir şey varsa başlayacağım, ama bir şey yoksa o şeyi başlamamak istiyorum. Bunu sormak istiyorum, ama bir şey yoksa o şeyi başlamamamızı istiyorum. Bu sayede bir şey kalmayacağım, ama başlamamak istiyorum. Bir şey yok"
+      },
+      {
+        "id": "en_roleplay_1",
+        "category": "en_roleplay",
+        "tokens": 69,
+        "tps": 13.35,
+        "response": "*Walks forward slightly, picking up a snowflake.*\n\nYeah, I've been feeling the same way for a while. The silence is louder now, and the world feels like it's trying to break into me. But maybe it's just the weight of the day, or maybe it's just me. I just don't know."
+      },
+      {
+        "id": "logic_1",
+        "category": "logic",
+        "tokens": 160,
+        "tps": 13.46,
+        "response": "1. Elma, 'YANLIŞ' etiketiyle var. Elma, 'YANLIŞ' etiketiyle var, Elma, 'YANLIŞ' etiketiyle var. Elma, 'YANLIŞ' etiketiyle var, Elma, 'YANLIŞ' etiketiyle var. Elma, 'YANLIŞ' etiketiyle var, Elma, 'YANLIŞ' etiketiyle var. Elma, 'YANLIŞ' etiketiyle var, Elma, 'YANLIŞ' etiketiyle var. Elma, 'YANLIŞ' etiketiyle var, Elma, 'YANLIŞ"
+      },
+      {
+        "id": "code_1",
+        "category": "coding",
+        "tokens": 125,
+        "tps": 14.59,
+        "response": "```python\ndef is_balanced(s: str) -> bool:\n    balance = 0\n    for char in s:\n        if char in '([{':\n            balance += 1\n        elif char in ']{':\n            balance -= 1\n            if balance < 0:\n                return False\n        elif char in ')]':\n            balance -= 1\n            if balance < 0:\n                return False\n    return balance == 0\n```\n\nTime complexity: O(n), since each character is processed once. Space complexity: O(1), since only a few variables are used."
+      }
+    ]
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "grpo_steps": 6,
+  "sft_epochs": 2,
+  "sft_examples": 181,
+  "sft_loss": 2.402537843455439,
+  "peak_vram_mb": 9160.9,
+  "elapsed_sec": 7660.9
+}

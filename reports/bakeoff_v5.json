@@ -1,0 +1,96 @@
+[
+  {
+    "model": "unsloth/gemma-3-1b-it",
+    "disk_mb": null,
+    "load_sec": 105.46,
+    "ram_delta_mb": 437.58,
+    "peak_vram_mb": 4332.68,
+    "eval_loss": 3.684,
+    "eval_ppl": 39.81,
+    "avg_tps_gpu": 23.38,
+    "samples": [
+      {
+        "id": "tr_roleplay_1",
+        "category": "tr_roleplay",
+        "tokens": 24,
+        "tps": 14.87,
+        "response": "Tamam, anlaşıldı. İşte seninle olan diyalog:\n\n**Eftalya**"
+      },
+      {
+        "id": "tr_normal_chat_1",
+        "category": "tr_normal_chat",
+        "tokens": 160,
+        "tps": 23.68,
+        "response": "Yorgun musun, tamamdır. Yeni bir proje başlamak zorundayız. Ne tür bir proje düşünüyorsun? Belki başlangıç için birkaç fikir vereyim:\n\n*   **Bir oyun tasarlıyormuşsunuz mu?** (Türü, karakterleri, mekanları neler olacak?)\n*   **Belirli bir konu hakkında bir makale yazıyorsunuz mu?**\n*   Sadece bir şeyler öğrenmek mi istiyorsun? \n\nİşte sana birkaç öneri:\n\n1.  **Küçük bir proje:** Birkaç tane basit görev oluştur. Örneğin, \"bir kahve hazırlama\", \"bir kitap okuma\" gibi. Bu, motivasyonunu artıracak.\n2. **Kendi fikrin varsa:** İsters"
+      },
+      {
+        "id": "en_roleplay_1",
+        "category": "en_roleplay",
+        "tokens": 32,
+        "tps": 23.74,
+        "response": "The snow crunches softly under my boots. I pause, looking at the drifts. \n\n*Pause - a slight shift in posture.*\n\nDialogue?"
+      },
+      {
+        "id": "logic_1",
+        "category": "logic",
+        "tokens": 128,
+        "tps": 24.1,
+        "response": "İşte bu senaryonun nasıl çözüldüğü:\n\n1.  **Başlangıç:** Kutular Elma, Portakal ve Karışık.\n2.  **Çekim:** Bir meyve çekiyorsunuz ve elma çıkıyor.\n3.  **Sonuç:** Kutuların gerçek içeriği şu şekilde değişti: Elma, Portakal ve Karışık.\n\nBu nedenle, ilk başta kutuların gerçek içeriğini \"Karışık\" olarak kabul ettik. Ancak, çekilen meyve, kutunun \"Karışık\" etiketli olduğundan belirlenmiştir."
+      },
+      {
+        "id": "code_1",
+        "category": "coding",
+        "tokens": 220,
+        "tps": 24.19,
+        "response": "```python\ndef is_balanced(s: str) -> bool:\n  \"\"\"\n  Checks if a string contains balanced parentheses, brackets, and braces.\n\n  Args:\n    s: The input string.\n\n  Returns:\n    True if the string is balanced, False otherwise.\n  \"\"\"\n  stack = []\n  mapping = {')': '(', ']': '[', '}': '{'}\n  for char in s:\n    if char in mapping.values():\n      stack.append(char)\n    elif char in mapping.keys():\n      if not stack or stack[-1] != mapping[char]:\n        return False\n      stack.pop()\n  return not stack\n```\n\n**Explanation:**\n\nThis function utilizes a stack to efficiently track opening brackets. It iterates through the string, pushing opening brackets onto the stack. If it encounters a closing bracket, it checks if the stack is empty or if the top of the stack doesn't match the corresponding opening bracket. If either condition is true, the string is unbalanced"
+      }
+    ]
+  },
+  {
+    "model": "Qwen/Qwen3-1.7B",
+    "disk_mb": null,
+    "load_sec": 4.61,
+    "ram_delta_mb": 62.01,
+    "peak_vram_mb": 4967.63,
+    "eval_loss": 3.2609,
+    "eval_ppl": 26.07,
+    "avg_tps_gpu": 28.54,
+    "samples": [
+      {
+        "id": "tr_roleplay_1",
+        "category": "tr_roleplay",
+        "tokens": 52,
+        "tps": 28.06,
+        "response": "**eylem:** korkuyla kapıkula doğru yürüyorum  \n**diyalog:** \"Birkaç dakika önce bu sokaktan geçiyordum, ama şimdi burada kalmam gerekiyor.\""
+      },
+      {
+        "id": "tr_normal_chat_1",
+        "category": "tr_normal_chat",
+        "tokens": 132,
+        "tps": 28.26,
+        "response": "Evet, biraz yorgan olabilirsin. Yeni proje başlattığında genellikle başlangıç aşamasına geliriz. Ne tür bir proje olduğunu bilmiyorsan, baştan başla da yol alabilirsin. Örneğin, bir web sitesi oluşturmak istiyorsan, ilk olarak neyi planlıyorsun diye sorabilirim. Başka bir şey de olabilir, herhangi bir yazılım geliştirmek ya da bir projeyi yönetmek. Bana daha çok detay verdiğin zaman yardımcı olabilirim."
+      },
+      {
+        "id": "en_roleplay_1",
+        "category": "en_roleplay",
+        "tokens": 74,
+        "tps": 28.26,
+        "response": "The snow crunches under our boots as we walk, silence stretching between us. You look tired, but not quite broken. I watch your shadow stretch behind you, long and quiet. Sometimes the weight of the world isn’t in the things we carry—it’s in the spaces between.  \n\nDo you want to stop? Or just... stay here for a while?"
+      },
+      {
+        "id": "logic_1",
+        "category": "logic",
+        "tokens": 220,
+        "tps": 28.81,
+        "response": "Verilen bilgiyi adım adım kanıtlayalım:\n\n---\n\n### 1. **Kutuların etiketleri:**\n- Kutu 1: **Elma** (YANLIŞ)\n- Kutu 2: **Portakal** (YANLIŞ)\n- Kutu 3: **Karışık** (YANLIŞ)\n\n---\n\n### 2. **Sadece \"Karışık\" etiketli kutudan bir meyve çekiyorsun.**\n\n- Bu durumda, **\"Karışık\" etiketli kutudan** bir meyve çekiliyor.\n- Ancak, **\"Karışık\" etiketli kutunun içeriği** ne olursa olsun, **\"Karışık\"** olmalıdır.\n\n---\n\n### 3. **Elma çıkıyor.**\n\n- Elma, \"Elma\" etiketli kutudan geldiğinden, bu kutu **YANLIŞ** etiket"
+      },
+      {
+        "id": "code_1",
+        "category": "coding",
+        "tokens": 123,
+        "tps": 28.73,
+        "response": "```python\ndef is_balanced(s: str) -> bool:\n    stack = []\n    for char in s:\n        if char in \"({[\":\n            stack.append(char)\n        elif char in \")}]\":\n            if not stack:\n                return False\n            top = stack.pop()\n            if (top == '(' and char != ')') or (top == '[' and char != ']') or (top == '{' and char != '}'):\n                return False\n    return len(stack) == 0\n```\n\n**Time Complexity:** O(n)  \n**Space Complexity:** O(n)"
+      }
+    ]
+  }
+]

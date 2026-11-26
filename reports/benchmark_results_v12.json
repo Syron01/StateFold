@@ -1,0 +1,143 @@
+[
+  {
+    "model": "Base Qwen/Qwen3-4B (BF16)",
+    "disk_mb": null,
+    "load_sec": 8.8,
+    "ram_delta_mb": 1195.99,
+    "peak_vram_mb": 8477.23,
+    "eval_loss": 2.605,
+    "eval_ppl": 13.53,
+    "avg_tps_gpu": 5.73,
+    "samples": [
+      {
+        "id": "tr_roleplay_1",
+        "category": "tr_roleplay",
+        "tokens": 18,
+        "tps": 2.71,
+        "response": "kendimi bulurum  \ndiyalog: seni bekliyorum"
+      },
+      {
+        "id": "tr_normal_chat_1",
+        "category": "tr_normal_chat",
+        "tokens": 98,
+        "tps": 6.1,
+        "response": "yorgun olman normal. yeni bir proje başlatmak için önce hedefini belirley. ne tür bir proje olduğunu anla. sonra adım adım planla. örneğin, proje hakkında bilgi topla, gereksinimleri yaz, ardından işlerini küçük parçalara ayır. başlangıçta sadece bir şey yap, daha sonra ilerleyebilirsin. nasıl yardımcı olabilirim?"
+      },
+      {
+        "id": "en_roleplay_1",
+        "category": "en_roleplay",
+        "tokens": 40,
+        "tps": 6.12,
+        "response": "snow crunches under boots  \ndialogue: \"you ever notice how the snow holds its weight?\"  \n\na pause, then a step forward  \ndialogue:\"like it's waiting to fall.\""
+      },
+      {
+        "id": "logic_1",
+        "category": "logic",
+        "tokens": 1191,
+        "tps": 5.93,
+        "response": "<think>\nOkay, let's see. There are three boxes labeled \"Elma\", \"Portakal\", and \"Karışık\". All the labels are wrong. I need to figure out the actual contents of each box based on the fact that when I pull out a fruit from the \"Karışık\" box, it's an elma (apple). \n\nFirst, since all labels are incorrect, the box labeled \"Elma\" can't contain apples. Similarly, the \"Portakal\" box can't have oranges, and the \"Karışık\" box can't be mixed. But wait, the problem says that the \"Karışık\" box has a fruit pulled out, which is an apple. So the \"Karışık\" box must actually contain only apples because if it were mixed, then pulling out an apple would mean it's not mixed, but the label is wrong. Wait, no, the label is wrong, so the \"Karışık\" box isn't mixed. Therefore, the correct content of the \"Karışık\" box must be either all apples or all oranges. But since we pulled out an apple, it must be that the \"Karışık\" box contains apples.\n\nBut hold on, the original labels are all wrong. So the \"Karışık\" box is not mixed, so it's either all apples or all oranges. Since we pulled an apple, it's apples. Now, the \"Elma\" box is labeled incorrectly, so it can't be apples. Therefore, the \"Elma\" box must be oranges. Then the remaining box, which is labeled \"Portakal\", must be the mixed one. Wait, but the \"Portakal\" box is labeled incorrectly, so it can't be oranges. If the \"Elma\" box is oranges, then the \"Portakal\" box can't be oranges, so it must be mixed? But the \"Karışık\" box is already apples. Wait, maybe I'm mixing up something here.\n\nLet me rephrase. The three boxes are labeled incorrectly. So:\n\n1. Box A: Elma (but actual content is not apples)\n2. Box B: Portakal (actual content is not oranges)\n3. Box C: Karışık (actual content is not mixed)\n\nWe pulled an apple from Box C (Karışık), so Box C must be apples. Because if it were mixed, then the label would be correct, but the label is wrong. Therefore, Box C is apples. \n\nNow, Box A is labeled Elma but is not apples. So Box A must be either oranges or mixed. But Box B is labeled Portakal but is not oranges. So Box B could be apples or mixed. However, we already know Box C is apples. So Box B can't be apples, because each box has unique content? Wait, no, the problem doesn't say that the boxes have different contents. Wait, but there are three boxes, and the possible contents are Elma, Portakal, and Karışık. But the labels are wrong. So the actual contents must be different from their labels. \n\nWait, the problem states that the labels are all wrong. So the real contents are not what they're labeled. So the \"Elma\" box is not apples, the \"Portakal\" box is not oranges, and the \"Karışık\" box is not mixed. But the \"Karışık\" box is actually apples. So that's correct because the label is wrong. \n\nThen, the \"Elma\" box can't be apples. So it must be either oranges or mixed. But the \"Portakal\" box can't be oranges, so it must be either apples or mixed. However, we know that the \"Karışık\" box is apples, so the \"Portakal\" box can't be apples. Therefore, the \"Portakal\" box must be mixed. Then the \"Elma\" box, which can't be apples, must be the remaining option, which is oranges. \n\nSo putting it all together:\n\n- Box labeled \"Elma\" is actually oranges.\n- Box labeled \"Portakal\" is actually mixed.\n- Box labeled \"Karışık\" is actually apples.\n\nYes, that makes sense. Because all labels are wrong, and the \"Karışık\" box was found to have apples, so the others adjust accordingly.\n</think>\n\n**Kutuların Gerçek İçeriği:**  \n1. **Elma** etiketli kutu: **Portakal** (etiketi yanlış olduğu için elma olamaz; sadece portakal kalır).  \n2. **Portakal** etiketli kutu: **Karışık** (etiketi yanlış olduğu için portakal olamaz; karışıktır).  \n3. **Karışık** etiketli kutu: **Elma** (çekilen meyve elma olduğundan, karışık olamaz; sadece elma olur).  \n\n**Açıklama:**  \n- \"Karışık\" kutusundan elma çekildiğinden, bu kutu **sadece elma** içerir (karışık olamaz).  \n- \"Elma\" etiketli kutu, etiketi yanlış olduğu için **portakal** olabilir.  \n- \"Portakal\" etiketli kutu, etiketi yanlış olduğu için **karışık** olabilir.  \n- Kalan \"Portakal\" kutusu, \"Elma\" kutusunda portakal varsa, \"Portakal\" kutusu karışık olmak zorundadır."
+      },
+      {
+        "id": "code_1",
+        "category": "coding",
+        "tokens": 793,
+        "tps": 5.53,
+        "response": "<think>\nOkay, I need to write a Python function called is_balanced that checks if the brackets in a string are balanced. The brackets are (){}[]. And it has to be O(n) time. Let me think about how to approach this.\n\nSo, the classic way to check balanced brackets is using a stack. For each character in the string, if it's an opening bracket (like '(', '{', '['), push it onto the stack. If it's a closing bracket, check if the top of the stack matches the corresponding opening bracket. If it does, pop the stack; if not, return False. At the end, the stack should be empty.\n\nWait, but how do I map the closing brackets to their corresponding opening ones? Maybe use a dictionary where the keys are the closing brackets and the values are the matching opening ones. Like, for ')', the value is '(', etc.\n\nLet me outline the steps:\n\nInitialize an empty stack.\nCreate a mapping from closing brackets to opening ones: {')': '(', '}': '{', ']': '['}.\nIterate through each character in the string:\n   if the char is an opening bracket (i.e., in the set '({['), push to stack.\n   else if it's a closing bracket:\n      check if the stack is empty. If yes, return False.\n      pop the top element and check if it matches the expected opening bracket from the mapping. If not, return False.\nAt the end, check if the stack is empty. If yes, return True; else, False.\n\nThat makes sense. Now, what about time and space complexity?\n\nTime complexity: Each character is processed once, so O(n). Space is O(n) in the worst case for the stack, like when all characters are opening brackets.\n\nBut wait, the problem says O(n) time. So that's correct. The stack operations are O(1) per operation, and there are n steps. So overall O(n).\n\nSpace is O(n) because in the worst case, the stack could hold all n elements if they're all opening brackets.\n\nSo the function would look something like this:\n\ndef is_balanced(s: str) -> bool:\n    stack = []\n    mapping = {')': '(', '}': '{', ']': '['}\n    for char in s:\n        if char in '({[':\n            stack.append(char)\n        elif char in mapping:\n            if not stack or stack[-1] != mapping[char]:\n                return False\n            stack.pop()\n    return not stack\n\nYes, that seems right. Let me test some cases.\n\nTest case 1: \"()\" → returns True. Stack pushes '(', then encounters ')'. Check mapping, pops. Stack empty → True.\n\nTest case 2: \"([)]\" → returns False. The stack would have '(', then '[', then ')'. The closing ) expects '(', but the top is '[', so returns False.\n\nAnother case: \"({[]})\" → True. All pairs match.\n\nEdge cases: empty string → True. String with one bracket → False.\n\nSo the code should handle these.\n\nTime complexity is O(n) because each character is processed once. Space is O(n) due to the stack.\n</think>\n\n```python\ndef is_balanced(s: str) -> bool:\n    stack = []\n    mapping = {')': '(', '}': '{', ']': '['}\n    for char in s:\n        if char in '({[':\n            stack.append(char)\n        elif char in mapping:\n            if not stack or stack[-1] != mapping[char]:\n                return False\n            stack.pop()\n    return not stack\n```\n\n**Time Complexity:** O(n), as each character is processed once with constant-time stack operations.  \n**Space Complexity:** O(n), due to the stack storing up to all opening brackets in the worst case."
+      }
+    ]
+  },
+  {
+    "model": "GenText-v12 (BF16 Distilled)",
+    "disk_mb": 7683.19,
+    "load_sec": 7.02,
+    "ram_delta_mb": 1048.27,
+    "peak_vram_mb": 8475.5,
+    "eval_loss": 1.6758,
+    "eval_ppl": 5.34,
+    "avg_tps_gpu": 5.88,
+    "samples": [
+      {
+        "id": "tr_roleplay_1",
+        "category": "tr_roleplay",
+        "tokens": 33,
+        "tps": 5.36,
+        "response": "bana yarattığını söylemekten korkuyorsun.\nanlaşıyorum, her şeyi çözeceğim."
+      },
+      {
+        "id": "tr_normal_chat_1",
+        "category": "tr_normal_chat",
+        "tokens": 40,
+        "tps": 5.61,
+        "response": "ilk adım olur gibi kalmak yerine hemen alacak duruma geçmek daha iyi. seni işte bu yüzden yorgun hissetmeye neden etti."
+      },
+      {
+        "id": "en_roleplay_1",
+        "category": "en_roleplay",
+        "tokens": 33,
+        "tps": 6.1,
+        "response": "the wind catches a strand of your hair. you pause at a clearing where the trees have grown thin enough to see the sky.\n\n\"you're not alone.\""
+      },
+      {
+        "id": "logic_1",
+        "category": "logic",
+        "tokens": 398,
+        "tps": 6.12,
+        "response": "A.\nKutuların etiketleri yanlış olduğu için:\n- \"Elma\" etiketli kutu portakal ya da karışık olabilir.\n- \"Portakal\" etiketli kutu elma ya da karışık olabilir.\n- \"Karışık\" etiketli kutu elma ya da portakal olabilir.\n\nB.\n\"Karışık\" etiketli kutudan elma çekildiğinde:\n- \"Karışık\" etiketi yanlış olduğu için, bu kutu elma ya da portakal olur.\n- \"Elma\" etiketi yanlış olduğu için, bu kutu portakal ya da karışık olur. Ancak \"Karışık\" kutusundan elma çıktı, bu kutu portakal olamaz. Dolayısıyla \"Elma\" etiketli kutu portakal olur.\n- \"Portakal\" etiketi yanlış olduğu için, bu kutu elma ya da karışık olur. \"Elma\" kutusu portakal olduğuna göre \"Portakal\" kutusu elma olur.\n\nC.\nSonuç: \"Elma\" kutusu portakal, \"Portakal\" kutusu elma, \"Karışık\" kutusu portakal (elma çekildiği için doğru değil). Fakat \"Karışık\" etiketi yanlış olduğu için, bu kutu portakal olamaz. Dolayısıyla, \"Karışık\" kutusunda portakal olmadığı için, \"Karışık\" kutusunda elma olur. Bu da \"Karışık\" etiketinin yanlış olduğunu doğrular. Sonuç: \"Elma\" kutusu portakal, \"Portakal\" kutusu elma, \"Karışık\" kutusu elma."
+      },
+      {
+        "id": "code_1",
+        "category": "coding",
+        "tokens": 967,
+        "tps": 5.81,
+        "response": "*\nOkay, I need to write a Python function called is_balanced that checks if the brackets in a string are balanced. The function should return True or False. And it needs to do this in O(n) time.\n\nHmm, right, the problem is about checking if all opening brackets have their corresponding closing ones in the correct order. So like, if there's an unmatched '(', then the string isn't balanced.\n\nThe classic way to do this is with a stack. For each character in the string, if it's an opening bracket (like '(', '{', '['), push it onto the stack. If it's a closing bracket, check if the top of the stack matches the corresponding opening bracket. If not, return False. Otherwise, pop the stack.\n\nWait, but what about when the stack is empty at some point? Like, if we get a closing bracket first. Then we should return False immediately.\n\nSo the steps would be:\n\n- Initialize an empty stack.\n- Iterate through each character in the string:\n   - If the character is an opening bracket, push to stack.\n   - Else, if it's a closing bracket:\n      - Check if the stack is not empty and the top element matches the corresponding opening bracket.\n      - If not, return False.\n      - Else, pop from the stack.\n- After processing all characters, check if the stack is empty. If not, there are unmatched brackets, so return False.\n- Otherwise, return True.\n\nLet me think about edge cases. What if the string is empty? Then it's balanced. But the code would process nothing and return True. That's correct.\n\nAnother case: \"(()\". Stack after processing first two chars is ['(', '(']. Then third char is ')'. Pop one, stack is ['(']. At end, stack is not empty, so return False. Correct.\n\nNow, for the time complexity. Each character is processed once, and each stack operation is O(1). So total time is O(n). Space is O(n) in worst case where all are opening brackets.\n\nBut wait, the stack can take up O(n) space in the worst case, like all characters are '('. So space is O(n).\n\nBut the question says to explain time and space complexity in two sentences. So for the function, the time is O(n) because we scan the string once, and the space is O(n) due to the stack storing up to n elements.\n\nSo the code would look something like this:\n\ndef is_balanced(s: str) -> bool:\n    stack = []\n    brackets = {'(': ')', '{': '}', '[': ']'}\n    for c in s:\n        if c in brackets:\n            stack.append(c)\n        else:\n            if not stack or brackets[stack[-1]] != c:\n                return False\n            stack.pop()\n    return not stack\n\nWait, but the keys in brackets are the opening brackets. So when we see a closing bracket, we check if the top of the stack is the matching opening. That seems right.\n\nTesting with different cases:\n\nFor example, \"[]()\", the stack would be ['['], then pop after ']' (so stack is empty), then push '(', then pop after ')'. Final stack is empty → returns True.\n\nAnother test: \"()[]{}\". Stack after each step: [ '(', ... ] then after ')', stack is empty. Then add '{' and '}' → stack is empty again. So returns True.\n\nWhat about \"([)]\"? First '(', then '[', then ')'. When we see ')', the top is '[', which doesn't match. So returns False. Correct.\n\nThis should work. Now, the time is O(n) since each character is processed once, and each stack operation is O(1). Space is O(n) in the worst case.\n\nSo the explanation is:\n\nTime complexity is O(n) as each character is processed once and stack operations are O(1). Space complexity is O(n) due to the stack holding up to n elements in the worst case.\n\nThat's the plan. Now implement the code correctly.\n</think>\n\n```python\ndef is_balanced(s: str) -> bool:\n    stack = []\n    brackets = {'(': ')', '{': '}', '[': ']'}\n    for c in s:\n        if c in brackets:\n            stack.append(c)\n        else:\n            if not stack or brackets[stack[-1]] != c:\n                return False\n            stack.pop()\n    return not stack\n```\n\n**Time Complexity**: O(n) — each character is processed once, and stack operations are constant time.  \n**Space Complexity**: O(n) — the stack may grow linearly with input size in worst-case scenarios."
+      }
+    ]
+  },
+  {
+    "model": "GenText-v12 (Mixed INT8+INT6, No FP4)",
+    "disk_mb": 3658.36,
+    "load_sec": 184.58,
+    "ram_delta_mb": 4128.12,
+    "peak_vram_mb": 6182.12,
+    "eval_loss": 1.6886,
+    "eval_ppl": 5.41,
+    "avg_tps_gpu": 1.68,
+    "samples": [
+      {
+        "id": "tr_roleplay_1",
+        "category": "tr_roleplay",
+        "tokens": 37,
+        "tps": 1.69,
+        "response": "gözlerini yukarı kaldırıp yarım adımla gider.\n\nhemen onu kovalamazsın seni zaten biliyorum."
+      },
+      {
+        "id": "tr_normal_chat_1",
+        "category": "tr_normal_chat",
+        "tokens": 54,
+        "tps": 1.69,
+        "response": "bana kendi başımda bir şey yapıp sonra biriyle paylaşmak daha kolay geçiyor, senin için neyse onu kendine bırak, işte bu yüzden herkesin aklına gelen şeyden başla."
+      },
+      {
+        "id": "en_roleplay_1",
+        "category": "en_roleplay",
+        "tokens": 39,
+        "tps": 1.69,
+        "response": "you stop, let your breath cloud before you speak.\n\n\"the wind here is sharp, but the snow stays.\"\n\ndialogue: \"i used to think i could carry all of it.\""
+      },
+      {
+        "id": "logic_1",
+        "category": "logic",
+        "tokens": 1280,
+        "tps": 1.68,
+        "response": "*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*.\n*."
+      },
+      {
+        "id": "code_1",
+        "category": "coding",
+        "tokens": 728,
+        "tps": 1.69,
+        "response": "*\nOkay, I need to write a function called is_balanced that checks if the brackets in a string are balanced. The brackets can be (), [], {}, and they must be properly nested and closed in the right order.\n\nFirst, I remember that a common approach for this problem is using a stack. Each time I encounter an opening bracket, I push it onto the stack. When I see a closing bracket, I check if the top of the stack has the matching opening bracket. If not, it's unbalanced. But how do I handle different types of brackets?\n\nWait, the order matters. For example, if there's a closing bracket that doesn't match the last opened one, like ] before [. So the stack needs to track the most recent opening bracket. Let me think about the mapping between closing and opening brackets. Maybe create a dictionary where each closing bracket maps to its corresponding opening bracket. Like ')': '(', ']': '[', '}': '{'.\n\nSo, here's the plan: iterate through each character in the string. For each character:\n- if it's an opening bracket (one of '([{'), push it onto the stack.\n- else, if it's a closing bracket, check if the stack is empty or the top element doesn't match the expected opening bracket. If so, return False.\n- else, pop the top of the stack.\n\nAt the end, check if the stack is empty. If not, some brackets were left unclosed, so return False.\n\nNow, what about time and space complexity? The algorithm runs in O(n) time because each character is processed once, and stack operations are O(1). Space is O(n) in the worst case when all characters are opening brackets, but the stack could be as large as n/2.\n\nBut wait, the problem says O(n) time. That's correct, since each step is constant time. And space is O(n) due to the stack. So the explanation should mention that.\n\nLet me test with examples. For \"()\", the stack pushes '(', then on ')', pops it. Stack is empty, returns True. For \"([)]\", the stack would have '(', then '[', then on ')', the top is '[', which doesn't match, so returns False. That's correct.\n\nEdge cases: empty string should return True. All opening brackets: returns False. All closing brackets: returns False.\n\nSo the code would look like:\n\ndef is_balanced(s: str) -> bool:\n    stack = []\n    bracket_map = {')': '(', ']': '[', '}': '{'}\n    for char in s:\n        if char in bracket_map.values():\n            stack.append(char)\n        elif char in bracket_map:\n            if not stack or stack[-1] != bracket_map[char]:\n                return False\n            stack.pop()\n    return not stack\n\nYes, that should work. Now the time is O(n), space O(n).\n</think>\n\n```python\ndef is_balanced(s: str) -> bool:\n    stack = []\n    bracket_map = {')': '(', ']': '[', '}': '{'}\n    for char in s:\n        if char in bracket_map.values():\n            stack.append(char)\n        elif char in bracket_map:\n            if not stack or stack[-1] != bracket_map[char]:\n                return False\n            stack.pop()\n    return not stack\n```\n\n**Time:** O(n) — each character is processed once with constant-time operations.  \n**Space:** O(n) — stack size grows up to n/2 in the worst case."
+      }
+    ]
+  }
+]

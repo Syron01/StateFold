@@ -1,0 +1,31 @@
+# Large model weights & binary runtimes (never push multi-GB binaries to git)
+models/
+chat_app/runtime/
+*.safetensors
+*.gguf
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.imatrix
+*.onnx
+
+# Python caches & temporary artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+_tmp/
+*_tmp/
+_distill_logits/
+*.log
+
+# Raw large intermediate data (keep clean train/eval jsonl and reports)
+data/statefold_raw*.jsonl
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

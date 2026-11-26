@@ -1,0 +1,49 @@
+[
+  {
+    "model": "Base Qwen/Qwen2.5-3B-Instruct (BF16)",
+    "disk_mb": null,
+    "load_sec": 296.35,
+    "ram_delta_mb": 257.52,
+    "peak_vram_mb": 7436.46,
+    "eval_loss": 2.2741,
+    "eval_ppl": 9.72,
+    "avg_tps_gpu": 16.81,
+    "samples": [
+      {
+        "id": "tr_roleplay_1",
+        "category": "tr_roleplay",
+        "tokens": 31,
+        "tps": 3.47,
+        "response": "*kısa baktığı bir kitapla duruyor*\n\n*dijalog*\nMerak etme, seni güçlendirir!"
+      },
+      {
+        "id": "tr_normal_chat_1",
+        "category": "tr_normal_chat",
+        "tokens": 94,
+        "tps": 23.52,
+        "response": "İşte öneriler! İlk adımı size düşünüyorsanız, planlayın yeni proje hakkında ne yapmak istiyorsunuz. Bununla ilgili belirli konuları listeleme yapmayı düşündüğünüzde faydalı olabilir. Başlangıçta küçük adımlar atmanın önemini unutmayın. Başladığınızda her şey daha kolay olur."
+      },
+      {
+        "id": "en_roleplay_1",
+        "category": "en_roleplay",
+        "tokens": 21,
+        "tps": 22.93,
+        "response": "*turns to face them, a slight tilt of head indicating curiosity* Heavy like these flakes?"
+      },
+      {
+        "id": "logic_1",
+        "category": "logic",
+        "tokens": 205,
+        "tps": 24.95,
+        "response": "1. İlk olarak, 'Elma' kutusundan bir meyve çekiliyor.\n2. Ancak, tüm kutuların etiketleri YANLIŞ olduğuna dair bilgi veriliyor.\n3. Bu durumda, her kutunun içeriğine bakmak zor oluyor.\n4. 'Portakal' kutusundan çekilen şey 'Elma' olamaz çünkü etiket yanlış.\n5. 'Karışık' kutusundan çekilen şey 'Elma' olabilir çünkü etiket yanlış.\n6. Bu nedenle, çekilen 'Elma' 'Karışık' kutusundan geliyor.\n\nSonuç olarak:\n- 'Elma' kutusundan bir Elma çekiliyor.\n- 'Portakal' kutusundan bir Portakal çekiliyor.\n- 'Karışık' kutusundan bir Elma çekiliyor."
+      },
+      {
+        "id": "code_1",
+        "category": "coding",
+        "tokens": 58,
+        "tps": 25.53,
+        "response": "The function iterates through the string once, using a stack to keep track of opening brackets, ensuring each one is properly closed in order. It has O(n) time complexity due to a single pass through the string and O(n) space complexity for the stack in the worst case."
+      }
+    ]
+  }
+]

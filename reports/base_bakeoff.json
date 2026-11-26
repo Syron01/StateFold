@@ -1,0 +1,96 @@
+[
+  {
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "disk_mb": null,
+    "load_sec": 215.67,
+    "ram_delta_mb": 2965.44,
+    "peak_vram_mb": 4480.86,
+    "eval_loss": 2.9053,
+    "eval_ppl": 18.27,
+    "avg_tps_gpu": 10.37,
+    "samples": [
+      {
+        "id": "tr_roleplay_1",
+        "category": "tr_roleplay",
+        "tokens": 40,
+        "tps": 2.63,
+        "response": "Öğretmeniyle iletişime geçebilirsiniz. Size yardımcı olmaktan memnuniyet duyarım. Ancak, size nasıl yardımcı olabilirim?"
+      },
+      {
+        "id": "tr_normal_chat_1",
+        "category": "tr_normal_chat",
+        "tokens": 160,
+        "tps": 5.43,
+        "response": "Bugünün günlerinde yorgun olmak çok normal. İşte bazı öneriler:\n\n1. **Yeni proje için en kolay eklentileri kullanın:** Bu, uygulamanızı daha etkin hale getirebilir.\n\n2. **Saat geçtiğinizde çalışmayı deneyin:** Başka bir saatte çalıştığınızda, daha iyi kodlarla ilgili düşüncelerine odaklanabilirsiniz.\n\n3. **Projenizi biraz test edin:** Yarın da oynayacağınız proje için, birkaç senet veya session ile test edebilirsiniz.\n\n4. **Etkileşim kurun:** Bir arkadaşınıza, iş arkadaşınızı ya"
+      },
+      {
+        "id": "en_roleplay_1",
+        "category": "en_roleplay",
+        "tokens": 71,
+        "tps": 29.52,
+        "response": "The frosty air crunches beneath our boots as we trudge through the snow. Your voice is a soft whisper against my shoulder; I can hear the weight of your words. \"Life often feels like that sometimes,\" I reply gently, trying to lighten the mood. \"But remember, even when it seems dark, there's always light ahead.\""
+      },
+      {
+        "id": "logic_1",
+        "category": "logic",
+        "tokens": 160,
+        "tps": 32.02,
+        "response": "1) Portakal kutusu:\n   - Portakal ile elma arasındaki fark etiketlerle belirtilir.\n   - Portekat ile ilgili etiket \"Elma\" çıkar.\n   - Bu, portakal ile aynı şeydir.\n\n2) Karışık kutusu:\n    - Karışık etiketiyle belirlenen meyve, herhangi bir meyveye sahip değildir.\n    - Diğer kutularda yer alan en çok meyve (elma ve portakal) de karışıktır.\n    - Bu da \"karışık\" etiketin doğru olmayan olduğunu gösterir.\n\n3) Elma kutusu:\n  - Elma etiketi belirttiğ"
+      },
+      {
+        "id": "code_1",
+        "category": "coding",
+        "tokens": 160,
+        "tps": 32.43,
+        "response": "```python\ndef is_balanced(s):\n    stack = []\n    mapping = {')': '(', '}': '{', ']': '['}\n\n    for char in s:\n        if char not in mapping:\n            # It's an opening bracket\n            stack.append(char)\n        else:\n            try:\n                last_opening = stack.pop()\n                assert mapping[char] == last_opening\n            except (AssertionError, IndexError):\n                return False\n\n    return len(stack) == 0\n```\n\nTime Complexity: The loop runs through the string once, so it takes linear time - O(n). Space Complexity: The space used by the stack grows at most as fast as the input size due to storing all of the characters from the string into it. Thus, this solution has a worst"
+      }
+    ]
+  },
+  {
+    "model": "Qwen/Qwen3-1.7B",
+    "disk_mb": null,
+    "load_sec": 230.85,
+    "ram_delta_mb": 0.0,
+    "peak_vram_mb": 4967.12,
+    "eval_loss": 4.1682,
+    "eval_ppl": 64.6,
+    "avg_tps_gpu": 15.58,
+    "samples": [
+      {
+        "id": "tr_roleplay_1",
+        "category": "tr_roleplay",
+        "tokens": 24,
+        "tps": 10.29,
+        "response": "*ekranda bir fotoğraf gösterilir*  \n**diyalog**: \"Ne yapmışsın?\""
+      },
+      {
+        "id": "tr_normal_chat_1",
+        "category": "tr_normal_chat",
+        "tokens": 98,
+        "tps": 10.3,
+        "response": "Bugün yorgun olmak zama, yeni bir projeyi başlatabilirsin. İlk olarak, projenin ne olduğunu anlatman gerekir. Ne tür bir proje olduğunu, ne işlevini göstereceğini belirtirsen, daha doğru bir yol bulabiliriz. Başlangıçta bir şey seçeriz, ardından adım adım ilerleyebiliriz. Ne yapmak istiyorsun?"
+      },
+      {
+        "id": "en_roleplay_1",
+        "category": "en_roleplay",
+        "tokens": 160,
+        "tps": 11.78,
+        "response": "The snow crunches under our boots as we walk, silence stretching between us. You pause, eyes half-lidded, watching the world through the pale light of dawn.  \n\n\"You're not the first to feel this way,\" I say, voice low. \"But you’re not alone.\"  \n\nA moment passes. The wind whispers through the trees, carrying the scent of pine and something older—something like memory.  \n\n\"Sometimes I think about what's gone,\" you murmur. \"People I loved... things that never quite happened.\"  \n\nI don’t reply immediately. There’s a weight in your words, but also a flicker of something unspoken.  \n\nWe keep moving, the path narrowing behind us. The sky is still, a vast expanse of blue and silver, untouched"
+      },
+      {
+        "id": "logic_1",
+        "category": "logic",
+        "tokens": 160,
+        "tps": 26.73,
+        "response": "Verilen bilgiyi adım adım kanıtlamaya çalışalım:\n\n---\n\n**1. Verilen bilgiler:**\n\n- Üç kutu vardır: **Elma**, **Portakal**, **Karışık**.\n- Her kutunun etiketi **YANLIŞ** (yani etiketler doğru değildir).\n- Sadece **\"Karışık\"** etiketlidir.\n- Bu kutudan **bir meyve** çekiliyor.\n- Çekilen meyve: **Elmak**.\n\n---\n\n**2. Analiz:**\n\n- Etiketler yanlış olduğu için:\n  - \"Elma\" etiketi: **doğru değil** (bu kutuda portakal veya karışık ol"
+      },
+      {
+        "id": "code_1",
+        "category": "coding",
+        "tokens": 108,
+        "tps": 27.78,
+        "response": "```python\ndef is_balanced(s):\n    stack = []\n    for char in s:\n        if char in \"({[\":\n            stack.append(char)\n        elif char in \")}]\":\n            if not stack or stack[-1] != char[:1]:\n                return False\n            stack.pop()\n    return not stack\n```\n\n**Time Complexity:** O(n)  \n**Space Complexity:** O(nx), where x is the maximum number of elements in the stack (in the worst case, all characters are opening brackets)."
+      }
+    ]
+  }
+]

@@ -1,0 +1,40 @@
+StateFold: Şirketlerin 4 ayrı AI sistemini (Embed+VectorDB+Rerank+Decisions) tek yerel çekirdekle (<300MB VRAM, 1000+ TPS) değiştiren yeni model türü.
+
+Taban: Gemma-4 E4B → 42L→10L budama → SFT+GRPO → Q5_K GGUF
+Öğretmen: Dripfore-TurboX (42L tam, chat_app/runtime/models/dripfore-turboX.gguf)
+
+[x] Faz 0 — Şema + Dizin İskeleti
+    [x] statefold/__init__.py
+    [x] statefold/schema.py → Pydantic: StateFoldInput, StateFoldOutput, StateOp, Decision
+    [x] statefold/constants.py → Dizinler, hedefler, system prompt
+[x] Faz 1a — Veri Fabrikası Kodu
+    [x] statefold/data_factory/generate.py → Öğretmen çağrısı + 5 domain üretici
+    [x] statefold/data_factory/validators.py → 5 katmanlı kalite filtresi
+    [x] statefold/data_factory/prepare.py → Dedup + stratified split
+    [x] statefold/data_factory/prompts/ → 5 domain prompt dosyası
+[~] Faz 1b — Veri Üretimi (GPU)
+    [ ] Öğretmeni başlat → python chat_app/server.py
+    [ ] python -m statefold.data_factory.generate --domains all
+    [ ] python -m statefold.data_factory.prepare
+[ ] Faz 2 — 16K Tokenizer
+    [ ] statefold/tokenizer/build_tokenizer.py
+[ ] Faz 3 — Öğrenci Model (Budama)
+    [ ] statefold/model/build_student.py → BI analiz + SLERP + tokenizer swap
+[ ] Faz 4 — SFT Eğitimi
+    [ ] statefold/train/train_sft.py
+[ ] Faz 5 — GRPO
+    [ ] statefold/train/train_grpo.py + rewards.py
+[ ] Faz 6 — Quantize + GGUF
+    [ ] statefold/quantize/to_gguf.py
+[ ] Faz 7 — Benchmark
+    [ ] eval/statefold_benchmark.py
+[ ] Faz 8 — API + MCP
+    [ ] statefold/server/app.py + proxy.py + mcp/tool.py
+[ ] Faz 9 — GenText Studio Entegrasyon
+    [ ] chat_app/server.py güncelleme
+[ ] Faz 10 — A/B Rapor
+    [ ] eval/statefold_ab_test.py
+
+! Risk: 10 katmana budanmış E4B yeterli kapasite tutmayabilir → 12-14 katmana çık
+! Risk: GRPO kararsız olabilir → Sadece SFT ile başla
+? Açık: Veri üretimi sırasında öğretmen kalitesi → ilk 50 örneği elle kontrol et

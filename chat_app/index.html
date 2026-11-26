@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GenText · Chat</title>
+  <style>
+    /* ============================================================
+       Bunnyod BlueHour + Sheer Obsidian Glass Chat UI
+       Copied & adapted from bunnyod/flutter + ChatRoom.tsx
+       ============================================================ */
+    :root {
+      --bg: #000000;
+      --bg-raised: #0a0a0c;
+      --navy: #121216;
+      --slate: #1a1a20;
+      --steel: #2f4a81;
+      --accent: #768fb2;
+      --ink: #f3f5f8;
+      --ink-2: #b4bac4;
+      --ink-3: #7c828d;
+      --success: #6bc49c;
+      --surface-1: rgba(255, 255, 255, 0.055);
+      --surface-2: rgba(255, 255, 255, 0.095);
+      --surface-3: rgba(255, 255, 255, 0.155);
+      --glass-bg: rgba(0, 0, 0, 0.34);
+      --bubble-user: rgba(255, 255, 255, 0.13);
+      --bubble-char: rgba(10, 11, 15, 0.56);
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+      --mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14.5px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    ::selection { background: rgba(47, 74, 129, 0.48); color: #edf2f8; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(118, 143, 178, 0.22); border-radius: 999px; }
+
+    /* Blurred Atmospheric Wallpaper Backdrop (from Bunnyod) */
+    .wallpaper {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: radial-gradient(circle at 22% 18%, rgba(47, 74, 129, 0.22), transparent 55%),
+                  radial-gradient(circle at 78% 76%, rgba(118, 143, 178, 0.14), transparent 55%),
+                  #000000;
+    }
+    .wallpaper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.12);
+      filter: blur(28px) saturate(1.15);
+      opacity: 0.42;
+    }
+    .wallpaper-dim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.52) 0%, rgba(0, 0, 0, 0.64) 50%, rgba(0, 0, 0, 0.78) 100%);
+    }
+
+    /* Main Shell */
+    .shell {
+      position: relative;
+      z-index: 1;
+      height: 100dvh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .glass {
+      background-color: var(--glass-bg);
+      -webkit-backdrop-filter: blur(28px) saturate(160%);
+      backdrop-filter: blur(28px) saturate(160%);
+    }
+
+    .pressable {
+      cursor: pointer;
+      transition: transform 150ms var(--ease), background-color 150ms var(--ease), opacity 150ms var(--ease);
+    }
+    .pressable:active { transform: scale(0.96); }
+    .pressable:disabled { opacity: 0.35; cursor: default; pointer-events: none; }
+
+    /* Floating Transparent Pill Top Header (matches Bunnyod ChatRoom + Screenshots) */
+    .topbar {
+      padding: 10px 14px 4px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+    .topbar-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pill-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 4px 12px 4px 4px;
+      min-width: 0;
+    }
+    .pill-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border-radius: 999px;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .icon-btn:hover { background: var(--surface-2); color: var(--ink); }
+    .icon-btn.accent-tint { color: #e2876b; }
+    .icon-btn.active { background: var(--surface-3); color: var(--ink); }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--navy);
+      flex-shrink: 0;
+    }
+    .avatar-sm { width: 30px; height: 30px; margin-top: 2px; }
+
+    .char-meta {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .char-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ai-badge {
+      background: var(--surface-2);
+      color: var(--ink-2);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink-3);
+      flex-shrink: 0;
+    }
+    .status-dot.online { background: var(--success); box-shadow: 0 0 8px rgba(107, 196, 156, 0.55); }
+    .status-dot.busy { background: var(--accent); animation: dotPulse 1.1s ease-in-out infinite; }
+    @keyframes dotPulse { 50% { opacity: 0.3; transform: scale(0.75); } }
+
+    .chip-btn {
+      appearance: none;
+      border: none;
+      background: var(--surface-1);
+      color: var(--ink-2);
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip-btn:hover { background: var(--surface-2); color: var(--ink); }
+
+    .mem-dot {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: none;
+    }
+    .mem-dot.on { display: block; }
+
+    /* Message Feed */
+    .feed-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 14px 18px;
+    }
+    .feed-inner {
+      max-width: 740px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .disclaimer {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--ink-3);
+      padding: 4px 8px 2px;
+    }
+
+    /* User Message Bubble (Right-aligned, tail bottom-right) */
+    .row-user {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      animation: rise 240ms var(--ease) both;
+    }
+    .bubble-user {
+      max-width: 82%;
+      background: var(--bubble-user);
+      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px);
+      border-radius: 22px 22px 6px 22px;
+      padding: 11px 16px;
+      color: var(--ink);
+      font-size: 14.5px;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+    .user-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 4px;
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+
+    /* Character / Assistant Message Bubble (Left-aligned, Avatar + Name + Bubble + Action Row) */
+    .row-bot {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      animation: rise 240ms var(--ease) both;
+    }
+    .bot-col {
+      min-width: 0;
+      max-width: 88%;
+      flex: 1;
+    }
+    .bot-name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      padding-left: 2px;
+    }
+    .bot-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .bubble-char {
+      background: var(--bubble-char);
+      -webkit-backdrop-filter: blur(24px);
+      backdrop-filter: blur(24px);
+      border-radius: 22px 22px 22px 6px;
+      padding: 14px 17px;
+      color: var(--ink);
+    }
+
+    /* RoleplayText Formatting — matches Screenshots & RoleplayText.tsx verbatim */
+    .rp {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      word-break: break-word;
+    }
+    .rp p {
+      font-size: 15px;
+      line-height: 1.72;
+      letter-spacing: 0.005em;
+      color: var(--ink);
+    }
+    .rp em {
+      font-style: italic;
+      color: rgba(180, 186, 196, 0.9);
+    }
+    .rp strong {
+      font-weight: 600;
+      color: #ffffff;
+    }
+    .rp .dialogue {
+      font-weight: 600;
+      color: #ffffff;
+    }
+    .rp code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: var(--surface-2);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .rp pre {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      background: rgba(0, 0, 0, 0.55);
+      border-radius: 14px;
+      padding: 12px 14px;
+      overflow-x: auto;
+    }
+
+    .think-box {
+      margin-bottom: 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 6px 10px;
+    }
+    .think-box summary {
+      cursor: pointer;
+      font-size: 11.5px;
+      color: var(--ink-3);
+      list-style: none;
+    }
+    .think-body {
+      margin-top: 6px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-3);
+      white-space: pre-wrap;
+    }
+
+    /* Action Bar Below Bot Bubble (Copy, Edit, Yenile, Devam ettir + timestamp) */
+    .bot-foot {
+      margin-top: 5px;
+      padding: 0 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .bot-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .act-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-3);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .act-btn:hover { background: var(--surface-2); color: var(--ink); }
+    .time-label {
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+
+    .dots {
+      display: inline-flex;
+      gap: 5px;
+      padding: 4px 2px;
+    }
+    .dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: bounce 1.3s ease-in-out infinite;
+    }
+    .dots span:nth-child(2) { animation-delay: 0.16s; }
+    .dots span:nth-child(3) { animation-delay: 0.32s; }
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.3; }
+      30% { transform: translateY(-4px); opacity: 1; }
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Floating Frosted Bottom Composer (matches Bunnyod ChatRoom + Screenshots) */
+    .composer-wrap {
+      padding: 4px 14px 14px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+    .composer-inner {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .telemetry-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px 6px;
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+    .telemetry-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .t-ok { color: var(--success); font-weight: 600; }
+
+    .composer-pill {
+      border-radius: 28px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .composer-pill textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14.5px;
+      line-height: 1.45;
+      min-height: 38px;
+      max-height: 150px;
+      padding: 8px 4px;
+    }
+    .composer-pill textarea::placeholder { color: var(--ink-3); }
+
+    .send-btn {
+      appearance: none;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2f4a81 0%, #4d6fa6 100%);
+      color: #f3f5f8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .send-btn.soft {
+      background: var(--surface-2);
+      color: var(--ink);
+    }
+
+    /* Clean Modal / Drawer Sheets */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .backdrop.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      max-width: 460px;
+      background: #0d0e12;
+      border-radius: 24px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 85dvh;
+      overflow-y: auto;
+    }
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sheet-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .seg-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .choice-card {
+      appearance: none;
+      border: none;
+      text-align: left;
+      background: var(--surface-1);
+      color: var(--ink-2);
+      border-radius: 16px;
+      padding: 11px 13px;
+      cursor: pointer;
+    }
+    .choice-card:hover { background: var(--surface-2); color: var(--ink); }
+    .choice-card.active {
+      background: linear-gradient(135deg, rgba(47, 74, 129, 0.55), rgba(118, 143, 178, 0.25));
+      color: var(--ink);
+    }
+    .choice-k { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .choice-v { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+
+    .field-area {
+      width: 100%;
+      background: var(--surface-1);
+      border: none;
+      border-radius: 16px;
+      padding: 12px 14px;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+      min-height: 88px;
+    }
+
+    .session-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .session-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--surface-1);
+      cursor: pointer;
+    }
+    .session-row:hover { background: var(--surface-2); }
+    .session-row.active { background: var(--surface-3); }
+
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 15px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+      z-index: 80;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .edit-box {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      border-radius: 14px;
+      padding: 10px 12px;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+      outline: none;
+      resize: vertical;
+    }
+  </style>
+</head>
+<body>
+  <div class="wallpaper" aria-hidden="true">
+    <img id="wallpaperImg" src="/assets/backdrop.jpg" alt="" onerror="this.style.display='none'" />
+    <div class="wallpaper-dim"></div>
+  </div>
+
+  <div class="shell">
+    <!-- Floating Transparent Header (Bunnyod ChatRoom Layout) -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="pill-group glass">
+          <button class="icon-btn pressable" id="historyBtn" title="Sohbetler">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div class="char-meta" id="personaOpenBtn" title="Karakter Değiştir">
+            <img class="avatar" id="headerAvatar" src="/assets/avatar.jpg" alt="AI" onerror="this.style.visibility='hidden'" />
+            <span class="char-name" id="headerName">Aiko</span>
+            <span class="ai-badge">AI</span>
+            <span class="status-dot" id="statusDot"></span>
+          </div>
+        </div>
+
+        <div class="pill-actions glass">
+          <button class="icon-btn accent-tint pressable" id="resetBtn" title="Yeni Sohbet / Sıfırla">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+          </button>
+          <button class="icon-btn pressable" id="memoryOpenBtn" title="Kalıcı Hafıza">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            <span class="mem-dot" id="memDot"></span>
+          </button>
+          <button class="chip-btn pressable" id="settingsOpenBtn" title="Model & Ayarlar">
+            <span id="modelShort">Turbo · 78 TPS</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Scrollable Chat Thread -->
+    <main class="feed-scroll" id="feedScroll">
+      <div class="feed-inner" id="feed"></div>
+    </main>
+
+    <!-- Floating Bottom Pill Composer -->
+    <footer class="composer-wrap">
+      <div class="composer-inner">
+        <div class="telemetry-bar">
+          <div class="telemetry-left">
+            <span id="telemetryText">8K Bağlam · KV Cache · 0 FP4</span>
+            <span class="t-ok" id="telemetrySpeed"></span>
+          </div>
+          <span id="telemetryTime"></span>
+        </div>
+
+        <div class="composer-pill glass">
+          <button class="icon-btn pressable" id="quickCharsBtn" title="Karakter / Mod Seç">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg>
+          </button>
+
+          <textarea id="input" rows="1" placeholder="Mesaj veya *eylem* yaz..."></textarea>
+
+          <button class="icon-btn pressable" id="italicBtn" title="Seçimi *eylem* yap">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/></svg>
+          </button>
+
+          <button class="send-btn pressable" id="sendBtn" title="Gönder">
+            <svg id="sendIcon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m13 17 5-5-5-5"/><path d="m6 17 5-5-5-5"/></svg>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Sheet 1: Karakter & Mod Seçimi -->
+  <div class="backdrop" id="personaSheet">
+    <div class="sheet">
+      <div class="sheet-head">
+        <span class="sheet-title">Karakter &amp; Yazım Stili</span>
+        <button class="icon-btn pressable" data-close="personaSheet">✕</button>
+      </div>
+      <div class="seg-grid" id="personaGrid">
+        <button class="choice-card active" data-persona="aiko">
+          <div class="choice-k">Aiko</div>
+          <div class="choice-v">1. Tekil (Ben / Sen) · Samimi RP</div>
+        </button>
+        <button class="choice-card" data-persona="eftalya">
+          <div class="choice-k">Eftalya</div>
+          <div class="choice-v">3. Tekil (O / Sen) · Alaycı &amp; Zeki RP</div>
+        </button>
+        <button class="choice-card" data-persona="aren">
+          <div class="choice-k">Aren Kuzgun</div>
+          <div class="choice-v">3. Tekil · Karanlık Fantezi RP</div>
+        </button>
+        <button class="choice-card" data-persona="normal">
+          <div class="choice-k">Doğal Asistan</div>
+          <div class="choice-v">Sıfır *eylem* · Günlük Türkçe</div>
+        </button>
+        <button class="choice-card" data-persona="coder">
+          <div class="choice-k">Kod &amp; Mantık</div>
+          <div class="choice-v">Algoritma &amp; Analiz</div>
+        </button>
+        <button class="choice-card" data-persona="custom">
+          <div class="choice-k">Özel Karakter</div>
+          <div class="choice-v">Kendi promptunu yaz</div>
+        </button>
+      </div>
+      <textarea class="field-area" id="customSysInput" style="display:none;" placeholder="Özel karakter tanımını buraya yaz..."></textarea>
+    </div>
+  </div>
+
+  <!-- Sheet 2: Kalıcı Hafıza -->
+  <div class="backdrop" id="memorySheet">
+    <div class="sheet">
+      <div class="sheet-head">
+        <span class="sheet-title">Kalıcı Hafıza</span>
+        <button class="icon-btn pressable" data-close="memorySheet">✕</button>
+      </div>
+      <div style="font-size:12.5px;color:var(--ink-2);">Buraya yazdığın isim, mekan, eşya ve sahne bilgileri her turda karakter tarafından eksiksiz hatırlanır.</div>
+      <textarea class="field-area" id="memoryInput" placeholder="Örnek: Adım Ayaz. Elimde mavi şemsiye ve sıcak kahve var. Yağmurlu bir akşam buluşuyoruz."></textarea>
+      <button class="chip-btn pressable" id="saveMemoryBtn" style="align-self:flex-end;background:var(--steel);color:var(--ink);">Kaydet</button>
+      <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:4px;">
+        <div style="font-size:12px;font-weight:600;color:var(--ink);margin-bottom:6px;">Sohbet Bağlamı (Otomatik Compact Hafıza)</div>
+        <div id="compactStatsText" style="font-size:11.5px;color:var(--steel);margin-bottom:6px;">Henüz compact verisi yok.</div>
+        <div id="compactFactsList" style="font-size:12px;color:var(--ink-2);line-height:1.45;max-height:110px;overflow-y:auto;margin-bottom:6px;"></div>
+        <div id="compactDigestText" style="font-size:11.5px;color:var(--ink-3);line-height:1.4;max-height:80px;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sheet 3: Model & Ayarlar -->
+  <div class="backdrop" id="settingsSheet">
+    <div class="sheet">
+      <div class="sheet-head">
+        <span class="sheet-title">Motor &amp; Ayarlar</span>
+        <button class="icon-btn pressable" data-close="settingsSheet">✕</button>
+      </div>
+      <div class="seg-grid" id="modelGrid">
+        <button class="choice-card active" data-model="dripfore-turbox">
+          <div class="choice-k">Dripfore-TurboX · Think + N-Gram</div>
+          <div class="choice-v">Gemma-4 42L · IMatrix Q5_K/Q4_K · ~3.4 GB VRAM</div>
+        </button>
+        <button class="choice-card" data-model="gemma4-e4b">
+          <div class="choice-k">GenText Ultra · Stock Gemma-4 E4B</div>
+          <div class="choice-v">Q6_K · 6.57 GiB · 42L</div>
+        </button>
+        <button class="choice-card" data-model="gemma3-turbo">
+          <div class="choice-k">Turbo · 78 TPS</div>
+          <div class="choice-v">Gemma-3 4B Q6_K · En iyi Türkçe</div>
+        </button>
+        <button class="choice-card" data-model="gentext-v15">
+          <div class="choice-k">GenText-Pro v15</div>
+          <div class="choice-v">Bizim Model Q8_0 · 60 TPS + Think</div>
+        </button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-size:13px;color:var(--ink-2);">Think Modu</span>
+        <button class="chip-btn pressable" id="thinkBtn">Kapalı</button>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);margin-bottom:4px;">
+          <span>Sıcaklık</span><span id="tempVal">0.68</span>
+        </div>
+        <input type="range" id="tempRange" min="0" max="1.2" step="0.02" value="0.68" style="width:100%;" />
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);margin-bottom:4px;">
+          <span>Yanıt Uzunluğu (Max Token)</span><span id="maxTokVal">280</span>
+        </div>
+        <input type="range" id="maxTokRange" min="80" max="4096" step="40" value="280" style="width:100%;" />
+      </div>
+      <div>
+        <div style="font-size:12px;color:var(--ink-3);margin-bottom:4px;">Sunucu API</div>
+        <input type="text" id="apiInput" style="width:100%;background:var(--surface-1);border:none;border-radius:12px;padding:9px 12px;color:var(--ink);font-family:var(--mono);font-size:12px;outline:none;" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Sheet 4: Sohbet Geçmişi -->
+  <div class="backdrop" id="historySheet">
+    <div class="sheet">
+      <div class="sheet-head">
+        <span class="sheet-title">Sohbet Geçmişi</span>
+        <div style="display:flex;gap:6px;">
+          <button class="chip-btn pressable" id="newChatBtn">+ Yeni</button>
+          <button class="icon-btn pressable" data-close="historySheet">✕</button>
+        </div>
+      </div>
+      <div class="session-list" id="sessionList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const GREETINGS = {
+      aiko: '*Göz ucuyla sana bakarım, atkımın ucunu hafifçe sıkarım. Sokak lambasının altında nefesim soğuk havada buğulanır.*\n\n**"Geç kaldın sanıyordum... Üşümedin değil mi?"**',
+      eftalya: '*Bir adım geri geldi, sesini alçalttı. Gözleri hafifçe keskinleşti.*\n\n**"Ama merak etme, bu kadar kolay kurtulacağını sanıyorsan yanılıyorsun."**',
+      aren: '*Eldivenlerini çıkarıp masaya bırakır, kılıcının kabzasına dokunmadan.*\n\n**"Kılıcını masaya bırakırsan konuşabiliriz. Aksi halde bu gece ikimiz için de uzun sürmez."**',
+      normal: 'Selam! Bugün aklında ne var? İstediğin konuyu konuşabiliriz.',
+      coder: 'Hazırım. Algoritma, kod veya mantık problemini paylaşabilirsin.',
+      custom: '*Başını çevirip sana bakar.*\n\n**"Hazırım. Nereden başlayalım?"**'
+    };
+
+    const NAMES = {
+      aiko: "Aiko",
+      eftalya: "Eftalya",
+      aren: "Aren Kuzgun",
+      normal: "GenText",
+      coder: "GenText Kod",
+      custom: "Özel Karakter"
+    };
+
+    const STORE_KEY = "gentext_bunnyod_v1";
+    const DEFAULT_API = location.protocol.startsWith("http") ? location.origin : "http://127.0.0.1:7860";
+
+    const state = {
+      sessions: [],
+      activeId: null,
+      persona: "aiko",
+      customSystem: "",
+      memory: "",
+      activeModel: "dripfore-turbox",
+      supportsThink: true,
+      think: true,
+      temperature: 0.85,
+      maxTokens: 1536,
+      apiBase: DEFAULT_API,
+      streaming: false,
+      editingIdx: null,
+      abortCtrl: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const feedEl = $("feed");
+    const feedScroll = $("feedScroll");
+    const inputEl = $("input");
+    const sendBtn = $("sendBtn");
+    const headerName = $("headerName");
+    const statusDot = $("statusDot");
+    const modelShort = $("modelShort");
+    const memDot = $("memDot");
+    const toastEl = $("toast");
+
+    let toastT = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastT);
+      toastT = setTimeout(() => toastEl.classList.remove("show"), 1700);
+    }
+
+    function loadState() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+        if (s && Array.isArray(s.sessions) && s.sessions.length) {
+          Object.assign(state, {
+            sessions: s.sessions,
+            activeId: s.activeId || s.sessions[0].id,
+            persona: s.persona || "aiko",
+            customSystem: s.customSystem || "",
+            memory: s.memory || "",
+            think: Boolean(s.think),
+            temperature: Number(s.temperature ?? 0.68),
+            maxTokens: Number(s.maxTokens ?? 280),
+            apiBase: s.apiBase || DEFAULT_API
+          });
+          return;
+        }
+      } catch (_) {}
+      createSession(false);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify({
+          sessions: state.sessions.slice(0, 30),
+          activeId: state.activeId,
+          persona: state.persona,
+          customSystem: state.customSystem,
+          memory: state.memory,
+          think: state.think,
+          temperature: state.temperature,
+          maxTokens: state.maxTokens,
+          apiBase: state.apiBase
+        }));
+      } catch (_) {}
+    }
+
+    function activeSession() {
+      let s = state.sessions.find(x => x.id === state.activeId);
+      if (!s) s = createSession(false);
+      return s;
+    }
+
+    function createSession(render = true) {
+      const p = state.persona;
+      const s = {
+        id: "c_" + Date.now(),
+        title: NAMES[p] || "Sohbet",
+        persona: p,
+        messages: [{ role: "assistant", content: GREETINGS[p] || GREETINGS.aiko, time: "şimdi" }]
+      };
+      state.sessions.unshift(s);
+      state.activeId = s.id;
+      saveState();
+      if (render) {
+        renderFeed();
+        renderSessions();
+      }
+      return s;
+    }
+
+    /* Safe RoleplayText Renderer (mirrors bunnyod/RoleplayText.tsx) */
+    function escapeHtml(s) {
+      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function splitThink(raw) {
+      const o = raw.indexOf("<think>");
+      if (o === -1) return { think: "", body: raw, open: false };
+      const c = raw.indexOf("</think>", o + 7);
+      if (c === -1) return { think: raw.slice(o + 7).trim(), body: raw.slice(0, o).trim(), open: true };
+      return { think: raw.slice(o + 7, c).trim(), body: (raw.slice(0, o) + raw.slice(c + 8)).trim(), open: false };
+    }
+
+    function formatInline(line) {
+      return escapeHtml(line)
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*([^*\n]+)\*/g, "<em>$1</em>")
+        .replace(/(&quot;[^&\n]{2,}&quot;)/g, '<span class="dialogue">$1</span>');
+    }
+
+    function renderRoleplayText(raw) {
+      if (!raw) return "";
+      const codeBlocks = [];
+      let txt = raw.replace(/```([a-zA-Z0-9_+-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+        const i = codeBlocks.length;
+        codeBlocks.push(`<pre><code>${escapeHtml(code.replace(/\n$/, ""))}</code></pre>`);
+        return `\u0000CB${i}\u0000`;
+      });
+
+      const paras = txt.replace(/\r\n/g, "\n").split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+      const html = paras.map(p => {
+        if (/^\u0000CB\d+\u0000$/.test(p)) return p;
+        const lines = p.split("\n").map(l => formatInline(l)).join("<br>");
+        return `<p>${lines}</p>`;
+      }).join("");
+
+      return `<div class="rp">${html.replace(/\u0000CB(\d+)\u0000/g, (_, i) => codeBlocks[Number(i)])}</div>`;
+    }
+
+    function renderAssistantHtml(raw, isStreaming) {
+      const { think, body, open } = splitThink(raw);
+      let out = "";
+      if (think || open) {
+        out += `<details class="think-box"${open ? " open" : ""}><summary>${open ? "Düşünüyor..." : "Düşünce"}</summary><div class="think-body">${escapeHtml(think)}</div></details>`;
+      }
+      if (body) out += renderRoleplayText(body);
+      else if (isStreaming) out += `<div class="dots"><span></span><span></span><span></span></div>`;
+      return out;
+    }
+
+    function renderFeed() {
+      const sess = activeSession();
+      const charName = NAMES[sess.persona || state.persona] || "Aiko";
+      headerName.textContent = charName;
+
+      feedEl.innerHTML = `<div class="disclaimer">Karakterler yapay zekadır · Mesajları kopyala, düzenle, yenile veya devam ettir.</div>`;
+
+      sess.messages.forEach((m, idx) => {
+        const isLast = idx === sess.messages.length - 1;
+        if (m.role === "user") {
+          const row = document.createElement("div");
+          row.className = "row-user";
+          row.dataset.idx = idx;
+          row.innerHTML = state.editingIdx === idx
+            ? `<div class="bubble-user" style="width:82%"><textarea class="edit-box" rows="2">${escapeHtml(m.content)}</textarea><div style="display:flex;justify-content:flex-end;gap:6px;margin-top:6px;"><button class="act-btn pressable" data-cancel-edit>İptal</button><button class="act-btn pressable" style="background:var(--steel);color:#fff;" data-save-edit="${idx}">Kaydet</button></div></div>`
+            : `<div class="bubble-user">${renderRoleplayText(m.content)}</div>
+               <div class="user-meta">
+                 <button class="act-btn pressable" data-copy="${idx}" title="Kopyala">Kopyala</button>
+                 <button class="act-btn pressable" data-edit="${idx}" title="Düzenle">Düzenle</button>
+                 <span>${escapeHtml(m.time || "şimdi")} ✓</span>
+               </div>`;
+          feedEl.appendChild(row);
+        } else {
+          const row = document.createElement("div");
+          row.className = "row-bot";
+          row.dataset.idx = idx;
+          const bodyHtml = state.editingIdx === idx
+            ? `<textarea class="edit-box" rows="4">${escapeHtml(m.content)}</textarea><div style="display:flex;justify-content:flex-end;gap:6px;margin-top:8px;"><button class="act-btn pressable" data-cancel-edit>İptal</button><button class="act-btn pressable" style="background:var(--steel);color:#fff;" data-save-edit="${idx}">Kaydet</button></div>`
+            : renderAssistantHtml(m.content, false);
+
+          row.innerHTML = `
+            <img class="avatar avatar-sm" src="/assets/avatar.jpg" alt="" onerror="this.style.visibility='hidden'" />
+            <div class="bot-col">
+              <div class="bot-name-row">
+                <span class="bot-name">${escapeHtml(charName)}</span>
+              </div>
+              <div class="bubble-char">${bodyHtml}</div>
+              <div class="bot-foot">
+                <div class="bot-actions">
+                  <button class="act-btn pressable" data-copy="${idx}" title="Kopyala">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  </button>
+                  <button class="act-btn pressable" data-edit="${idx}" title="Düzenle">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                  </button>
+                  ${idx > 0 ? `<button class="act-btn pressable" data-regen="${idx}" title="Yenile">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    ${isLast ? "<span>Yenile</span>" : ""}
+                  </button>` : ""}
+                  ${isLast ? `<button class="act-btn pressable" data-cont="${idx}" title="Devam ettir">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m13 17 5-5-5-5"/><path d="m6 17 5-5-5-5"/></svg>
+                    <span>Devam ettir</span>
+                  </button>` : ""}
+                </div>
+                <span class="time-label">${escapeHtml(m.time || "şimdi")}</span>
+              </div>
+            </div>
+          `;
+          feedEl.appendChild(row);
+        }
+      });
+
+      bindFeedActions();
+      feedScroll.scrollTop = feedScroll.scrollHeight;
+    }
+
+    function bindFeedActions() {
+      const sess = activeSession();
+      feedEl.querySelectorAll("[data-copy]").forEach(b => {
+        b.addEventListener("click", () => {
+          const i = Number(b.dataset.copy);
+          const { body } = splitThink(sess.messages[i]?.content || "");
+          navigator.clipboard.writeText(body).then(() => showToast("Kopyalandı"));
+        });
+      });
+      feedEl.querySelectorAll("[data-edit]").forEach(b => {
+        b.addEventListener("click", () => {
+          state.editingIdx = Number(b.dataset.edit);
+          renderFeed();
+        });
+      });
+      feedEl.querySelectorAll("[data-cancel-edit]").forEach(b => {
+        b.addEventListener("click", () => {
+          state.editingIdx = null;
+          renderFeed();
+        });
+      });
+      feedEl.querySelectorAll("[data-save-edit]").forEach(b => {
+        b.addEventListener("click", () => {
+          const i = Number(b.dataset.saveEdit);
+          const val = feedEl.querySelector(".edit-box")?.value.trim();
+          if (val) sess.messages[i].content = val;
+          state.editingIdx = null;
+          saveState();
+          renderFeed();
+        });
+      });
+      feedEl.querySelectorAll("[data-regen]").forEach(b => {
+        b.addEventListener("click", () => regenerateAt(Number(b.dataset.regen)));
+      });
+      feedEl.querySelectorAll("[data-cont]").forEach(b => {
+        b.addEventListener("click", () => continueAt(Number(b.dataset.cont)));
+      });
+    }
+
+    function renderSessions() {
+      const list = $("sessionList");
+      list.innerHTML = state.sessions.map(s => `
+        <div class="session-row ${s.id === state.activeId ? "active" : ""}" data-sid="${s.id}">
+          <div style="min-width:0;">
+            <div style="font-size:13.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(s.title)}</div>
+            <div style="font-size:11px;color:var(--ink-3);">${s.messages.length} mesaj · ${escapeHtml(NAMES[s.persona] || "AI")}</div>
+          </div>
+          <button class="icon-btn pressable" data-del-sid="${s.id}" style="width:28px;height:28px;">✕</button>
+        </div>
+      `).join("");
+
+      list.querySelectorAll("[data-sid]").forEach(row => {
+        row.addEventListener("click", (e) => {
+          if (e.target.closest("[data-del-sid]")) return;
+          state.activeId = row.dataset.sid;
+          const s = activeSession();
+          state.persona = s.persona || state.persona;
+          syncPersonaUI();
+          saveState();
+          renderFeed();
+          renderSessions();
+          closeSheet("historySheet");
+        });
+      });
+      list.querySelectorAll("[data-del-sid]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.sessions = state.sessions.filter(x => x.id !== btn.dataset.delSid);
+          if (!state.sessions.length) createSession(false);
+          else if (state.activeId === btn.dataset.delSid) state.activeId = state.sessions[0].id;
+          saveState();
+          renderSessions();
+          renderFeed();
+        });
+      });
+    }
+
+    function syncPersonaUI() {
+      document.querySelectorAll("#personaGrid [data-persona]").forEach(b => {
+        b.classList.toggle("active", b.dataset.persona === state.persona);
+      });
+      $("customSysInput").style.display = state.persona === "custom" ? "block" : "none";
+      headerName.textContent = NAMES[activeSession().persona || state.persona] || "Aiko";
+    }
+
+    function setStreamingUI(on) {
+      state.streaming = on;
+      statusDot.classList.toggle("busy", on);
+      sendBtn.classList.toggle("soft", on);
+      $("sendIcon").innerHTML = on
+        ? '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>'
+        : '<path d="m13 17 5-5-5-5"/><path d="m6 17 5-5-5-5"/>';
+    }
+
+    async function streamCompletion({ historyPayload, targetIdx, continueMode = false, appendBase = "" }) {
+      const sess = activeSession();
+      const base = state.apiBase.replace(/\/$/, "");
+      setStreamingUI(true);
+      state.abortCtrl = new AbortController();
+
+      const liveRow = feedEl.querySelector(`.row-bot[data-idx="${targetIdx}"]`);
+      const liveBubble = liveRow?.querySelector(".bubble-char");
+      if (liveBubble && !continueMode) liveBubble.innerHTML = renderAssistantHtml("", true);
+
+      try {
+        const res = await fetch(`${base}/api/chat/stream`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            messages: historyPayload,
+            persona: sess.persona || state.persona,
+            custom_system: state.customSystem,
+            memory: state.memory,
+            digest: sess.digest || "",
+            continue: continueMode,
+            think: state.think,
+            temperature: state.temperature,
+            max_tokens: state.maxTokens
+          }),
+          signal: state.abortCtrl.signal
+        });
+
+        if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+        const reader = res.body.getReader();
+        const dec = new TextDecoder("utf-8");
+        let buf = "";
+        let acc = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const chunks = buf.split("\n\n");
+          buf = chunks.pop() || "";
+
+          for (const ch of chunks) {
+            const line = ch.trim();
+            if (!line.startsWith("data:")) continue;
+            const evt = JSON.parse(line.slice(5).trim());
+            if (evt.token) {
+              acc += evt.token;
+              const combined = appendBase ? `${appendBase}\n\n${acc.trimStart()}` : acc;
+              sess.messages[targetIdx].content = combined;
+              if (liveBubble) {
+                liveBubble.innerHTML = renderAssistantHtml(combined, true);
+                feedScroll.scrollTop = feedScroll.scrollHeight;
+              }
+            }
+            if (evt.done) {
+              $("telemetrySpeed").textContent = `· ${evt.tps} TPS`;
+              $("telemetryTime").textContent = `${(evt.ttft_ms / 1000).toFixed(2)}s ilk yanıt`;
+              sess.messages[targetIdx].time = `${evt.tokens} tok · ${evt.tps} TPS`;
+              if (evt.compact) {
+                sess.digest = evt.compact.digest || "";
+                sess.compactFacts = evt.compact.facts || [];
+                sess.compactStats = evt.compact.stats || {};
+                const st = sess.compactStats;
+                $("telemetryText").textContent = `8K Bağlam · ${st.facts_used || 0} gerçek · %${st.saved_pct || 0} tasarruf`;
+              }
+            }
+          }
+        }
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          sess.messages[targetIdx].content = `Sunucuya bağlanılamadı (${base}).`;
+        }
+      } finally {
+        setStreamingUI(false);
+        state.abortCtrl = null;
+        saveState();
+        renderFeed();
+      }
+    }
+
+    async function send(override = null) {
+      if (state.streaming) {
+        try { await fetch(`${state.apiBase.replace(/\/$/, "")}/api/stop`, { method: "POST" }); } catch (_) {}
+        state.abortCtrl?.abort();
+        return;
+      }
+
+      const text = (override ?? inputEl.value).trim();
+      if (!text) return;
+
+      const sess = activeSession();
+      if (override === null) {
+        inputEl.value = "";
+        inputEl.style.height = "auto";
+        sess.messages.push({ role: "user", content: text, time: "şimdi" });
+        if (sess.messages.length <= 2) {
+          sess.title = text.slice(0, 30) + (text.length > 30 ? "…" : "");
+        }
+      }
+
+      const payloadHistory = sess.messages.map(m => ({ role: m.role, content: m.content }));
+      sess.messages.push({ role: "assistant", content: "", time: "şimdi" });
+      const targetIdx = sess.messages.length - 1;
+      saveState();
+      renderFeed();
+
+      await streamCompletion({ historyPayload: payloadHistory, targetIdx });
+      inputEl.focus();
+    }
+
+    async function regenerateAt(idx) {
+      if (state.streaming) return;
+      const sess = activeSession();
+      const historyPayload = sess.messages.slice(0, idx).map(m => ({ role: m.role, content: m.content }));
+      sess.messages = sess.messages.slice(0, idx);
+      sess.messages.push({ role: "assistant", content: "", time: "şimdi" });
+      renderFeed();
+      await streamCompletion({ historyPayload, targetIdx: idx });
+    }
+
+    async function continueAt(idx) {
+      if (state.streaming) return;
+      const sess = activeSession();
+      const baseText = sess.messages[idx].content;
+      const historyPayload = sess.messages.slice(0, idx + 1).map(m => ({ role: m.role, content: m.content }));
+      await streamCompletion({ historyPayload, targetIdx: idx, continueMode: true, appendBase: baseText });
+    }
+
+    async function checkHealth() {
+      try {
+        const res = await fetch(`${state.apiBase.replace(/\/$/, "")}/health`, { cache: "no-store" });
+        if (res.ok) {
+          const d = await res.json();
+          statusDot.classList.add("online");
+          state.activeModel = d.active_model;
+          state.supportsThink = Boolean(d.supports_think);
+          modelShort.textContent = d.short || "GPU";
+          document.querySelectorAll("#modelGrid [data-model]").forEach(b => {
+            b.classList.toggle("active", b.dataset.model === d.active_model);
+          });
+          return;
+        }
+      } catch (_) {}
+      statusDot.classList.remove("online");
+    }
+
+    function openSheet(id) { $(id).classList.add("open"); }
+    function closeSheet(id) { $(id).classList.remove("open"); }
+    document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => closeSheet(b.dataset.close)));
+    document.querySelectorAll(".backdrop").forEach(bd => bd.addEventListener("click", e => { if (e.target === bd) bd.classList.remove("open"); }));
+
+    $("personaOpenBtn").addEventListener("click", () => openSheet("personaSheet"));
+    $("quickCharsBtn").addEventListener("click", () => openSheet("personaSheet"));
+    $("memoryOpenBtn").addEventListener("click", () => {
+      $("memoryInput").value = state.memory;
+      const sess = activeSession();
+      const st = sess.compactStats || {};
+      $("compactStatsText").textContent = st.facts_used !== undefined
+        ? `${st.facts_used} gerçek · ${st.recalled_turns || 0} geri çağrılan tur · %${st.saved_pct || 0} token tasarrufu`
+        : "Henüz compact verisi yok.";
+      const facts = sess.compactFacts || [];
+      $("compactFactsList").innerHTML = facts.length
+        ? facts.map(f => `• ${esc(f)}`).join("<br>")
+        : "<i>Otomatik çıkarılan gerçek yok.</i>";
+      $("compactDigestText").textContent = sess.digest ? `Özet: ${sess.digest}` : "";
+      openSheet("memorySheet");
+    });
+    $("settingsOpenBtn").addEventListener("click", () => openSheet("settingsSheet"));
+    $("historyBtn").addEventListener("click", () => { renderSessions(); openSheet("historySheet"); });
+
+    $("resetBtn").addEventListener("click", () => {
+      if (state.streaming) return;
+      createSession(true);
+      showToast("Yeni sohbet başlatıldı");
+    });
+    $("newChatBtn").addEventListener("click", () => {
+      if (state.streaming) return;
+      createSession(true);
+      closeSheet("historySheet");
+    });
+
+    document.querySelectorAll("#personaGrid [data-persona]").forEach(b => {
+      b.addEventListener("click", () => {
+        state.persona = b.dataset.persona;
+        const sess = activeSession();
+        sess.persona = state.persona;
+        if (sess.messages.length === 1 && sess.messages[0].role === "assistant") {
+          sess.messages[0].content = GREETINGS[state.persona] || GREETINGS.aiko;
+          sess.title = NAMES[state.persona] || "Sohbet";
+        }
+        syncPersonaUI();
+        saveState();
+        renderFeed();
+        if (state.persona !== "custom") closeSheet("personaSheet");
+      });
+    });
+
+    $("customSysInput").addEventListener("input", () => { state.customSystem = $("customSysInput").value; saveState(); });
+
+    $("saveMemoryBtn").addEventListener("click", () => {
+      state.memory = $("memoryInput").value.trim();
+      memDot.classList.toggle("on", Boolean(state.memory));
+      saveState();
+      closeSheet("memorySheet");
+      showToast("Kalıcı hafıza kaydedildi");
+    });
+
+    document.querySelectorAll("#modelGrid [data-model]").forEach(b => {
+      b.addEventListener("click", async () => {
+        const target = b.dataset.model;
+        if (state.streaming || target === state.activeModel) return;
+        showToast("Model değiştiriliyor...");
+        try {
+          const r = await fetch(`${state.apiBase.replace(/\/$/, "")}/api/model`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ model: target })
+          });
+          const d = await r.json();
+          if (r.ok && d.ok) {
+            state.activeModel = d.active_model;
+            state.supportsThink = Boolean(d.supports_think);
+            modelShort.textContent = d.short;
+            document.querySelectorAll("#modelGrid [data-model]").forEach(x => x.classList.toggle("active", x.dataset.model === target));
+            showToast(`Aktif: ${d.short}`);
+          }
+        } catch (e) {
+          showToast("Model değiştirilemedi");
+        }
+      });
+    });
+
+    $("thinkBtn").addEventListener("click", () => {
+      if (!state.supportsThink) { showToast("Think sadece GenText-Pro v15'te açık"); return; }
+      state.think = !state.think;
+      $("thinkBtn").textContent = state.think ? "Açık" : "Kapalı";
+      saveState();
+    });
+
+    $("tempRange").addEventListener("input", () => { state.temperature = Number($("tempRange").value); $("tempVal").textContent = state.temperature.toFixed(2); saveState(); });
+    $("maxTokRange").addEventListener("input", () => { state.maxTokens = Number($("maxTokRange").value); $("maxTokVal").textContent = String(state.maxTokens); saveState(); });
+    $("apiInput").addEventListener("change", () => { state.apiBase = $("apiInput").value.trim() || DEFAULT_API; saveState(); checkHealth(); });
+
+    /* * Italic Action Wrap Button (from Bunnyod ChatRoom) */
+    $("italicBtn").addEventListener("click", () => {
+      const start = inputEl.selectionStart;
+      const end = inputEl.selectionEnd;
+      const val = inputEl.value;
+      if (start !== end) {
+        const sel = val.slice(start, end);
+        inputEl.value = val.slice(0, start) + `*${sel}*` + val.slice(end);
+        inputEl.setSelectionRange(start + 1, end + 1);
+      } else {
+        inputEl.value = val + "**";
+        inputEl.setSelectionRange(val.length + 1, val.length + 1);
+      }
+      inputEl.focus();
+    });
+
+    sendBtn.addEventListener("click", () => send());
+    inputEl.addEventListener("input", () => {
+      inputEl.style.height = "auto";
+      inputEl.style.height = Math.min(inputEl.scrollHeight, 150) + "px";
+    });
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        send();
+      }
+    });
+
+    loadState();
+    syncPersonaUI();
+    $("customSysInput").value = state.customSystem;
+    memDot.classList.toggle("on", Boolean(state.memory.trim()));
+    $("tempRange").value = state.temperature; $("tempVal").textContent = state.temperature.toFixed(2);
+    $("maxTokRange").value = state.maxTokens; $("maxTokVal").textContent = String(state.maxTokens);
+    $("apiInput").value = state.apiBase;
+    renderFeed();
+    checkHealth();
+    setInterval(checkHealth, 8000);
+    inputEl.focus();
+  </script>
+</body>
+</html>

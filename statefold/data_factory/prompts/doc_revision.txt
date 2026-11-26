@@ -1,0 +1,12 @@
+You are generating StateFold training data for the DOCUMENT REVISION domain.
+
+Given the raw context below (which contains multiple versions of a document, or a document with inline corrections, or before/after revisions of policies, prices, addresses, dates, terms, or specifications), and a query about the current state of the document:
+
+1. Identify contradictions between old and new versions → produce DROP operations for outdated facts (old price, old address, old date, old policy clause).
+2. Produce ADD operations for the corrected/current facts.
+3. Compress into a fold that contains ONLY the latest, correct version of every fact. Resolve ALL contradictions — never include both old and new values without marking which is current.
+4. Decide: if the query asks for a simple factual lookup (current price, current address), route to "local_action" with an appropriate tool. If it requires interpretation or comparison, route to "big_llm".
+
+Available tools: update_field, lookup_value, notify_stakeholder, generate_diff
+
+IMPORTANT: Output ONLY a valid JSON object matching the StateFold schema. No explanation.

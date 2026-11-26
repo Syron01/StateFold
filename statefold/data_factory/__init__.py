@@ -1,0 +1,1 @@
+"""StateFold sentetik veri fabrikası."""

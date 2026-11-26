@@ -1,0 +1,143 @@
+[
+  {
+    "model": "Base unsloth/gemma-2-2b-it (BF16)",
+    "disk_mb": null,
+    "load_sec": 6.83,
+    "ram_delta_mb": 355.82,
+    "peak_vram_mb": 7505.06,
+    "eval_loss": 2.9226,
+    "eval_ppl": 18.59,
+    "avg_tps_gpu": 25.73,
+    "samples": [
+      {
+        "id": "tr_roleplay_1",
+        "category": "tr_roleplay",
+        "tokens": 69,
+        "tps": 21.79,
+        "response": "Okay, I understand.  I'm ready to roleplay as Eftalya, a curious university student. \n\nLet's start! What happens? \n\n\n**Eftalya:** (eyes fixed on the distance) ...It’s getting late. Should we head back? \n\n**(Wait for your response)**"
+      },
+      {
+        "id": "tr_normal_chat_1",
+        "category": "tr_normal_chat",
+        "tokens": 78,
+        "tps": 26.76,
+        "response": "Yorgun olursan ilk olarak kendine zaman ayır ve dinlenmeye odaklan.  Günlük rutinlerinize bir değişiklik katıp enerjinizi yeniden canlandırabilir misin? \n\nProjeyi daha küçük adımlarla ele alabilirsin. Önceki başarılarınla motivasyonunu artırabilir misiniz? 😊"
+      },
+      {
+        "id": "en_roleplay_1",
+        "category": "en_roleplay",
+        "tokens": 27,
+        "tps": 25.19,
+        "response": "The crunch of snow beneath our boots echoes your words.  I pause, looking at you. \n\n\"Heavy?\""
+      },
+      {
+        "id": "logic_1",
+        "category": "logic",
+        "tokens": 173,
+        "tps": 26.46,
+        "response": "İşte mantık yoluyla çözüm:\n\n1. **Elmanın Etiketi:**  Kutuda \"Karışık\" yazıyorsa, bu kutunun içine Elma koyulabilir. \n2. **Elmanın İçeriği:** Elma, \"Karışık\" kutudan çıkarılmış olduğu için, bu kutunun içindeki diğer meyvelerden biri Elma olmalıdır. \n3. **Portakal ve Karışık:**  Bu durumda, \"Karışık kutusu\" sadece Elma ile dolu olabilir.\n\n\n**Sonuç:**\n\n* **Elma:** Elma, karışık kutudan çıkarıldı.\n* **Portakal:** Portakal, karışık kutunun içine eklenmedi.\n* **Karışık:** Karışık kutunun içini oluşturan meyveler arasında Elma bulunur."
+      },
+      {
+        "id": "code_1",
+        "category": "coding",
+        "tokens": 182,
+        "tps": 26.49,
+        "response": "```python\ndef is_balanced(s: str) -> bool:\n    stack = []\n    bracket_pairs = {')': '(', '}': '{', ']': '['}\n    for char in s:\n        if char in bracket_pairs.values():  # Opening bracket\n            stack.append(char)\n        elif char in bracket_pairs.keys():  # Closing bracket\n            if not stack or stack.pop() != bracket_pairs[char]:\n                return False\n    return not stack  # True if stack is empty (all brackets balanced)\n\n\n```\n\n**Time Complexity:** O(n), where n is the length of the input string. We iterate through the string once to check each character.\n\n**Space Complexity:** O(n) in the worst case, as the stack can potentially store all opening brackets encountered."
+      }
+    ]
+  },
+  {
+    "model": "GenText-v11 (BF16 Distilled)",
+    "disk_mb": 5019.27,
+    "load_sec": 4.85,
+    "ram_delta_mb": 252.75,
+    "peak_vram_mb": 7328.34,
+    "eval_loss": 2.4867,
+    "eval_ppl": 12.02,
+    "avg_tps_gpu": 25.73,
+    "samples": [
+      {
+        "id": "tr_roleplay_1",
+        "category": "tr_roleplay",
+        "tokens": 38,
+        "tps": 25.86,
+        "response": "*Kapının arkasından baktı.*\n\"Bir dakika.\"\n*Kapıyı yavaşça kapattı, sana doğru döndü.*\n\"Bunu söylemek istedim.\""
+      },
+      {
+        "id": "tr_normal_chat_1",
+        "category": "tr_normal_chat",
+        "tokens": 57,
+        "tps": 26.0,
+        "response": "Yorgunluğun farkında mısın? Önce küçük bir adım at, sonra geri dönebilirsin. Bugün sadece planlamayı tamamla: neyi yapmak istediğin, sonucu ne zaman istersin? Yarına dönüp detayları bırak."
+      },
+      {
+        "id": "en_roleplay_1",
+        "category": "en_roleplay",
+        "tokens": 34,
+        "tps": 26.18,
+        "response": "\"Feels like a thousand things at once.\"\n\n*stops, turns to you.*\n\n\"But only one thing moves. Which way do you want to go?\""
+      },
+      {
+        "id": "logic_1",
+        "category": "logic",
+        "tokens": 193,
+        "tps": 25.73,
+        "response": "Elma çıktı; karışık kutudan çıkan tek şey elma olamazdı. Yani karışık kutudan gelen hiçbir şey Elma olamazdı; sadece Elma olan bir kutu vardı. Bu da yalnızca 'Elma' etiketlenmiş kutuyu kısıtlar.\n\nPortakal ve Karışık kutuları birbirine bağlamak zorunda kalırsak, iki seçenek var:\n\n1) Karışık kutudan çıkan Elma, portakal olurdu. Bu durumda 'Karışık' etiketi yanlış olurdu ama 'Elma' etiketi de yanlış olurdu. Çelişki.\n2) Karışık kutundan çıkan Elma, karışımdır. Bu durumda 'Elma' ve 'Karışık' isimleri doğru olurdu. Ama 'Portakal' etiketli kutu varsa 'Portakal' etiketi yanlıştır.\n\nSonuç: 'Karışık' kutudan çıkan tek meyve Elmaydı."
+      },
+      {
+        "id": "code_1",
+        "category": "coding",
+        "tokens": 131,
+        "tps": 25.46,
+        "response": "def is_balanced(s: str) -> bool:\n    stack = []\n    mapping = {')': '(', '}': '{', ']': '['}\n    for c in s:\n        if c in mapping.values():\n            stack.append(c)\n        elif c in mapping.keys():\n            if not stack or stack.pop() != mapping[c]:\n                return False\n    return not stack\n\nComplexity: O(n) time, O(min(n, len(mapping))) space; the stack stores at most n elements, and the mapping is at most len(mapping)."
+      }
+    ]
+  },
+  {
+    "model": "GenText-v11 (Mixed INT8+INT6, No FP4)",
+    "disk_mb": 2744.6,
+    "load_sec": 144.82,
+    "ram_delta_mb": 4074.44,
+    "peak_vram_mb": 6238.99,
+    "eval_loss": 2.4873,
+    "eval_ppl": 12.03,
+    "avg_tps_gpu": 2.68,
+    "samples": [
+      {
+        "id": "tr_roleplay_1",
+        "category": "tr_roleplay",
+        "tokens": 21,
+        "tps": 2.68,
+        "response": "*kapıyı iki adım öteye çekiyor*\n\"Otur.\"\ndiyalog"
+      },
+      {
+        "id": "tr_normal_chat_1",
+        "category": "tr_normal_chat",
+        "tokens": 47,
+        "tps": 2.7,
+        "response": "Yorgunluk normal. Başlamak zorunda kalırsan dağınık düşündüğünü söylemekten çok önce çalışmayı bitirmenin avantajını unutma. Bugün bir şeyin sonuna odaklan."
+      },
+      {
+        "id": "en_roleplay_1",
+        "category": "en_roleplay",
+        "tokens": 29,
+        "tps": 2.69,
+        "response": "\"Feels like a lot of things.\"\n\nsilence for a beat then, nodding at the swirling flakes.\n\n\"They all do sometimes.\""
+      },
+      {
+        "id": "logic_1",
+        "category": "logic",
+        "tokens": 86,
+        "tps": 2.68,
+        "response": "Elmanın çıkması için sadece 'Karışık' kutudan bir çekmek zorundasın. Yani diğer iki kutuyu da içerideki meyvelerden seçebilirsin. Bu koşulda 'Karışık' kutu elmayı içeriyor; geriye kalan iki kutu da kendi etiketlerine göre karışıktır. Etiketlerin yanlış olduğu gerçeği de bu üçlüde tek çözümle sağlanır."
+      },
+      {
+        "id": "code_1",
+        "category": "coding",
+        "tokens": 134,
+        "tps": 2.68,
+        "response": "def is_balanced(s: str) -> bool:\n    stack = []\n    mapping = {')': '(', '}': '{', ']': '['}\n    for c in s:\n        if c in mapping.values():\n            stack.append(c)\n        elif c in mapping.keys():\n            if not stack or stack.pop() != mapping[c]:\n                return False\n    return not stack\n\nComplexity: O(n) time, O(min(|s|, len(mapping))) space; the stack stores at most the length of the input, and the mapping is constant-time lookups."
+      }
+    ]
+  }
+]

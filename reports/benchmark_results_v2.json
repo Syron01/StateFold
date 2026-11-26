@@ -1,0 +1,143 @@
+[
+  {
+    "model": "Base Qwen3-0.6B (BF16)",
+    "disk_mb": null,
+    "load_sec": 3.25,
+    "ram_delta_mb": 284.46,
+    "peak_vram_mb": 2821.99,
+    "eval_loss": 3.5772,
+    "eval_ppl": 35.77,
+    "avg_tps_gpu": 24.34,
+    "samples": [
+      {
+        "id": "tr_roleplay_1",
+        "category": "tr_roleplay",
+        "tokens": 39,
+        "tps": 17.66,
+        "response": "- Kirtlendiğim bana sorgu yapmak istiyorsan.  \n- Merak eden bir şey varsa bu kadarıyla devam ederim."
+      },
+      {
+        "id": "tr_normal_chat_1",
+        "category": "tr_normal_chat",
+        "tokens": 27,
+        "tps": 23.7,
+        "response": "Bugün yorgun oldum, yeni bir projeyi başlatacağım. Neden başlarım?"
+      },
+      {
+        "id": "en_roleplay_1",
+        "category": "en_roleplay",
+        "tokens": 39,
+        "tps": 28.18,
+        "response": "I see. Maybe we should walk a bit further out where there's less noise. The cold is making it feel a little heavier.\n\nWhat do you think about how you're feeling now?"
+      },
+      {
+        "id": "logic_1",
+        "category": "logic",
+        "tokens": 160,
+        "tps": 27.0,
+        "response": "1. **Elma**: Kullanıcıya \"YANLIŞ\" etikete sahip olacak.  \n2. **Portakal**: Kullanıcının \"YANLIK\" etiketiyle aynıdır.  \n3. **Karışık**: Kullanımın \"YANLILIK\" etiketini yok eder.\n\n**Adım adım kanıtımı:**  \n- Elma'nın etiketi \"YANLAŞ\" olduğu için kullanılır.  \n- Portakal da \"YANIŞ\" etiğiyle aynıdır, bu da elma ile karıştırılmış olur.  \n- Karışık'taki meyvelerin etiketi doğrudan \"YANILDAR\" olarak belirtildi"
+      },
+      {
+        "id": "code_1",
+        "category": "coding",
+        "tokens": 160,
+        "tps": 23.51,
+        "response": "A Python function ` is_balanced(s : str ) -> bool ` can check if the string contains only valid bracket pairs with balanced parentheses by checking for each character whether it matches the expected closing bracket of the current opening bracket. The time complexity is **O(n)**, where n is the length of the input string, as each character is processed once. The space complexity is also **O(1)** since no additional data structures are used beyond the input.\n\nThe function works by iterating through the string and maintaining a stack of opening brackets to track open positions. When encountering an unmatched opening bracket, it removes the corresponding matching closing bracket from the stack (if available), ensuring proper balance. If at any point the stack becomes empty or there's an invalid closing bracket, it returns False. This approach ensures"
+      }
+    ]
+  },
+  {
+    "model": "GenText-v2 (BF16 Distilled)",
+    "disk_mb": 1147.81,
+    "load_sec": 1.17,
+    "ram_delta_mb": 86.91,
+    "peak_vram_mb": 2630.15,
+    "eval_loss": 2.8235,
+    "eval_ppl": 16.84,
+    "avg_tps_gpu": 23.82,
+    "samples": [
+      {
+        "id": "tr_roleplay_1",
+        "category": "tr_roleplay",
+        "tokens": 18,
+        "tps": 17.37,
+        "response": "Merak etme kurtarma – bana bakacak biri yok 😂"
+      },
+      {
+        "id": "tr_normal_chat_1",
+        "category": "tr_normal_chat",
+        "tokens": 20,
+        "tps": 17.97,
+        "response": "Bir önceki gün klasöründe kopyaladığımıza bakıyorum."
+      },
+      {
+        "id": "en_roleplay_1",
+        "category": "en_roleplay",
+        "tokens": 70,
+        "tps": 22.49,
+        "response": "A soft crunch of snow on a path behind me. The wind howled through the trees outside, but I didn’t hear anything like that.\n\n\"Maybe you're just tired,\" I said softly, looking out over the forest where the world seemed to hold its breath for so long.\n\n\"Or maybe there's something else wrong with your head.\""
+      },
+      {
+        "id": "logic_1",
+        "category": "logic",
+        "tokens": 94,
+        "tps": 24.4,
+        "response": "1. Elma içi: Yanlıştır (görsel olarak doğrudan görülür).  \n2. Portakal içi: Karışık değil, ya da elma yerine gelir.  \n3. Karışık içi: Portakal değildir; ya da elmayı alır, ya da yeni bir içek yoktur.\n\nBu durumda, tüm koltukların anlamları doğru olur."
+      },
+      {
+        "id": "code_1",
+        "category": "coding",
+        "tokens": 120,
+        "tps": 27.23,
+        "response": "```python\ndef is_balanced(s):\n    left = '([{'\n    right = '}']}'\n    \n    stack = []\n    for c in s:\n        if c in left:\n            stack.append(c)\n        elif c in right:\n            if not stack or stack[-1] != c:\n                return False\n            else:\n                stack.pop()\n    \n    return len(stack) == 0\n```\n\nTime complexity: $O(n)$, since each character is processed once.\n\nSpace complexity: $0$, as we only use two variables for the stack and a few characters."
+      }
+    ]
+  },
+  {
+    "model": "GenText-v2 (Mixed INT8+INT6, No FP4)",
+    "disk_mb": 673.6,
+    "load_sec": 34.25,
+    "ram_delta_mb": 414.56,
+    "peak_vram_mb": 2457.42,
+    "eval_loss": 2.8386,
+    "eval_ppl": 17.09,
+    "avg_tps_gpu": 14.3,
+    "samples": [
+      {
+        "id": "tr_roleplay_1",
+        "category": "tr_roleplay",
+        "tokens": 34,
+        "tps": 14.32,
+        "response": "Merak ederken kurtarma istiyorum. Ben sana bakıyorum.\n\nSiz mi daha çok uzun bir süre bekliyorsan?"
+      },
+      {
+        "id": "tr_normal_chat_1",
+        "category": "tr_normal_chat",
+        "tokens": 27,
+        "tps": 14.82,
+        "response": "Bugünkü değil, kendi projenizi başlatmak için neyi seçersin, ben de onu bilirim."
+      },
+      {
+        "id": "en_roleplay_1",
+        "category": "en_roleplay",
+        "tokens": 64,
+        "tps": 13.45,
+        "response": "I see.\n\nIt's like this thing where you're stuck on a tightrope. The rope isn't anchored at all—just the weight of your own shoulders. And I think we both know that part.\n\nWhat's the problem?\n\nAnd if you don't tell me, maybe I'll try to guess."
+      },
+      {
+        "id": "logic_1",
+        "category": "logic",
+        "tokens": 74,
+        "tps": 14.9,
+        "response": "1. Elma: Kullanılıyor.\n2. Portakal: Karışık değil, ya da elma yok (gördülen) değil; elmayı almadığında, portakal da yani.\n3. Karışık: Portakal olmalı (bunu gidersem, karışım kalmaya göre)."
+      },
+      {
+        "id": "code_1",
+        "category": "coding",
+        "tokens": 122,
+        "tps": 14.3,
+        "response": "```python\ndef is_balanced(s):\n    balance = [1] * len(s)\n    for i in range(1, len(s)):\n        if s[i] == ')' or s[i] != ']' or balance[i - 1] > 0:\n            balance[i] += 1\n        else:\n            balance.pop()\n    return all(b == 0 for b in balance)\n\n```\n\nTime complexity: $O(n)$, where $n$ is the length of the string.\n\nSpace complexity: $o(n)$, as we use additional space to store the stack."
+      }
+    ]
+  }
+]

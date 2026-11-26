@@ -1,0 +1,143 @@
+[
+  {
+    "model": "Base Qwen/Qwen3-1.7B (BF16)",
+    "disk_mb": null,
+    "load_sec": 5.25,
+    "ram_delta_mb": 284.53,
+    "peak_vram_mb": 4967.33,
+    "eval_loss": 3.2609,
+    "eval_ppl": 26.07,
+    "avg_tps_gpu": 27.48,
+    "samples": [
+      {
+        "id": "tr_roleplay_1",
+        "category": "tr_roleplay",
+        "tokens": 31,
+        "tps": 17.91,
+        "response": "**eylem:** koltuğunu alıyor  \n**diyalog:** \"Kolay değil, senin gibi biri...\""
+      },
+      {
+        "id": "tr_normal_chat_1",
+        "category": "tr_normal_chat",
+        "tokens": 138,
+        "tps": 27.86,
+        "response": "Bugün yorgun olabilirsin, ama yeni proje başlatabilmek için en iyi şey, projenin ne olduğunu anlatman ve hangi aşamaları takip edeceğine dair bir plan kurmaktır. Birkaç adım atmak istiyorsan, senin için daha basit bir yol var: örneğin, projenin temel görevlerini belirledikten sonra, her gün bir-iki görev yaparak ilerleyebiliriz. Ne kadar zaman alacağını da göz önünde bulundurman gerekir. Senin için bu tür bir plan nasıl olacak?"
+      },
+      {
+        "id": "en_roleplay_1",
+        "category": "en_roleplay",
+        "tokens": 63,
+        "tps": 28.01,
+        "response": "The world outside is still, but the silence feels heavier than it should. You're not alone here, you know. The snow falls gently, like a slow, steady breath. It's been a while since we've had this kind of peace. Would you like to walk somewhere? I'll keep watch."
+      },
+      {
+        "id": "logic_1",
+        "category": "logic",
+        "tokens": 220,
+        "tps": 28.63,
+        "response": "Verilen bilgiyi adım adım kanıtlayalım:\n\n---\n\n### 1. **Kutuların etiketleri:**\n- Kutu 1: **Elma** (YANLIŞ)\n- Kutu 2: **Portakal** (YANLIŞ)\n- Kutu 3: **Karışık** (YANLIŞ)\n\n---\n\n### 2. **Sadece \"Karışık\" etiketli kutudan bir meyve çekiyorsun.**\n\n- Bu durumda, **\"Karışık\" etiketli kutudan** bir meyve çekiliyor.\n- Ancak, **\"Karışık\" etiketli kutunun içeriği** ne olursa olsun, **\"Karışık\"** olmalıdır.\n\n---\n\n### 3. **Elma çıkıyor.**\n\n- Elma, \"Elma\" etiketli kutudan geldiğinden, bu kutu **YANLIŞ** etiket"
+      },
+      {
+        "id": "code_1",
+        "category": "coding",
+        "tokens": 123,
+        "tps": 28.57,
+        "response": "```python\ndef is_balanced(s: str) -> bool:\n    stack = []\n    for char in s:\n        if char in \"({[\":\n            stack.append(char)\n        elif char in \")}]\":\n            if not stack:\n                return False\n            top = stack.pop()\n            if (top == '(' and char != ')') or (top == '[' and char != ']') or (top == '{' and char != '}'):\n                return False\n    return len(stack) == 0\n```\n\n**Time Complexity:** O(n)  \n**Space Complexity:** O(n)"
+      }
+    ]
+  },
+  {
+    "model": "GenText-v6 (BF16 Distilled)",
+    "disk_mb": 3292.67,
+    "load_sec": 2.52,
+    "ram_delta_mb": 87.77,
+    "peak_vram_mb": 4777.59,
+    "eval_loss": 2.159,
+    "eval_ppl": 8.66,
+    "avg_tps_gpu": 27.38,
+    "samples": [
+      {
+        "id": "tr_roleplay_1",
+        "category": "tr_roleplay",
+        "tokens": 53,
+        "tps": 27.77,
+        "response": "*kamera çatısıyla yürüyor*\n\n\"korku değil seni çok iyi tanıyorum.\"\n\n*koltukta oturuyor, gözlerini kırpmıyor*\n\n\"sana bakıp ışığıma vurduk.\""
+      },
+      {
+        "id": "tr_normal_chat_1",
+        "category": "tr_normal_chat",
+        "tokens": 27,
+        "tps": 27.89,
+        "response": "İstersen seni kıyafetlerini giyip oturuyoruz; orada başlayalım."
+      },
+      {
+        "id": "en_roleplay_1",
+        "category": "en_roleplay",
+        "tokens": 60,
+        "tps": 28.31,
+        "response": "The world is a blur of grey light now.\n\nI've been thinking about how things change when you're not looking. Like when the wind picks up at night and everything turns to black—just for a second. You can't stop it, but you can feel its weight before it hits."
+      },
+      {
+        "id": "logic_1",
+        "category": "logic",
+        "tokens": 121,
+        "tps": 28.47,
+        "response": "1. Elma'nın etiketi yanlış olduğu için karışıktır.\n2. Karışık'nın etiketi yanlış olduğu için portakal veya elma vardır.\n3. Elma'nın etiketi yanlış olduğu için karışıktır.\n4. Karışık'nın etiketi yanlış olduğu için portakal veya elma vardır.\n5. Elma'nın etiketi yanlış olduğu için karışıktır.\n\nSonuç: Karışık'tan elma çekildiğinde, karışıktan elma çekilebilir."
+      },
+      {
+        "id": "code_1",
+        "category": "coding",
+        "tokens": 163,
+        "tps": 26.13,
+        "response": "```python\ndef is_balanced(s: str) -> bool:\n    stack = []\n    for char in s:\n        if char in \"({[\":\n            stack.append(char)\n        elif char in \")}]\":\n            if not stack or stack.pop() != char:\n                return False\n    return not stack\n\n# Time: O(n), Space: O(n)\n```\n\n**Explanation:**  \n- The stack keeps track of the expected closing bracket for each opening bracket.\n- A mismatched closing bracket returns `False`.\n- At the end, the stack must be empty for all brackets to be balanced.\n\n**Complexity:**  \n- **Time:** O(n) because each character is processed once.\n- **Space:** O(n) in the worst case (e.g., all opening brackets)."
+      }
+    ]
+  },
+  {
+    "model": "GenText-v6 (Mixed INT8+INT6, No FP4)",
+    "disk_mb": 1729.14,
+    "load_sec": 87.84,
+    "ram_delta_mb": 2740.45,
+    "peak_vram_mb": 3834.42,
+    "eval_loss": 2.2184,
+    "eval_ppl": 9.19,
+    "avg_tps_gpu": 4.7,
+    "samples": [
+      {
+        "id": "tr_roleplay_1",
+        "category": "tr_roleplay",
+        "tokens": 64,
+        "tps": 4.88,
+        "response": "*kutucukta kalmış hediye parçasını çıkartır*\n\n\"Köfte istiyorsan seni mutlaka yalnız bırakırım.\"\n\n*parmağıyla kutuyu örtür, sonra da dikkatli baktığı gibi çevresine bakar*"
+      },
+      {
+        "id": "tr_normal_chat_1",
+        "category": "tr_normal_chat",
+        "tokens": 36,
+        "tps": 4.9,
+        "response": "Yarının ilk saatini almayı unutma, kahvaltıdan sonra birkaç sayfa oku da işi daha kolay hale getirecek."
+      },
+      {
+        "id": "en_roleplay_1",
+        "category": "en_roleplay",
+        "tokens": 37,
+        "tps": 4.98,
+        "response": "The wind stirs your coat as you walk away from the firelight.\n\n\"Too many things to lose,\" you say quietly. \"It's not like you'd want to.\""
+      },
+      {
+        "id": "logic_1",
+        "category": "logic",
+        "tokens": 220,
+        "tps": 4.52,
+        "response": "1. Elma etiketi: Elma olamaz (her şey yanlış). Karışık etiketi: Elma olamaz (karışık değil). Portakal etiketi: Elma olamaz (portakal değil). Sonuç: Elma çıkmıştır.\n\n2. Karışık etiketi: Karışık olamaz (çünkü Elma çıkmıştır). Elma etiketi: Elma olamaz (çünkü Elma çıkmıştır). Portakal etiketi: Elma olamaz (çünkü Elma çıkmıştır). Sonuç: Elma çıkmıştır.\n\n3. Karışık etiketi: Karışık olamaz (çünkü Elma çıkmıştır). Elma etiketi: Elma olamaz (çünkü Elma çıkmıştır). Portakal etiketi: Elma olamaz (çünkü Elma çıkmıştır). Sonuç: Elma çıkmıştır."
+      },
+      {
+        "id": "code_1",
+        "category": "coding",
+        "tokens": 143,
+        "tps": 4.78,
+        "response": "```python\ndef is_balanced(s: str) -> bool:\n    stack = []\n    for char in s:\n        if char in \"({[\":\n            stack.append(char)\n        elif char in \")}]\":\n            if not stack or stack.pop() != char:\n                return False\n    return not stack\n\n# Time: O(n), Space: O(n)\n```\n\n**Explanation:**  \nThe algorithm uses a stack to track opening brackets, matching them with closing ones in reverse order. Each character is processed once, ensuring linear time. The space is proportional to the number of characters, as the stack can grow up to n elements in the worst case (e.g., all opening brackets)."
+      }
+    ]
+  }
+]

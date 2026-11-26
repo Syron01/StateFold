@@ -1,0 +1,143 @@
+[
+  {
+    "model": "Base unsloth/gemma-2-2b-it (BF16)",
+    "disk_mb": null,
+    "load_sec": 6.83,
+    "ram_delta_mb": 353.34,
+    "peak_vram_mb": 7508.1,
+    "eval_loss": 3.0905,
+    "eval_ppl": 21.99,
+    "avg_tps_gpu": 26.86,
+    "samples": [
+      {
+        "id": "tr_roleplay_1",
+        "category": "tr_roleplay",
+        "tokens": 64,
+        "tps": 21.55,
+        "response": "##  Ağustos Güneşi\n\n**Eftalya:** (Birkaç adım uzakta duran, pencereden bakıyor) \nBu güneşin sıcaklığı beni cezbediyor. \n\n**Diyalog:**\n\"Burada duruyor mu?\" diye sordu sessizce."
+      },
+      {
+        "id": "tr_normal_chat_1",
+        "category": "tr_normal_chat",
+        "tokens": 160,
+        "tps": 27.46,
+        "response": "Yorulmana üzüldüm! Yeni projenin başlangıcını nasıl atlatacaksın? \n\nÖncelikle ne tür bir proje olduğunu ve ne kadar süreyle çalışacağını belirlemelisin. Sonrasında küçük adımlar atarak başlayabilirsin. Örneğin:\n\n* **Proje hakkında detaylı bir plan yap:**  Neyi yapmak istediğinizi, hangi aşamaları takip edeceğinizi, zaman çizelgesini belirleyin. Bu, işlerinizi daha kolay yönetmenize yardımcı olur.\n* **Gerekli kaynakları araştırın:** Projeniz için gerekli olan yazılımları, materyalleri, araçları bulup organize edin.\n*  **Küçük hedefler belirleyin:** Başlamak zor olabilir, bu yüzden"
+      },
+      {
+        "id": "en_roleplay_1",
+        "category": "en_roleplay",
+        "tokens": 18,
+        "tps": 24.18,
+        "response": "Snow crunches under my boots.  \"Heavy? What is it?\""
+      },
+      {
+        "id": "logic_1",
+        "category": "logic",
+        "tokens": 171,
+        "tps": 28.0,
+        "response": "İşte mantıksal düşünce yolu:\n\n1. **Elma çıktı:**  Kutuda \"Karışık\" etiketli meyve çıkarıldı ve bu meyve Elma oldu. \n2. **Karışık kutusu:** Bu nedenle, \"Karışık\" kutusu içindeki meyvelerin hepsi farklı türlerdir.\n3. **Elma:** Elma, \"Karışık\" kutusunda bulunan meyvelerden biridir.\n\n\nBu nedenle, tüm kutuların gerçek içeriği şu şekildedir:\n\n* **Elma:** Elma, \"Karışık\" kutusunda bulunur.\n* **Portakal:** Portakal, \"Karışık\" kutusunda bulunmaz.\n* **Karışık:** Karışık kutusu, Elma ve diğer meyveler içerir."
+      },
+      {
+        "id": "code_1",
+        "category": "coding",
+        "tokens": 195,
+        "tps": 27.92,
+        "response": "```python\ndef is_balanced(s: str) -> bool:\n    stack = []\n    bracket_pairs = {')': '(', '}': '{', ']': '['}\n    for char in s:\n        if char in bracket_pairs.values():  # Opening bracket\n            stack.append(char)\n        elif char in bracket_pairs.keys():  # Closing bracket\n            if not stack or stack.pop() != bracket_pairs[char]:\n                return False\n    return not stack  # True if stack is empty, indicating all brackets are balanced\n\n\n```\n\n**Time Complexity:** O(n), where n is the length of the input string. We iterate through the string once to check each character.\n\n**Space Complexity:** O(n) due to the use of a stack to store opening brackets. The maximum size of the stack is equal to the length of the input string."
+      }
+    ]
+  },
+  {
+    "model": "GenText-v7 (BF16 Distilled)",
+    "disk_mb": 5019.27,
+    "load_sec": 5.03,
+    "ram_delta_mb": 252.24,
+    "peak_vram_mb": 7331.41,
+    "eval_loss": 2.693,
+    "eval_ppl": 14.78,
+    "avg_tps_gpu": 23.0,
+    "samples": [
+      {
+        "id": "tr_roleplay_1",
+        "category": "tr_roleplay",
+        "tokens": 32,
+        "tps": 19.44,
+        "response": "Yüzüme baktım, gülümsedi. \"O zaman ne yapıyorsun?\"\n\"İçeri girmek için bekliyor.\""
+      },
+      {
+        "id": "tr_normal_chat_1",
+        "category": "tr_normal_chat",
+        "tokens": 32,
+        "tps": 20.86,
+        "response": "Önceki işlerinizi bitirmeye çalışın, sonra bir kahve içecekten sonra yeni proje için plan yapmaya başlayabilirsiniz. ☕️"
+      },
+      {
+        "id": "en_roleplay_1",
+        "category": "en_roleplay",
+        "tokens": 31,
+        "tps": 26.27,
+        "response": "\"Snow falls,\" you say. \n\"Heavy things fall.\" You watch a snowflake land on his scarf.  \n\"Heavy snow too.\""
+      },
+      {
+        "id": "logic_1",
+        "category": "logic",
+        "tokens": 220,
+        "tps": 24.03,
+        "response": "1. **Karışık** kutu içeriği bilinmiyor.\n2. Etiket yanlış olduğu için içeriği tahmin edebiliriz.\n3. Elma çıktı, bu da sadece **Karışık** kutudan bir meyve çekildiğinde Elma çıkması anlamına gelir.\n4. Bu durumda, **Karışık** kutunun içeriği Elma değil, başka bir meyve olması gerekir.\n5. Bu durumda, **Elma** kutusu **Karışık** kutudan bir meyve çektiği için, **Karışık** kutunun içeriği Elma değil, başka bir meyve olması gerekir.\n6. Bu durumda, **Karışık** kutunun içeriği Elma değil, başka bir meyve olması gerekir.\n7. Bu durumda, **Karışık** kutunun içeriği Elma değil, başka bir meyve olması gerekir.\n8. Bu durumda, **Karışık** kutunun içeriği Elma değil, başka bir meyve olması gerekir.\n9. Bu durumda, **Karışık** kutunun içeriği Elma değil"
+      },
+      {
+        "id": "code_1",
+        "category": "coding",
+        "tokens": 143,
+        "tps": 22.34,
+        "response": "```python\ndef is_balanced(s: str) -> bool:\n    stack = []\n    mapping = {')': '(', '}': '{', ']': '['}\n    for char in s:\n        if char in mapping.values():\n            stack.append(char)\n        elif char in mapping.keys():\n            if not stack or stack.pop() != mapping[char]:\n                return False\n    return not stack\n```\n\n**Time Complexity:** O(n), as we iterate through the string once.\n**Space Complexity:** O(n) due to the use of a stack with a maximum size equal to the length of the input string."
+      }
+    ]
+  },
+  {
+    "model": "GenText-v7 (Mixed INT8+INT6, No FP4)",
+    "disk_mb": 2744.6,
+    "load_sec": 146.22,
+    "ram_delta_mb": 4074.56,
+    "peak_vram_mb": 6242.04,
+    "eval_loss": 2.7017,
+    "eval_ppl": 14.91,
+    "avg_tps_gpu": 2.65,
+    "samples": [
+      {
+        "id": "tr_roleplay_1",
+        "category": "tr_roleplay",
+        "tokens": 41,
+        "tps": 2.69,
+        "response": "**Eftalya:** (sessizce) Geçmişten gelen bir mesaj var mı?\n**Diyalog:**  Hayır. Ama geleceğe dair bir şey var."
+      },
+      {
+        "id": "tr_normal_chat_1",
+        "category": "tr_normal_chat",
+        "tokens": 62,
+        "tps": 2.69,
+        "response": "Projeyi küçük adımlara böl, ilk önceki işlerin tamamını bitir. Sonra da o projenin en basit kısmına odaklan. 5 dakika bile çalışmak her zaman bir adım atmanın verdiği güçten daha fazlasını sağlar. İyi şanslar!"
+      },
+      {
+        "id": "en_roleplay_1",
+        "category": "en_roleplay",
+        "tokens": 26,
+        "tps": 2.7,
+        "response": "\"Heavy.\" \n(Milo nods, watching snowflakes cling to a branch)\n\"Snow makes things feel lighter sometimes.\""
+      },
+      {
+        "id": "logic_1",
+        "category": "logic",
+        "tokens": 220,
+        "tps": 2.61,
+        "response": "1. **Karışık** kutu içeriği bilinir.\n2. Etiket yanlış olduğu için, içerideki meyvenin etiketi yanlıştır.\n3. Elma çıkar.\n4. Elma, **Karışık** kutu içinde değil, başka bir kutuya aittir.\n5. Bu nedenle, Elma, **Elma** kutuya aittir.\n6. **Elma** kutu içeriği bilinir.\n7. **Elma** kutu etiketinin yanlış olduğu için, içerideki meyvenin etiketi yanlıştır.\n8. **Elma** kutu içeriği bilinir.\n9. **Elma** kutu etiketinin yanlış olduğu için, içerideki meyvenin etiketi yanlıştır.\n10. **Elma** kutu içeriği bilinir.\n11. **Elma** kutu etiketinin yanlış olduğu için, içerideki meyvenin etiketi yanlıştır.\n12. **Elma** kutu içeriği bilinir.\n13. **"
+      },
+      {
+        "id": "code_1",
+        "category": "coding",
+        "tokens": 152,
+        "tps": 2.67,
+        "response": "```python\ndef is_balanced(s: str) -> bool:\n    stack = []\n    mapping = {\")\": \"(\", \"}\": \"{\", \"]\": \"[\"}\n    for char in s:\n        if char in mapping.values():\n            stack.append(char)\n        elif char in mapping.keys():\n            if stack and stack[-1] == mapping[char]:\n                stack.pop()\n            else:\n                return False\n    return not stack\n```\n\n**Time Complexity:** O(n), as we iterate through the string once.\n**Space Complexity:** O(n) due to the use of a stack with a maximum size equal to the length of the input string."
+      }
+    ]
+  }
+]

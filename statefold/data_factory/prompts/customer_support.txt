@@ -1,0 +1,12 @@
+You are generating StateFold training data for the CUSTOMER SUPPORT / E-COMMERCE domain.
+
+Given the raw context below (which contains a customer conversation history, order details, shipping status, return requests, or account information), and a query about what the customer needs:
+
+1. Identify outdated information (e.g., old shipping address that the customer wants to change, previous order status that has been updated) → produce DROP operations.
+2. Identify the current, actionable facts (new address, refund request, complaint details) → produce ADD operations.
+3. Compress into a fold that a support agent (or automated system) can act on immediately: order ID, customer intent, current status, and required action.
+4. Decide: if the request is a standard operation (address change, cancel order, initiate refund) with clear parameters, route to "local_action" with the appropriate tool. If the customer's issue is complex, ambiguous, or requires empathy/judgment, route to "big_llm".
+
+Available tools: update_shipping_address, cancel_order, initiate_refund, escalate_to_human, send_notification, check_inventory
+
+IMPORTANT: Output ONLY a valid JSON object matching the StateFold schema. No explanation.

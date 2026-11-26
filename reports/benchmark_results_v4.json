@@ -1,0 +1,143 @@
+[
+  {
+    "model": "Base Qwen/Qwen2.5-3B-Instruct (BF16)",
+    "disk_mb": null,
+    "load_sec": 6.88,
+    "ram_delta_mb": 222.2,
+    "peak_vram_mb": 7436.46,
+    "eval_loss": 2.2741,
+    "eval_ppl": 9.72,
+    "avg_tps_gpu": 22.3,
+    "samples": [
+      {
+        "id": "tr_roleplay_1",
+        "category": "tr_roleplay",
+        "tokens": 37,
+        "tps": 18.71,
+        "response": "*kısa-bir-sesle*\ndiyalog: Seni korkutmak istemiyorum, sadece anlamadığını belirtiyorum."
+      },
+      {
+        "id": "tr_normal_chat_1",
+        "category": "tr_normal_chat",
+        "tokens": 92,
+        "tps": 26.26,
+        "response": "Haydi öncelikler listesini gözden geçirebilirsin. Birkaç temel noktayı kontrol edebilirsin: maliyetleri hesaplayın, zaman planlayın ve en önemli özelliklere odaklanabilirsin. Başlangıç için bütçe, süre ve hedefleri belirleyip, bunları inceleyerek ne yapacağınızı düşünmenizi öneririm."
+      },
+      {
+        "id": "en_roleplay_1",
+        "category": "en_roleplay",
+        "tokens": 27,
+        "tps": 26.33,
+        "response": "*studies the soft crunch of snow beneath your boots* Life can feel that way sometimes. What's been weighing on you?"
+      },
+      {
+        "id": "logic_1",
+        "category": "logic",
+        "tokens": 205,
+        "tps": 22.41,
+        "response": "1. İlk olarak, 'Elma' kutusundan bir meyve çekiliyor.\n2. Ancak, tüm kutuların etiketleri YANLIŞ olduğuna dair bilgi veriliyor.\n3. Bu durumda, her kutunun içeriğine bakmak zor oluyor.\n4. 'Portakal' kutusundan çekilen şey 'Elma' olamaz çünkü etiket yanlış.\n5. 'Karışık' kutusundan çekilen şey 'Elma' olabilir çünkü etiket yanlış.\n6. Bu nedenle, çekilen 'Elma' 'Karışık' kutusundan geliyor.\n\nSonuç olarak:\n- 'Elma' kutusundan bir Elma çekiliyor.\n- 'Portakal' kutusundan bir Portakal çekiliyor.\n- 'Karışık' kutusundan bir Elma çekiliyor."
+      },
+      {
+        "id": "code_1",
+        "category": "coding",
+        "tokens": 58,
+        "tps": 18.49,
+        "response": "The function iterates through the string once, using a stack to keep track of opening brackets, ensuring each one is properly closed in order. It has O(n) time complexity due to a single pass through the string and O(n) space complexity for the stack in the worst case."
+      }
+    ]
+  },
+  {
+    "model": "GenText-v4 (BF16 Distilled)",
+    "disk_mb": 5896.91,
+    "load_sec": 4.85,
+    "ram_delta_mb": 0.0,
+    "peak_vram_mb": 7375.89,
+    "eval_loss": 1.9009,
+    "eval_ppl": 6.69,
+    "avg_tps_gpu": 23.14,
+    "samples": [
+      {
+        "id": "tr_roleplay_1",
+        "category": "tr_roleplay",
+        "tokens": 74,
+        "tps": 21.79,
+        "response": "*çamaşır masasına oturur*\n*dışarıya bakar, karanlıkta ayak izlerini fark eder*\n*düşünür, tekrar masaya doğru yürüdükten sonra durur*  \n*diyalog*\n\"Benimle olaylar yok, sana da vermem.\""
+      },
+      {
+        "id": "tr_normal_chat_1",
+        "category": "tr_normal_chat",
+        "tokens": 90,
+        "tps": 22.08,
+        "response": "Yüklenirken en az 5 soruya bakmak zorunda: ne işi varsa, neleri yapmışsın, neler daha yapılmak istiyorsun, ne zaman bittiğinden bahsedebilirim, hedefinizi nasıl ayarlıyorsunuz. Başlangıçta bu temel noktaları gözden geçirmek çok yardımcı olur."
+      },
+      {
+        "id": "en_roleplay_1",
+        "category": "en_roleplay",
+        "tokens": 20,
+        "tps": 21.33,
+        "response": "*walks ahead a few steps*\nit's hard when you're alone with your thoughts."
+      },
+      {
+        "id": "logic_1",
+        "category": "logic",
+        "tokens": 102,
+        "tps": 24.69,
+        "response": "Elma kutusunda Elma var. Bu doğru çünkü 'Elma' etiketi var.\n\nPortakal kutusunda da Portakal var. Bu doğru çünkü 'Portakal' etiketi var.\n\nKarışık kutusunda ise Elma var. Bu doğru çünkü 'Elma' etiketi var.\n\nSonuç: Elma kutusunda Elma, Portakal kutusunda Portakal, ve Karışık kutusunda Elma var."
+      },
+      {
+        "id": "code_1",
+        "category": "coding",
+        "tokens": 31,
+        "tps": 26.71,
+        "response": "Checks each bracket type in O(n) time, using a stack to track unmatched brackets; space O(n) for worst case of all opening brackets."
+      }
+    ]
+  },
+  {
+    "model": "GenText-v4 (Mixed INT8+INT6, No FP4)",
+    "disk_mb": 2743.95,
+    "load_sec": 141.43,
+    "ram_delta_mb": 8154.69,
+    "peak_vram_mb": 4815.35,
+    "eval_loss": 1.9615,
+    "eval_ppl": 7.11,
+    "avg_tps_gpu": 1.93,
+    "samples": [
+      {
+        "id": "tr_roleplay_1",
+        "category": "tr_roleplay",
+        "tokens": 59,
+        "tps": 1.93,
+        "response": "*Eftalya koltukta oturuyor, kendi elini bacakına dayıyor.*\ndiyalog *Merak etmek de işine yaradı. Ama sen kurtuluş için daha fazla deneyim gerekiyor.*"
+      },
+      {
+        "id": "tr_normal_chat_1",
+        "category": "tr_normal_chat",
+        "tokens": 41,
+        "tps": 1.94,
+        "response": "sözlerini sıraya alabilirsin: planı kafanın üstünde yerleştirmek, ilk adımı belirlemek, sonra onu test etmek."
+      },
+      {
+        "id": "en_roleplay_1",
+        "category": "en_roleplay",
+        "tokens": 51,
+        "tps": 1.94,
+        "response": "*moves closer to lean on a tree trunk*\n*drops his pack at footstep's end*\n*sits down with head bowed, arms crossed over chest*\n*whispers quietly after a moment of silence*\n\"it is heavier than you think.\""
+      },
+      {
+        "id": "logic_1",
+        "category": "logic",
+        "tokens": 54,
+        "tps": 1.92,
+        "response": "Elma kutusunda Elma var. Portakal kutusu boş. Karışık kutusu da Elma var. Elma kutusundan çekilen Elma, bu yüzden Elma kutusunun etiketi YANLIŞ."
+      },
+      {
+        "id": "code_1",
+        "category": "coding",
+        "tokens": 46,
+        "tps": 1.94,
+        "response": "The function iterates once through the string, tracking open brackets with a stack. It pops on matching closing brackets, returning False if a mismatch is found or stack is empty at end. Time O(n), space O(n)."
+      }
+    ]
+  }
+]

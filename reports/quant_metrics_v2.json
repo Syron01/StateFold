@@ -1,0 +1,13 @@
+{
+  "scheme": "GenText Mixed INT8 (Attn/Embed) + INT6 (FFN) [ZERO FP4]",
+  "counts": {
+    "int6": 84,
+    "int8": 114,
+    "fp16": 113
+  },
+  "mean_sqnr_db": 36.97,
+  "min_sqnr_db": 31.35,
+  "weights_mb": 662.66,
+  "total_artifact_mb": 673.6,
+  "elapsed_sec": 4.08
+}
