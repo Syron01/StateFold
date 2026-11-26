@@ -12,6 +12,7 @@ from pathlib import Path
 import httpx
 import uvicorn
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
@@ -139,6 +140,12 @@ async def run_statefold(inp: StateFoldInput) -> StateFoldResponse:
         compression_ratio=ratio,
         latency_ms=round((time.perf_counter() - t0) * 1000, 2),
     )
+
+
+@app.get("/", response_class=HTMLResponse)
+async def studio_ui():
+    from statefold.server.ui import STUDIO_HTML
+    return STUDIO_HTML
 
 
 @app.get("/health")
