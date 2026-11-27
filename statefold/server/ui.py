@@ -1,1103 +1,896 @@
-"""StateFold UI — Git-diff State Ledger & Token Compression Workspace."""
+"""StateFold UI — Cold Midnight Golden-Ratio Monolith."""
 
 STUDIO_HTML = r"""<!DOCTYPE html>
-<html lang="tr" data-theme="paper">
+<html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>StateFold — Durum Defteri</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231C1B18'/%3E%3Cpath d='M8 11h16M8 16h11M8 21h7' stroke='%23F5F2EB' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>StateFold</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%230B1222'/%3E%3Cpath d='M9 11h14M9 16h10M9 21h6' stroke='%23E8F0FF' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;border:none;outline:none}
 
-/* Warm Paper Cream (default) */
-:root,
-[data-theme="paper"]{
-  --bg:#F5F2EB;
-  --surface:#FCFBF8;
-  --surface-2:#EFECE3;
-  --border:#DDD7C9;
-  --border-strong:#C2BAAC;
-  --ink:#1C1B18;
-  --ink-2:#57534B;
-  --ink-3:#857F74;
-  --btn-bg:#1C1B18;
-  --btn-fg:#FCFBF8;
-  --btn-hover:#312F2A;
+/* Cold Rich Midnight — 90 / 60 / 10 tonal layering (zero lines, pure layer depth) */
+:root{
+  /* 90% Deep cold midnight base */
+  --l0:#050914;
+  --l0-glow:#0A1328;
 
-  /* Semantic ONLY: ADD / DROP diff states */
-  --add-bg:#EBF5EE;
-  --add-border:#B7DFC2;
-  --add-ink:#196235;
-  --drop-bg:#FAECEC;
-  --drop-border:#E8BABA;
-  --drop-ink:#9E2A2B;
+  /* 60% Tonal architectural layers */
+  --l1:#0C1426;
+  --l2:#131F38;
+  --l3:#1B2B4B;
+  --l4:#243860;
 
-  --bar-raw:#DDD7C9;
-  --bar-folded:#1C1B18;
+  /* 10% Crisp cold frost & ice focal accent */
+  --accent:#F0F6FF;
+  --accent-ink:#060B18;
+  --ice:#8CC8FF;
 
-  --r:5px;
-  --r-sm:4px;
-  --sans:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,sans-serif;
-  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
-}
+  /* Typography */
+  --ink:#EEF3FF;
+  --ink-2:#9FB0D0;
+  --ink-3:#65779B;
 
-/* Warm Charcoal (optional dark mode — never pure #000) */
-[data-theme="charcoal"]{
-  --bg:#171614;
-  --surface:#1E1D1A;
-  --surface-2:#262420;
-  --border:#33302B;
-  --border-strong:#4A463E;
-  --ink:#ECE8DF;
-  --ink-2:#A69F93;
-  --ink-3:#756F65;
-  --btn-bg:#ECE8DF;
-  --btn-fg:#171614;
-  --btn-hover:#D8D2C5;
+  /* Semantic diff tones only */
+  --add-bg:rgba(52,211,153,0.13);
+  --add-ink:#6EE7B7;
+  --drop-bg:rgba(251,113,133,0.13);
+  --drop-ink:#FDA4AF;
 
-  --add-bg:rgba(38,132,72,0.16);
-  --add-border:rgba(68,176,108,0.34);
-  --add-ink:#6DD394;
-  --drop-bg:rgba(196,65,67,0.16);
-  --drop-border:rgba(220,96,98,0.34);
-  --drop-ink:#F08C8D;
+  /* Golden Ratio (1.618) modular radii & scale */
+  --r-xl:36px;
+  --r-lg:26px;
+  --r-md:20px;
+  --pill:999px;
 
-  --bar-raw:#33302B;
-  --bar-folded:#ECE8DF;
+  --sans:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
 }
 
 html,body{
-  height:100%;
-  background:var(--bg);
+  min-height:100%;
+  background:
+    radial-gradient(1200px 700px at 18% -10%, rgba(56,112,214,0.18), transparent 62%),
+    radial-gradient(900px 620px at 88% 108%, rgba(30,64,140,0.16), transparent 60%),
+    linear-gradient(168deg, var(--l0-glow) 0%, var(--l0) 58%, #040710 100%);
   color:var(--ink);
   font-family:var(--sans);
-  font-size:13.5px;
-  line-height:1.5;
+  font-size:16px;
+  line-height:1.55;
   -webkit-font-smoothing:antialiased;
 }
 
-.app{
-  min-height:100vh;
+/* Centered Golden-Ratio Stage */
+.shell{
+  max-width:1280px;
+  margin:0 auto;
+  padding:28px 28px 44px;
   display:flex;
   flex-direction:column;
+  gap:22px;
 }
 
-/* Top Bar */
-.topbar{
-  height:48px;
-  padding:0 18px;
-  border-bottom:1px solid var(--border);
-  background:var(--surface);
+/* Minimal Header — zero clutter */
+.top{
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:16px;
-  position:sticky;
-  top:0;
-  z-index:30;
+  padding:0 10px;
 }
 .brand{
   display:flex;
   align-items:center;
-  gap:9px;
-  font-weight:600;
-  font-size:14.5px;
-  letter-spacing:-0.015em;
+  gap:12px;
+  font-size:21px;
+  font-weight:700;
+  letter-spacing:-0.025em;
 }
-.brand-mark{
-  width:22px;
-  height:22px;
-  border-radius:var(--r-sm);
-  background:var(--ink);
-  color:var(--surface);
+.brand-dot{
+  width:36px;
+  height:36px;
+  border-radius:var(--pill);
+  background:var(--l2);
   display:grid;
   place-items:center;
+  color:var(--accent);
 }
-.brand-sub{
-  font-size:12px;
-  font-weight:400;
-  color:var(--ink-3);
-  border-left:1px solid var(--border);
-  padding-left:10px;
-}
-.top-right{
+.top-meta{
   display:flex;
   align-items:center;
-  gap:8px;
+  gap:10px;
 }
-.meta-inline{
-  font-family:var(--mono);
-  font-size:11.5px;
+.status-pill{
+  height:42px;
+  padding:0 18px;
+  border-radius:var(--pill);
+  background:var(--l1);
   color:var(--ink-2);
-  padding-right:6px;
+  font-family:var(--mono);
+  font-size:13px;
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+}
+.dot-live{
+  width:8px;
+  height:8px;
+  border-radius:var(--pill);
+  background:var(--ice);
 }
 
-/* Buttons — sharp 4-5px corners, hairline borders, no pills */
+/* Tall Full-Round Buttons */
 .btn{
+  height:46px;
+  padding:0 22px;
+  border-radius:var(--pill);
+  background:var(--l2);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:14.5px;
+  font-weight:600;
+  cursor:pointer;
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  gap:6px;
-  height:30px;
-  padding:0 10px;
-  border-radius:var(--r-sm);
-  border:1px solid var(--border);
-  background:var(--surface);
-  color:var(--ink);
-  font-family:var(--sans);
-  font-size:12.5px;
-  font-weight:500;
-  cursor:pointer;
-  transition:background .12s,border-color .12s;
+  gap:8px;
+  transition:background .16s ease, transform .14s ease;
   white-space:nowrap;
 }
-.btn:hover{background:var(--surface-2);border-color:var(--border-strong)}
-.btn:disabled{opacity:.48;cursor:not-allowed}
-.btn-primary{
-  background:var(--btn-bg);
-  color:var(--btn-fg);
-  border-color:var(--btn-bg);
-  padding:0 16px;
-  height:36px;
-  font-size:13px;
-}
-.btn-primary:hover:not(:disabled){background:var(--btn-hover);border-color:var(--btn-hover)}
-.btn-ghost{
-  border-color:transparent;
-  background:transparent;
-  color:var(--ink-2);
-}
-.btn-ghost:hover{background:var(--surface-2);color:var(--ink);border-color:transparent}
-.btn-xs{
-  height:25px;
-  padding:0 8px;
-  font-size:11.5px;
-}
+.btn:hover{background:var(--l3)}
+.btn:active{transform:scale(0.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 
-.seg{
-  display:inline-flex;
-  border:1px solid var(--border);
-  border-radius:var(--r-sm);
-  overflow:hidden;
-  background:var(--surface-2);
-}
-.seg button{
-  height:28px;
-  padding:0 10px;
-  border:none;
-  background:transparent;
-  color:var(--ink-2);
-  font-family:var(--sans);
-  font-size:12px;
-  font-weight:500;
-  cursor:pointer;
-}
-.seg button.active{
-  background:var(--surface);
-  color:var(--ink);
-}
-
-/* Main Asymmetric Two-Pane Layout */
-.layout{
-  flex:1;
-  display:grid;
-  grid-template-columns:320px minmax(0,1fr);
-  min-height:calc(100vh - 48px);
-}
-
-/* Left Rail: Data Sources + Flat Tools List */
-.rail{
-  border-right:1px solid var(--border);
-  background:var(--surface);
-  display:flex;
-  flex-direction:column;
-  min-height:0;
-}
-.rail-section{
-  padding:14px 16px;
-  border-bottom:1px solid var(--border);
-}
-.rail-section.grow{
-  flex:1;
-  display:flex;
-  flex-direction:column;
-  min-height:240px;
-  border-bottom:1px solid var(--border);
-}
-.sec-head{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  margin-bottom:10px;
-}
-.sec-title{
-  font-size:12px;
-  font-weight:600;
-  color:var(--ink);
+.btn-hero{
+  height:56px;
+  padding:0 32px;
+  border-radius:var(--pill);
+  background:var(--accent);
+  color:var(--accent-ink);
+  font-size:16px;
+  font-weight:700;
   letter-spacing:-0.01em;
 }
-.sec-meta{
-  font-family:var(--mono);
-  font-size:11px;
-  color:var(--ink-3);
-}
-.sec-actions{
-  display:flex;
-  gap:6px;
-}
+.btn-hero:hover:not(:disabled){background:#FFFFFF}
 
-.source-list{
+.btn-soft{
+  height:42px;
+  padding:0 18px;
+  font-size:13.5px;
+  background:var(--l2);
+  color:var(--ink-2);
+}
+.btn-soft:hover{background:var(--l3);color:var(--ink)}
+.btn-soft.active{background:var(--l4);color:var(--ink)}
+
+/* ONE Unified Monolith — everything gathered together */
+.monolith{
+  background:var(--l1);
+  border-radius:var(--r-xl);
+  padding:28px;
   display:flex;
   flex-direction:column;
-  gap:8px;
-  overflow-y:auto;
-  max-height:46vh;
-  padding-right:2px;
-}
-.source-item{
-  border:1px solid var(--border);
-  border-radius:var(--r);
-  background:var(--bg);
-  overflow:hidden;
-}
-.source-item.off{opacity:.52}
-.source-top{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  padding:7px 9px;
-  border-bottom:1px solid var(--border);
-  background:var(--surface-2);
-}
-.source-top input[type="checkbox"]{
-  accent-color:var(--ink);
-  cursor:pointer;
-}
-.source-title{
-  flex:1;
-  min-width:0;
-  border:none;
-  background:transparent;
-  color:var(--ink);
-  font-family:var(--sans);
-  font-size:12px;
-  font-weight:500;
-  outline:none;
-}
-.source-tok{
-  font-family:var(--mono);
-  font-size:10.5px;
-  color:var(--ink-3);
-}
-.icon-x{
-  border:none;
-  background:transparent;
-  color:var(--ink-3);
-  cursor:pointer;
-  font-size:14px;
-  line-height:1;
-  padding:0 3px;
-}
-.icon-x:hover{color:var(--ink)}
-.source-body{
-  width:100%;
-  min-height:76px;
-  max-height:160px;
-  resize:vertical;
-  border:none;
-  background:transparent;
-  color:var(--ink);
-  font-family:var(--sans);
-  font-size:12.5px;
-  line-height:1.45;
-  padding:8px 9px;
-  outline:none;
+  gap:24px;
+  box-shadow:0 36px 90px rgba(2,5,14,0.62);
 }
 
-/* Flat Tools List (NO pill badges) */
-.tool-list{
-  border:1px solid var(--border);
-  border-radius:var(--r);
-  background:var(--bg);
-  overflow:hidden;
-}
-.tool-row{
+/* 1. Psychological Hero Metric Strip (Instant Pitch) */
+.hero-strip{
+  background:var(--l2);
+  border-radius:var(--r-lg);
+  padding:24px 28px;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:8px;
-  padding:6px 9px;
-  border-bottom:1px solid var(--border);
-  font-size:12px;
+  gap:24px;
+  flex-wrap:wrap;
 }
-.tool-row:last-child{border-bottom:none}
-.tool-left{
+.metric-main{
+  display:flex;
+  align-items:baseline;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.tok-big{
+  font-family:var(--mono);
+  font-size:clamp(28px,3.2vw,44px);
+  font-weight:600;
+  letter-spacing:-0.03em;
+  line-height:1.1;
+}
+.tok-dim{color:var(--ink-3)}
+.tok-arrow{color:var(--ice);font-weight:500}
+.tok-new{color:var(--accent)}
+
+.metric-pills{
   display:flex;
   align-items:center;
-  gap:8px;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.m-pill{
+  height:42px;
+  padding:0 18px;
+  border-radius:var(--pill);
+  background:var(--l3);
+  font-family:var(--mono);
+  font-size:14px;
+  font-weight:600;
+  color:var(--ink);
+  display:inline-flex;
+  align-items:center;
+}
+.m-pill.is-save{background:var(--add-bg);color:var(--add-ink)}
+.m-pill.is-drop{background:var(--drop-bg);color:var(--drop-ink)}
+
+/* Visual Compression Bar inside Hero Strip */
+.bar-wrap{
+  width:100%;
+  height:10px;
+  border-radius:var(--pill);
+  background:var(--l1);
+  overflow:hidden;
+}
+.bar-fill{
+  height:100%;
+  border-radius:var(--pill);
+  background:linear-gradient(90deg, var(--ice), var(--accent));
+  transition:width .6s cubic-bezier(.22,1,.36,1);
+}
+
+/* 2. Golden Ratio Split: 1.618fr Primary Hub + 1fr Live State Ledger */
+.golden-grid{
+  display:grid;
+  grid-template-columns:1.618fr 1fr;
+  gap:22px;
+  align-items:start;
+}
+
+.hub-left,
+.hub-right{
+  display:flex;
+  flex-direction:column;
+  gap:18px;
   min-width:0;
 }
-.tool-left input[type="checkbox"]{
-  accent-color:var(--ink);
-  cursor:pointer;
-}
-.tool-name{
-  font-family:var(--mono);
-  font-size:12px;
-  color:var(--ink);
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
-.tool-row.off .tool-name{color:var(--ink-3);text-decoration:line-through}
-.tool-add{
+
+/* Tall Full-Round Query Composer */
+.composer{
+  background:var(--l2);
+  border-radius:var(--pill);
+  padding:8px 8px 8px 26px;
   display:flex;
-  gap:6px;
-  margin-top:8px;
+  align-items:center;
+  gap:12px;
+  transition:background .16s ease;
 }
-.input{
+.composer:focus-within{background:var(--l3)}
+.composer input{
   flex:1;
-  height:30px;
-  padding:0 9px;
-  border:1px solid var(--border);
-  border-radius:var(--r-sm);
-  background:var(--bg);
+  min-width:0;
+  background:transparent;
   color:var(--ink);
   font-family:var(--sans);
-  font-size:12.5px;
-  outline:none;
+  font-size:17px;
+  font-weight:500;
 }
-.input:focus{border-color:var(--border-strong);background:var(--surface)}
-.input-mono{font-family:var(--mono);font-size:12px}
+.composer input::placeholder{color:var(--ink-3)}
 
-/* Center Stage: Ledger-First Product Workspace */
-.stage{
-  padding:22px 28px 36px;
-  max-width:940px;
-  width:100%;
-  margin:0 auto;
+/* Quick Alternative Questions (so users immediately try changing questions on massive data) */
+.q-chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.q-chip{
+  height:38px;
+  padding:0 16px;
+  border-radius:var(--pill);
+  background:var(--l2);
+  color:var(--ink-2);
+  font-family:var(--sans);
+  font-size:13.5px;
+  font-weight:500;
+  cursor:pointer;
+  transition:background .14s,color .14s;
+}
+.q-chip:hover{background:var(--l3);color:var(--ink)}
+
+/* Unified Mode Switcher inside Left Hub */
+.mode-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.tabs{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.tab-btn{
+  height:42px;
+  padding:0 20px;
+  border-radius:var(--pill);
+  background:var(--l2);
+  color:var(--ink-2);
+  font-family:var(--sans);
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+  transition:background .14s,color .14s;
+}
+.tab-btn:hover{background:var(--l3);color:var(--ink)}
+.tab-btn.active{background:var(--l4);color:var(--ink)}
+
+/* Primary Surface Card */
+.surface{
+  background:var(--l2);
+  border-radius:var(--r-lg);
+  padding:24px 26px;
   display:flex;
   flex-direction:column;
   gap:18px;
 }
-
-/* 1. Concrete Delta Summary + Before/After Token Bar */
-.summary-card{
-  border:1px solid var(--border);
-  border-radius:var(--r);
-  background:var(--surface);
-  padding:16px 18px;
-  display:flex;
-  flex-direction:column;
-  gap:12px;
+.answer-text{
+  font-size:18px;
+  line-height:1.68;
+  color:var(--ink);
+  font-weight:400;
+  white-space:pre-wrap;
 }
-.summary-top{
+.answer-foot{
   display:flex;
-  align-items:baseline;
-  justify-content:space-between;
-  gap:12px;
+  align-items:center;
+  gap:10px;
   flex-wrap:wrap;
 }
-.delta-headline{
-  font-size:17px;
-  font-weight:600;
-  letter-spacing:-0.02em;
-  color:var(--ink);
-}
-.delta-sub{
-  font-family:var(--mono);
-  font-size:11.5px;
+.kv-pill{
+  height:38px;
+  padding:0 16px;
+  border-radius:var(--pill);
+  background:var(--l1);
   color:var(--ink-2);
-}
-
-/* Before -> After Token Bar */
-.token-bar-wrap{
-  display:flex;
-  flex-direction:column;
-  gap:6px;
-}
-.token-bar-numbers{
-  display:flex;
-  align-items:baseline;
-  justify-content:space-between;
-  gap:10px;
   font-family:var(--mono);
   font-size:13px;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
 }
-.tok-arrow{
-  display:flex;
-  align-items:baseline;
-  gap:8px;
-}
-.tok-before{color:var(--ink-2)}
-.tok-sep{color:var(--ink-3)}
-.tok-after{color:var(--ink);font-weight:600}
-.tok-saved{
-  font-family:var(--mono);
-  font-size:12px;
-  font-weight:600;
-  color:var(--add-ink);
-}
-.token-track{
-  height:8px;
-  width:100%;
-  border-radius:3px;
-  background:var(--bar-raw);
-  overflow:hidden;
-  position:relative;
-}
-.token-fill{
-  height:100%;
-  background:var(--bar-folded);
-  border-radius:3px;
-  transition:width .55s cubic-bezier(.22,1,.36,1);
-}
+.kv-pill strong{color:var(--ink);font-weight:600}
 
-/* 2. Query Bar (Composer) */
-.composer{
-  border:1px solid var(--border);
-  border-radius:var(--r);
-  background:var(--surface);
-  padding:10px 12px;
+/* Data / Tools / JSON Panels inside Unified Surface */
+.panel-hidden{display:none !important}
+.data-bar{
   display:flex;
   align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.data-stat{
+  font-family:var(--mono);
+  font-size:13.5px;
+  color:var(--ice);
+}
+.data-textarea{
+  width:100%;
+  min-height:240px;
+  max-height:360px;
+  resize:vertical;
+  background:var(--l1);
+  color:var(--ink);
+  border-radius:var(--r-md);
+  padding:18px 20px;
+  font-family:var(--mono);
+  font-size:13px;
+  line-height:1.55;
+}
+.tools-wrap{
+  display:flex;
+  flex-wrap:wrap;
   gap:10px;
 }
-.composer input{
-  flex:1;
-  border:none;
-  background:transparent;
+.tool-item{
+  height:44px;
+  padding:0 18px;
+  border-radius:var(--pill);
+  background:var(--l3);
   color:var(--ink);
-  font-family:var(--sans);
-  font-size:14px;
-  outline:none;
-  min-width:0;
-}
-.composer input::placeholder{color:var(--ink-3)}
-.select{
-  height:32px;
-  padding:0 8px;
-  border:1px solid var(--border);
-  border-radius:var(--r-sm);
-  background:var(--bg);
-  color:var(--ink);
-  font-family:var(--sans);
-  font-size:12px;
-  outline:none;
+  font-family:var(--mono);
+  font-size:13.5px;
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
   cursor:pointer;
 }
-
-/* Error Notice */
-.error-bar{
-  display:none;
-  padding:10px 12px;
-  border:1px solid var(--drop-border);
-  background:var(--drop-bg);
-  color:var(--drop-ink);
-  border-radius:var(--r);
-  font-size:12.5px;
+.tool-item.off{background:var(--l1);color:var(--ink-3);text-decoration:line-through}
+.tool-x{
+  background:transparent;
+  color:var(--ink-3);
+  font-size:16px;
+  cursor:pointer;
 }
-.error-bar.show{display:block}
+.tool-x:hover{color:var(--ink)}
+.inline-add{
+  display:flex;
+  gap:10px;
+}
+.pill-input{
+  flex:1;
+  min-width:0;
+  height:46px;
+  padding:0 20px;
+  border-radius:var(--pill);
+  background:var(--l1);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:14.5px;
+}
+.pill-input::placeholder{color:var(--ink-3)}
+.json-pre{
+  background:var(--l1);
+  border-radius:var(--r-md);
+  padding:20px;
+  font-family:var(--mono);
+  font-size:13px;
+  line-height:1.55;
+  color:var(--ink-2);
+  overflow:auto;
+  max-height:360px;
+}
 
-/* 3. Git-Diff State Ledger (The Core Product) */
+/* Right 38.2%: Live State Ledger (ADD / DROP + Fold Animation) */
 .ledger{
-  border:1px solid var(--border);
-  border-radius:var(--r);
-  background:var(--surface);
-  overflow:hidden;
+  background:var(--l2);
+  border-radius:var(--r-lg);
+  padding:22px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
 }
-.ledger-head{
+.ledger-top{
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:10px;
-  padding:10px 14px;
-  border-bottom:1px solid var(--border);
-  background:var(--surface-2);
 }
 .ledger-title{
+  font-size:16px;
+  font-weight:700;
+  letter-spacing:-0.015em;
+}
+.fold-btn{
+  height:36px;
+  padding:0 15px;
+  border-radius:var(--pill);
+  background:var(--drop-bg);
+  color:var(--drop-ink);
+  font-family:var(--mono);
   font-size:12.5px;
   font-weight:600;
-  color:var(--ink);
+  cursor:pointer;
+  display:none;
 }
-.ledger-counts{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  font-family:var(--mono);
-  font-size:11.5px;
-}
-.cnt-add{color:var(--add-ink);font-weight:500}
-.cnt-drop{color:var(--drop-ink);font-weight:500}
-.cnt-keep{color:var(--ink-2)}
+.fold-btn.show{display:inline-flex;align-items:center;gap:6px}
 
-.diff-body{
+.diff-list{
   display:flex;
   flex-direction:column;
+  gap:9px;
 }
-.diff-row{
-  display:grid;
-  grid-template-columns:30px minmax(0,1fr) auto;
-  align-items:baseline;
-  gap:8px;
-  padding:8px 14px;
-  border-bottom:1px solid var(--border);
-  font-size:13px;
-  transition:max-height .42s cubic-bezier(.22,1,.36,1),
+.diff-item{
+  border-radius:var(--r-md);
+  padding:13px 16px;
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  font-size:14.5px;
+  line-height:1.45;
+  transition:max-height .45s cubic-bezier(.22,1,.36,1),
              opacity .32s ease,
-             padding .38s cubic-bezier(.22,1,.36,1),
-             transform .38s cubic-bezier(.22,1,.36,1);
-  max-height:120px;
+             padding .4s ease,
+             margin .4s ease,
+             transform .4s ease;
+  max-height:160px;
   overflow:hidden;
   transform-origin:top center;
 }
-.diff-row:last-child{border-bottom:none}
 .diff-sign{
   font-family:var(--mono);
-  font-weight:600;
-  font-size:13px;
-  user-select:none;
+  font-weight:700;
+  font-size:15px;
+  flex-shrink:0;
 }
-.diff-text{word-break:break-word}
-.diff-tag{
-  font-family:var(--mono);
-  font-size:10.5px;
-  color:var(--ink-3);
-}
-
-/* ADD line */
-.diff-row.is-add{
-  background:var(--add-bg);
-  color:var(--add-ink);
-}
-.diff-row.is-add .diff-tag{color:var(--add-ink);opacity:.8}
-
-/* DROP line + Fold animation */
-.diff-row.is-drop{
-  background:var(--drop-bg);
-  color:var(--drop-ink);
-}
-.diff-row.is-drop .diff-text{
-  text-decoration:line-through;
-  text-decoration-thickness:1.5px;
-}
-.diff-row.is-drop .diff-tag{color:var(--drop-ink);opacity:.8}
-
-.diff-row.is-drop.folded{
+.diff-item.is-add{background:var(--add-bg);color:var(--add-ink)}
+.diff-item.is-keep{background:var(--l1);color:var(--ink)}
+.diff-item.is-drop{background:var(--drop-bg);color:var(--drop-ink)}
+.diff-item.is-drop .diff-txt{text-decoration:line-through}
+.diff-item.is-drop.folded{
   max-height:0;
   opacity:0;
   padding-top:0;
   padding-bottom:0;
-  border-bottom-color:transparent;
-  transform:scaleY(0.75);
+  margin-top:-9px;
+  transform:scaleY(0.7);
 }
 
-/* Active (carried over) line */
-.diff-row.is-keep{
-  background:var(--surface);
-  color:var(--ink);
-}
-.diff-row.is-keep .diff-sign{color:var(--ink-3)}
-
-/* Fold handle bar for collapsed DROP lines */
-.fold-handle{
+/* Error pill */
+.err-pill{
   display:none;
-  width:100%;
-  text-align:left;
-  padding:7px 14px;
-  border:none;
-  border-bottom:1px solid var(--border);
-  background:var(--surface-2);
-  color:var(--ink-2);
-  font-family:var(--mono);
-  font-size:11.5px;
-  cursor:pointer;
-}
-.fold-handle:hover{color:var(--ink)}
-.fold-handle.show{display:flex;align-items:center;justify-content:space-between}
-
-/* Inline Manual Memory Add inside Ledger */
-.ledger-foot{
-  display:flex;
-  gap:8px;
-  padding:9px 14px;
-  border-top:1px solid var(--border);
-  background:var(--bg);
-}
-
-/* 4. Folded Answer & Routing Metadata */
-.answer-card{
-  border:1px solid var(--border);
-  border-radius:var(--r);
-  background:var(--surface);
-  overflow:hidden;
-}
-.answer-body{
-  padding:15px 18px;
+  padding:14px 20px;
+  border-radius:var(--pill);
+  background:var(--drop-bg);
+  color:var(--drop-ink);
   font-size:14px;
-  line-height:1.6;
-  color:var(--ink);
-  white-space:pre-wrap;
+  font-weight:500;
 }
-.answer-meta{
+.err-pill.show{display:block}
+
+/* 3. Massive Test Datasets Strip (160K–220K+ chars) */
+.datasets{
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
-  border-top:1px solid var(--border);
-  background:var(--surface-2);
+  gap:14px;
 }
-.meta-cell{
-  padding:8px 12px;
-  border-right:1px solid var(--border);
-  display:flex;
-  flex-direction:column;
-  gap:2px;
-}
-.meta-cell:last-child{border-right:none}
-.meta-k{font-size:11px;color:var(--ink-3)}
-.meta-v{font-family:var(--mono);font-size:12px;color:var(--ink);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
-/* JSON Drawer */
-.json-box{
-  display:none;
-  border:1px solid var(--border);
-  border-radius:var(--r);
-  background:var(--surface);
-  overflow:hidden;
-}
-.json-box.show{display:block}
-.json-head{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:8px 14px;
-  border-bottom:1px solid var(--border);
-  background:var(--surface-2);
-  font-family:var(--mono);
-  font-size:11.5px;
-  color:var(--ink-2);
-}
-.json-pre{
-  padding:14px;
-  font-family:var(--mono);
-  font-size:12px;
-  line-height:1.5;
-  overflow:auto;
-  max-height:380px;
-  color:var(--ink);
-}
-
-/* 5. Substantial Onboarding Scenario Cards */
-.scenarios-section{
-  display:flex;
-  flex-direction:column;
-  gap:10px;
-  margin-top:4px;
-}
-.scenarios-head{
-  display:flex;
-  align-items:baseline;
-  justify-content:space-between;
-}
-.scenarios-grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:10px;
-}
-.sc-card{
+.ds-btn{
   text-align:left;
-  padding:13px 14px;
-  border:1px solid var(--border);
-  border-radius:var(--r);
-  background:var(--surface);
+  padding:20px 22px;
+  border-radius:var(--r-lg);
+  background:var(--l2);
   color:var(--ink);
   cursor:pointer;
   display:flex;
   flex-direction:column;
-  gap:5px;
-  transition:border-color .12s,background .12s;
-}
-.sc-card:hover{
-  border-color:var(--border-strong);
-  background:var(--surface-2);
-}
-.sc-card.active{
-  border-color:var(--ink);
-}
-.sc-top{
-  display:flex;
-  align-items:baseline;
-  justify-content:space-between;
   gap:8px;
+  transition:background .16s ease, transform .14s ease;
 }
-.sc-name{
+.ds-btn:hover{background:var(--l3);transform:translateY(-2px)}
+.ds-btn.active{background:var(--l4)}
+.ds-size{
+  font-family:var(--mono);
   font-size:13px;
   font-weight:600;
-  color:var(--ink);
+  color:var(--ice);
 }
-.sc-stat{
-  font-family:var(--mono);
-  font-size:11px;
-  color:var(--ink-3);
-}
-.sc-desc{
-  font-size:12px;
-  color:var(--ink-2);
-  line-height:1.45;
+.ds-name{
+  font-size:16px;
+  font-weight:700;
+  letter-spacing:-0.015em;
 }
 
-/* Loading pulse */
-.running .delta-headline::after{
-  content:' ...';
-  font-family:var(--mono);
-}
+.running .tok-new{opacity:.55}
 
-@media (max-width:960px){
-  .layout{grid-template-columns:1fr}
-  .rail{border-right:none;border-bottom:1px solid var(--border)}
-  .stage{padding:16px}
-  .answer-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .scenarios-grid{grid-template-columns:1fr}
+@media (max-width:1020px){
+  .golden-grid{grid-template-columns:1fr}
+  .datasets{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .shell{padding:16px}
+  .monolith{padding:18px;border-radius:26px}
+  .composer{flex-wrap:wrap;border-radius:26px;padding:12px}
+  .btn-hero{width:100%}
+  .datasets{grid-template-columns:1fr}
 }
 </style>
 </head>
 <body>
-<div class="app" id="appRoot">
-  <!-- Top Bar -->
-  <header class="topbar">
+<div class="shell" id="root">
+  <!-- Minimal Brand Header -->
+  <header class="top">
     <div class="brand">
-      <div class="brand-mark" aria-hidden="true">
-        <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
-          <path d="M2 4h12M2 8h8.5M2 12h5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      <div class="brand-dot" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 18 18" fill="none">
+          <path d="M3 5h12M3 9h8.5M3 13h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
         </svg>
       </div>
       <span>StateFold</span>
-      <span class="brand-sub">Durum Defteri &amp; Bağlam Sıkıştırma</span>
     </div>
-    <div class="top-right">
-      <span class="meta-inline" id="healthMeta">bağlanıyor...</span>
-      <div class="seg" role="tablist">
-        <button id="tabLedger" class="active" onclick="setView('ledger')">Defter</button>
-        <button id="tabJson" onclick="setView('json')">JSON</button>
-      </div>
-      <button class="btn" onclick="resetSession()">Yeni Oturum</button>
-      <button class="btn" id="themeBtn" onclick="toggleTheme()">Koyu Gri</button>
+    <div class="top-meta">
+      <div class="status-pill"><span class="dot-live"></span><span id="healthText">bağlanıyor</span></div>
+      <button class="btn" onclick="resetSession()">Sıfırla</button>
     </div>
   </header>
 
-  <div class="layout">
-    <!-- Left Rail: Veri Kaynakları + Düz Araç Listesi -->
-    <aside class="rail">
-      <div class="rail-section grow">
-        <div class="sec-head">
-          <div>
-            <div class="sec-title">Veri Kaynakları</div>
-            <div class="sec-meta" id="sourceStats">0 parça · 0 tok</div>
+  <!-- Single Unified Monolith -->
+  <main class="monolith">
+    <!-- 1. Instant Startup Metric Bar -->
+    <section class="hero-strip">
+      <div class="metric-main">
+        <span class="tok-big tok-dim" id="tokRaw">52.4K tok</span>
+        <span class="tok-big tok-arrow">→</span>
+        <span class="tok-big tok-new" id="tokFold">24 tok</span>
+      </div>
+      <div class="metric-pills">
+        <span class="m-pill is-save" id="pillSave">−99.9%</span>
+        <span class="m-pill" id="pillRatio">2183×</span>
+        <span class="m-pill is-save" id="pillAdd">+4</span>
+        <span class="m-pill is-drop" id="pillDrop">−2</span>
+      </div>
+      <div class="bar-wrap"><div class="bar-fill" id="barFill" style="width:4%"></div></div>
+    </section>
+
+    <div class="err-pill" id="errPill"></div>
+
+    <!-- 2. Golden Ratio Unified Core (61.8% / 38.2%) -->
+    <section class="golden-grid">
+      <!-- 61.8% Action + AI Output + Unified Data/Tools/JSON -->
+      <div class="hub-left">
+        <div class="composer">
+          <input id="queryInput" placeholder="Bu devasa veriden istediğin soruyu sor..." onkeydown="if(event.key==='Enter')runFold()">
+          <button class="btn btn-hero" id="runBtn" onclick="runFold()">Çalıştır</button>
+        </div>
+
+        <div class="q-chips" id="qChips"></div>
+
+        <div class="mode-bar">
+          <div class="tabs">
+            <button class="tab-btn active" id="tAnswer" onclick="setTab('answer')">Yanıt</button>
+            <button class="tab-btn" id="tData" onclick="setTab('data')">Veri <span id="dataSizeBadge"></span></button>
+            <button class="tab-btn" id="tTools" onclick="setTab('tools')">Araçlar</button>
+            <button class="tab-btn" id="tJson" onclick="setTab('json')">JSON</button>
           </div>
-          <div class="sec-actions">
-            <button class="btn btn-xs" onclick="addSource()">+ Metin</button>
-            <button class="btn btn-xs" onclick="document.getElementById('fileInput').click()">+ Dosya</button>
-            <input type="file" id="fileInput" hidden multiple accept=".txt,.md,.json,.log,.py,.js,.ts,.csv,.yaml,.yml" onchange="handleFiles(this.files)">
+          <button class="btn btn-soft" onclick="document.getElementById('fileInput').click()">+ Dosya Yükle</button>
+          <input type="file" id="fileInput" hidden multiple accept=".txt,.md,.json,.log,.py,.js,.ts,.csv,.yaml,.yml" onchange="handleFiles(this.files)">
+        </div>
+
+        <!-- Tab: AI Answer -->
+        <div class="surface" id="pAnswer">
+          <div class="answer-text" id="foldText"></div>
+          <div class="answer-foot">
+            <span class="kv-pill">rota <strong id="mRoute">local_action</strong></span>
+            <span class="kv-pill">araç <strong id="mTool">update_email</strong></span>
+            <span class="kv-pill">süre <strong id="mLatency">hazır</strong></span>
+            <span class="kv-pill">güven <strong id="mConf">0.96</strong></span>
           </div>
         </div>
-        <div class="source-list" id="sourceList"></div>
+
+        <!-- Tab: Massive Raw Data -->
+        <div class="surface panel-hidden" id="pData">
+          <div class="data-bar">
+            <span class="data-stat" id="dataStat">0 karakter</span>
+            <button class="btn btn-soft" onclick="clearData()">Temizle</button>
+          </div>
+          <textarea class="data-textarea" id="rawDataInput" oninput="syncDataStats()"></textarea>
+        </div>
+
+        <!-- Tab: Tools -->
+        <div class="surface panel-hidden" id="pTools">
+          <div class="tools-wrap" id="toolsWrap"></div>
+          <div class="inline-add">
+            <input class="pill-input" id="newToolInput" placeholder="yeni_arac_ekle" onkeydown="if(event.key==='Enter')addTool()">
+            <button class="btn" onclick="addTool()">Ekle</button>
+          </div>
+        </div>
+
+        <!-- Tab: JSON -->
+        <div class="surface panel-hidden" id="pJson">
+          <div class="data-bar">
+            <span class="data-stat">POST /v1/statefold</span>
+            <button class="btn btn-soft" onclick="copyJson()">Kopyala</button>
+          </div>
+          <pre class="json-pre" id="jsonPre">{}</pre>
+        </div>
       </div>
 
-      <div class="rail-section">
-        <div class="sec-head">
-          <div class="sec-title">Araçlar</div>
-          <div class="sec-meta" id="toolCount">0 aktif</div>
-        </div>
-        <div class="tool-list" id="toolList"></div>
-        <div class="tool-add">
-          <input id="newToolInput" class="input input-mono" placeholder="yeni_arac_adi" onkeydown="if(event.key==='Enter')addTool()">
-          <button class="btn" onclick="addTool()">Ekle</button>
-        </div>
-      </div>
-    </aside>
-
-    <!-- Center Stage -->
-    <main class="stage">
-      <!-- 1. Concrete Delta Summary & Before/After Token Bar -->
-      <section class="summary-card">
-        <div class="summary-top">
-          <div class="delta-headline" id="deltaHeadline">3 satır eklendi, 1 çelişki düşürüldü, −73% token</div>
-          <div class="delta-sub" id="sessionSub">örnek durum · canlı çalıştırmak için Çalıştır'a basın</div>
-        </div>
-        <div class="token-bar-wrap">
-          <div class="token-bar-numbers">
-            <div class="tok-arrow">
-              <span class="tok-before" id="tokBefore">44 tok</span>
-              <span class="tok-sep">→</span>
-              <span class="tok-after" id="tokAfter">12 tok</span>
-            </div>
-            <span class="tok-saved" id="tokSaved">−73% · 3.7× sıkıştırma</span>
+      <!-- 38.2% Live State Ledger (ADD / DROP + Fold Animation) -->
+      <aside class="hub-right">
+        <div class="ledger">
+          <div class="ledger-top">
+            <span class="ledger-title">Hafıza</span>
+            <button class="fold-btn" id="foldBtn" onclick="toggleDrops()"></button>
           </div>
-          <div class="token-track" aria-label="Token sıkıştırma oranı">
-            <div class="token-fill" id="tokenFill" style="width:27%"></div>
+          <div class="diff-list" id="diffList"></div>
+          <div class="inline-add">
+            <input class="pill-input" id="manualFact" placeholder="+ Hafıza ekle" onkeydown="if(event.key==='Enter')addFact()">
+            <button class="btn" onclick="addFact()">Ekle</button>
           </div>
         </div>
-      </section>
+      </aside>
+    </section>
 
-      <!-- 2. Query Composer -->
-      <section class="composer">
-        <input id="queryInput" placeholder="Bağlamla ilgili herhangi bir soru veya komut yazın..." onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter')runFold()">
-        <select id="domainSelect" class="select" aria-label="Alan">
-          <option value="general">Genel</option>
-          <option value="support">Destek</option>
-          <option value="security">Güvenlik</option>
-          <option value="coding">Kod</option>
-        </select>
-        <button class="btn btn-primary" id="runBtn" onclick="runFold()">Çalıştır</button>
-      </section>
-
-      <div class="error-bar" id="errorBar"></div>
-
-      <!-- 3. Git-Diff State Ledger -->
-      <section class="ledger" id="ledgerView">
-        <div class="ledger-head">
-          <div class="ledger-title">Durum Defteri (Git Diff)</div>
-          <div class="ledger-counts">
-            <span class="cnt-add" id="cntAdd">+3 eklenen</span>
-            <span class="cnt-drop" id="cntDrop">−1 düşürülen</span>
-            <span class="cnt-keep" id="cntKeep">3 aktif satır</span>
-          </div>
-        </div>
-
-        <button class="fold-handle" id="foldHandle" onclick="toggleFoldedDrops()">
-          <span id="foldHandleLabel">1 düşürülen satır katlandı</span>
-          <span id="foldHandleAction">göster</span>
-        </button>
-
-        <div class="diff-body" id="diffBody"></div>
-
-        <div class="ledger-foot">
-          <input id="manualFactInput" class="input" placeholder="Deftere manuel hafıza satırı ekle (ör: VIP müşteri, öncelik yüksek)..." onkeydown="if(event.key==='Enter')addManualFact()">
-          <button class="btn" onclick="addManualFact()">Satır Ekle</button>
-        </div>
-      </section>
-
-      <!-- 4. Folded Output & Routing Metadata -->
-      <section class="answer-card" id="answerCard">
-        <div class="answer-body" id="foldAnswer"></div>
-        <div class="answer-meta">
-          <div class="meta-cell">
-            <span class="meta-k">Yönlendirme</span>
-            <span class="meta-v" id="metaRoute">local_action</span>
-          </div>
-          <div class="meta-cell">
-            <span class="meta-k">Araç</span>
-            <span class="meta-v" id="metaTool">update_email</span>
-          </div>
-          <div class="meta-cell">
-            <span class="meta-k">Gecikme</span>
-            <span class="meta-v" id="metaLatency">—</span>
-          </div>
-          <div class="meta-cell">
-            <span class="meta-k">Güven</span>
-            <span class="meta-v" id="metaConf">0.94</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- JSON View -->
-      <section class="json-box" id="jsonView">
-        <div class="json-head">
-          <span>POST /v1/statefold</span>
-          <button class="btn btn-xs" onclick="copyJson()">Kopyala</button>
-        </div>
-        <pre class="json-pre" id="jsonPre">{}</pre>
-      </section>
-
-      <!-- 5. Onboarding Scenario Cards -->
-      <section class="scenarios-section">
-        <div class="scenarios-head">
-          <div class="sec-title">Hazır Senaryolar</div>
-          <div class="sec-meta">Tıklayınca bağlam yüklenir ve gerçek AI çalıştırılır</div>
-        </div>
-        <div class="scenarios-grid" id="scenariosGrid"></div>
-      </section>
-    </main>
-  </div>
+    <!-- 3. Extreme-Scale Interactive Datasets (160K - 220K+ chars) -->
+    <section class="datasets" id="datasetsGrid"></section>
+  </main>
 </div>
 
 <script>
-const SCENARIOS = [
+/* Extreme-scale realistic dataset generators (160K - 220K+ characters each) */
+function buildSupportArchive() {
+  const parts = [];
+  for (let i = 1; i <= 1400; i++) {
+    parts.push(`[2026-10-${String((i % 28) + 1).padStart(2, '0')} 09:${String(i % 60).padStart(2, '0')}] TICKET #${10000 + i} | status=closed | plan=starter | region=TR-IST | note=rutin fatura sorgusu ve otomatik PDF gonderimi tamamlandi.`);
+    if (i === 420) {
+      parts.push(`[2026-11-02 11:14] TICKET #4821 | musteri=Ahmet Kaya | eski_email=ahmet@eski.com | plan=Pro | aylik_ucret=1490 TL | durum=eski adresle kayitli`);
+    }
+    if (i === 890) {
+      parts.push(`[2026-11-18 14:32] TICKET #4821 GUNCELLEME | musteri=Ahmet Kaya | yeni_email=ahmet@yeni.com | eski_email=ahmet@eski.com iptal edildi | plan=Enterprise yukseltildi | yeni_aylik_ucret=4200 TL`);
+    }
+    if (i === 1150) {
+      parts.push(`[2026-11-24 16:45] IADE TALEBI #9904 | musteri=Zeynep Demir | tutar=2850 TL | neden=cift cekim | onay=finans_onaylandi | iade_durumu=bekliyor`);
+    }
+  }
+  return parts.join('\n');
+}
+
+function buildSecurityArchive() {
+  const parts = [];
+  for (let i = 1; i <= 1900; i++) {
+    parts.push(`[2026-11-27 ${String(i % 24).padStart(2, '0')}:${String(i % 60).padStart(2, '0')}:12] INFO svc=edge-gw-${(i % 6) + 1} req=${50000 + i} latency=${12 + (i % 9)}ms status=200 ok`);
+    if (i === 510) {
+      parts.push(`[2026-11-27 09:10:04] ALERT svc=ssh-bastion src_ip=103.45.67.89 event=brute_force failed_attempts=847 target_user=root action_required=block_ip`);
+    }
+    if (i === 1040) {
+      parts.push(`[2026-11-27 09:15:22] AUDIT svc=iam user=deploy-bot old_role=admin new_role=deployer reason=least_privilege_enforcement`);
+    }
+    if (i === 1520) {
+      parts.push(`[2026-11-27 09:42:18] ALERT svc=api-key-vault leaked_key_id=key_live_9918a status=rotated_to_key_live_4402z affected_service=billing-worker`);
+    }
+  }
+  return parts.join('\n');
+}
+
+function buildBoardArchive() {
+  const parts = [];
+  for (let i = 1; i <= 1250; i++) {
+    parts.push(`[Sprint-${(i % 36) + 1} Notu #${i}] Ekip guncellemesi: API gecikme izleme, rutin QA kosulari, dokumantasyon gozden gecirmesi ve haftalik senkronizasyon kaydi tamamlandi.`);
+    if (i === 310) {
+      parts.push(`[Yonetim Karari - Ekim] Lansman tarihi=15 Mayis | pazarlama_butcesi=40.000 TL | fiyatlandirma=29 USD/ay | urun_lideri=Mert`);
+    }
+    if (i === 780) {
+      parts.push(`[Yonetim Karari - Kasim Revizyonu] Lansman tarihi 15 Mayis'tan 28 Mayis'a ertelendi | pazarlama_butcesi 65.000 TL'ye cikarildi | fiyatlandirma=39 USD/ay oldu | urun_lideri=Elif olarak degisti`);
+    }
+    if (i === 1120) {
+      parts.push(`[Yatirimci Sunumu Hedefi] Seed turu hedefi=1.2M USD | kapanis_hedefi=Temmuz 2026 | odak_pazar=Avrupa ve ABD B2B AI ekipleri`);
+    }
+  }
+  return parts.join('\n');
+}
+
+function buildIncidentArchive() {
+  const parts = [];
+  for (let i = 1; i <= 1650; i++) {
+    parts.push(`[2026-11-26 22:${String(i % 60).padStart(2, '0')}] worker-${(i % 12) + 1} queue_depth=${i % 40} cpu=${24 + (i % 15)}% mem=1.4GB heartbeat=ok`);
+    if (i === 600) {
+      parts.push(`[2026-11-26 23:04:11] ERROR svc=checkout-api commit=a94f21c exception=TimeoutError db_pool_exhausted max_conn=20 active_conn=20 p99_latency=14800ms`);
+    }
+    if (i === 1180) {
+      parts.push(`[2026-11-26 23:19:40] HOTFIX commit=d71e88b author=Can change=db_pool_max_conn_increased_20_to_120_and_idle_timeout_30s result=p99_dropped_to_140ms`);
+    }
+    if (i === 1490) {
+      parts.push(`[2026-11-26 23:35:00] POSTMORTEM_ACTION_ITEM owner=infra-team deadline=2026-12-03 task=add_pgbouncer_and_circuit_breaker`);
+    }
+  }
+  return parts.join('\n');
+}
+
+const DATASETS = [
   {
     id: 'support',
-    name: 'Müşteri Desteği',
-    stat: 'çelişki + araç',
-    desc: 'Eski e-posta adresi yeni adresle güncellenir; eski kayıt düşürülür ve update_email tetiklenir.',
+    name: 'Kurumsal Destek Arşivi',
+    sizeLabel: '185K karakter',
     domain: 'support',
-    tools: ['update_email', 'refund_payment', 'check_order'],
-    sources: [
-      {
-        title: 'destek_konusmasi.txt',
-        content: 'Kullanıcı: Merhaba, eski adresim ahmet@eski.com idi ama artık ahmet@yeni.com kullanıyorum.\nTemsilci: Hesap numaranız nedir?\nKullanıcı: Sipariş #4821, lütfen e-posta adresimi hemen güncelleyin.'
-      }
+    tools: ['update_email', 'refund_payment', 'upgrade_plan'],
+    build: buildSupportArchive,
+    questions: [
+      'Ahmet Kaya’nın güncel e-postası, planı ve yeni ücreti nedir?',
+      'Zeynep Demir’in iade talebi tutarı ve durumu nedir?',
+      'Sipariş #4821 için hangi eski bilgiler geçersiz oldu?'
     ],
-    query: 'Kullanıcının güncel e-posta adresini güncelle.',
-    initialPreview: {
-      raw_tokens: 44,
-      fold_tokens: 12,
-      compression_ratio: 3.67,
+    preview: {
+      raw_tokens: 52400,
+      fold_tokens: 24,
+      compression_ratio: 2183.3,
       latency_ms: null,
       output: {
         state: [
           { op: 'DROP', text: 'Eski e-posta: ahmet@eski.com' },
+          { op: 'DROP', text: 'Eski plan: Pro (1490 TL)' },
           { op: 'ADD', text: 'Güncel e-posta: ahmet@yeni.com' },
-          { op: 'ADD', text: 'Sipariş numarası: #4821' },
-          { op: 'ADD', text: 'E-posta güncelleme talebi açık' }
+          { op: 'ADD', text: 'Güncel plan: Enterprise (4200 TL/ay)' },
+          { op: 'ADD', text: 'Müşteri: Ahmet Kaya (#4821)' },
+          { op: 'ADD', text: 'İade bekliyor: Zeynep Demir (#9904, 2850 TL)' }
         ],
-        fold: 'Sipariş #4821 için kullanıcının e-posta adresi ahmet@eski.com yerine ahmet@yeni.com olarak güncellenmelidir.',
-        decision: {
-          route: 'local_action',
-          tool: 'update_email',
-          args: { order_id: '4821', email: 'ahmet@yeni.com' },
-          confidence: 0.94
-        }
+        fold: 'Ahmet Kaya’nın (#4821) güncel e-posta adresi ahmet@yeni.com, güncel planı Enterprise ve aylık ücreti 4.200 TL’dir. Eski e-posta ve Pro plan kayıtları geçersiz kılınmıştır.',
+        decision: { route: 'local_action', tool: 'update_email', confidence: 0.96 }
       }
     }
   },
   {
-    id: 'contradiction',
-    name: 'Eski Bilgi Çelişkisi',
-    stat: 'ADD / DROP',
-    desc: 'Lansman tarihi 15 Mayıs’tan 28 Mayıs’a kayar, bütçe sabit kalır; eski tarih defterden düşürülür.',
-    domain: 'general',
-    tools: ['update_calendar'],
-    sources: [
-      {
-        title: 'toplanti_notlari.md',
-        content: 'Haftalık toplantı: Lansman tarihini 15 Mayıs olarak planlamıştık.\nGüncelleme: Tasarım ekibi yetişemeyeceğini bildirdi, yeni lansman tarihi 28 Mayıs oldu.\nBütçe 40.000 TL olarak sabit kaldı.'
-      }
-    ],
-    query: 'Güncel lansman tarihi ve bütçe nedir?',
-  },
-  {
     id: 'security',
-    name: 'Güvenlik Olayı',
-    stat: 'olay ayıklama',
-    desc: 'Gürültülü sunucu kayıtlarından saldırgan IP ve yetki düşürme olayı ayıklanır, block_ip önerilir.',
+    name: 'Üretim Güvenlik Logu',
+    sizeLabel: '220K karakter',
     domain: 'security',
-    tools: ['block_ip', 'revoke_token'],
-    sources: [
-      {
-        title: 'auth_audit.log',
-        content: '[08:00] INFO healthcheck ok\n[08:15] INFO cron backup completed\n[09:10] ALERT SSH brute-force detected from 103.45.67.89 (847 failed attempts)\n[09:15] AUDIT deploy-bot role downgraded from admin to deployer'
-      }
-    ],
-    query: 'Saldırgan IP adresi ve deploy-bot güncel yetkisi nedir?',
+    tools: ['block_ip', 'revoke_key', 'audit_iam'],
+    build: buildSecurityArchive,
+    questions: [
+      'Saldırgan IP adresi nedir ve hangi aksiyon alınmalı?',
+      'deploy-bot yetkisi nasıl değişti?',
+      'Sızan API anahtarı hangisi ve yeni anahtar ID’si nedir?'
+    ]
   },
   {
-    id: 'stress',
-    name: '50K Log Sıkıştırma',
-    stat: '50.000+ karakter',
-    desc: 'Binlerce tekrarlı heartbeat satırı arasından kritik saldırı kaydını çökmeden bulup sıkıştırır.',
-    domain: 'security',
-    tools: ['block_ip'],
-    sources: null,
-    buildSources: () => {
-      const lines = [];
-      for (let i = 0; i < 1200; i++) {
-        lines.push(`[08:${String(i % 60).padStart(2, '0')}:00] INFO heartbeat ok req=${i}`);
-      }
-      lines.push('[09:10:00] ALERT SSH brute-force from 103.45.67.89 (847 failed attempts)');
-      lines.push('[09:15:00] AUDIT deploy-bot downgraded from admin to deployer');
-      return [{ title: 'production_50k.log', content: lines.join('\n') }];
-    },
-    query: '50K log içindeki saldırgan IP ve yetki değişikliğini özetle.',
+    id: 'board',
+    name: 'Yönetim & Sprint Arşivi',
+    sizeLabel: '165K karakter',
+    domain: 'general',
+    tools: ['update_roadmap', 'notify_team'],
+    build: buildBoardArchive,
+    questions: [
+      'Güncel lansman tarihi, bütçe, fiyat ve ürün lideri kim?',
+      'Seed yatırım hedefi ve odak pazar nedir?',
+      'Ekim kararlarından hangileri Kasım’da değişti?'
+    ]
+  },
+  {
+    id: 'incident',
+    name: 'Production Incident Logu',
+    sizeLabel: '195K karakter',
+    domain: 'coding',
+    tools: ['rollback_deploy', 'open_incident'],
+    build: buildIncidentArchive,
+    questions: [
+      'Kesintinin kök nedeni ve hatayı çözen hotfix commit nedir?',
+      'Hotfix sonrası p99 gecikmesi kaç ms’ye düştü?',
+      'Postmortem aksiyon maddesi ve son tarihi nedir?'
+    ]
   }
 ];
 
-let sources = [];
+let activeDatasetId = 'support';
+let rawData = '';
 let tools = [];
 let activeFacts = [];
-let lastOps = [];
+let lastAdded = [];
 let lastDropped = [];
 let dropsFolded = false;
 let sessionId = null;
-let lastResponse = null;
-let currentScenarioId = 'support';
 
-function estTokens(text) {
-  return Math.max(1, Math.round((text || '').length / 3.5));
+function fmtTok(n) {
+  n = Number(n || 0);
+  if (n >= 1000) return `${(n / 1000).toFixed(1)}K tok`;
+  return `${Math.round(n)} tok`;
 }
 
-function escapeHtml(s) {
+function esc(s) {
   return String(s || '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/>/g, '&gt;');
 }
 
-function renderSources() {
-  const el = document.getElementById('sourceList');
-  let totalChars = 0;
-  let activeCount = 0;
-  el.innerHTML = sources.map((s, i) => {
-    if (s.enabled) { totalChars += s.content.length; activeCount++; }
-    return `
-      <div class="source-item ${s.enabled ? '' : 'off'}">
-        <div class="source-top">
-          <input type="checkbox" ${s.enabled ? 'checked' : ''} onchange="toggleSource(${i})">
-          <input class="source-title" value="${escapeHtml(s.title)}" oninput="sources[${i}].title=this.value">
-          <span class="source-tok">${estTokens(s.content)} tok</span>
-          <button class="icon-x" title="Kaldır" onclick="removeSource(${i})">×</button>
-        </div>
-        <textarea class="source-body" oninput="updateSource(${i}, this.value)" placeholder="Metin, log, not veya kod yapıştırın...">${escapeHtml(s.content)}</textarea>
-      </div>
-    `;
-  }).join('');
-  document.getElementById('sourceStats').textContent = `${activeCount}/${sources.length} parça · ${estTokens('x'.repeat(totalChars))} tok`;
+function renderDatasets() {
+  document.getElementById('datasetsGrid').innerHTML = DATASETS.map(ds => `
+    <button class="ds-btn ${ds.id === activeDatasetId ? 'active' : ''}" onclick="loadDataset('${ds.id}', true)">
+      <span class="ds-size">${ds.sizeLabel}</span>
+      <span class="ds-name">${esc(ds.name)}</span>
+    </button>
+  `).join('');
 }
 
-function addSource(title = '', content = '') {
-  sources.push({
-    title: title || `kaynak_${sources.length + 1}.txt`,
-    content,
-    enabled: true
-  });
-  renderSources();
+function renderQuickQuestions(ds) {
+  document.getElementById('qChips').innerHTML = (ds.questions || []).map((q, idx) => `
+    <button class="q-chip" onclick="useQuestion(${idx})">${esc(q)}</button>
+  `).join('');
 }
 
-function toggleSource(i) { sources[i].enabled = !sources[i].enabled; renderSources(); }
-function updateSource(i, val) {
-  sources[i].content = val;
-  let total = 0, activeCount = 0;
-  sources.forEach(s => { if (s.enabled) { total += s.content.length; activeCount++; } });
-  document.getElementById('sourceStats').textContent = `${activeCount}/${sources.length} parça · ${estTokens('x'.repeat(total))} tok`;
-}
-function removeSource(i) { sources.splice(i, 1); renderSources(); }
-
-function handleFiles(fileList) {
-  Array.from(fileList || []).forEach(file => {
-    const reader = new FileReader();
-    reader.onload = () => addSource(file.name, String(reader.result || ''));
-    reader.readAsText(file);
-  });
-  document.getElementById('fileInput').value = '';
+function useQuestion(idx) {
+  const ds = DATASETS.find(x => x.id === activeDatasetId);
+  if (!ds || !ds.questions[idx]) return;
+  document.getElementById('queryInput').value = ds.questions[idx];
+  runFold();
 }
 
 function renderTools() {
-  const el = document.getElementById('toolList');
-  const active = tools.filter(t => t.enabled).length;
-  document.getElementById('toolCount').textContent = `${active} aktif`;
-  if (!tools.length) {
-    el.innerHTML = `<div class="tool-row"><span class="meta-k">Tanımlı araç yok</span></div>`;
-    return;
-  }
-  el.innerHTML = tools.map((t, i) => `
-    <div class="tool-row ${t.enabled ? '' : 'off'}">
-      <label class="tool-left">
-        <input type="checkbox" ${t.enabled ? 'checked' : ''} onchange="toggleTool(${i})">
-        <span class="tool-name">${escapeHtml(t.name)}</span>
-      </label>
-      <button class="icon-x" title="Sil" onclick="removeTool(${i})">×</button>
+  document.getElementById('toolsWrap').innerHTML = tools.map((t, i) => `
+    <div class="tool-item ${t.enabled ? '' : 'off'}" onclick="toggleTool(${i})">
+      <span>${esc(t.name)}</span>
+      <button class="tool-x" onclick="event.stopPropagation();removeTool(${i})">×</button>
     </div>
   `).join('');
 }
@@ -1106,216 +899,187 @@ function toggleTool(i) { tools[i].enabled = !tools[i].enabled; renderTools(); }
 function removeTool(i) { tools.splice(i, 1); renderTools(); }
 function addTool() {
   const inp = document.getElementById('newToolInput');
-  const name = inp.value.trim().replace(/\s+/g, '_');
-  if (!name) return;
-  if (!tools.some(t => t.name === name)) {
-    tools.push({ name, enabled: true });
-    renderTools();
-  }
+  const v = inp.value.trim().replace(/\s+/g, '_');
+  if (!v) return;
+  if (!tools.some(t => t.name === v)) tools.push({ name: v, enabled: true });
   inp.value = '';
-}
-
-function renderScenarios() {
-  const grid = document.getElementById('scenariosGrid');
-  grid.innerHTML = SCENARIOS.map(sc => `
-    <button class="sc-card ${sc.id === currentScenarioId ? 'active' : ''}" onclick="selectScenario('${sc.id}', true)">
-      <div class="sc-top">
-        <span class="sc-name">${escapeHtml(sc.name)}</span>
-        <span class="sc-stat">${escapeHtml(sc.stat)}</span>
-      </div>
-      <div class="sc-desc">${escapeHtml(sc.desc)}</div>
-    </button>
-  `).join('');
-}
-
-function selectScenario(id, autoRun = false) {
-  const sc = SCENARIOS.find(x => x.id === id);
-  if (!sc) return;
-  currentScenarioId = id;
-  const built = sc.buildSources ? sc.buildSources() : sc.sources.map(x => ({ ...x }));
-  sources = built.map(x => ({ title: x.title, content: x.content, enabled: true }));
-  tools = (sc.tools || []).map(name => ({ name, enabled: true }));
-  document.getElementById('queryInput').value = sc.query;
-  document.getElementById('domainSelect').value = sc.domain || 'general';
-  renderSources();
   renderTools();
-  renderScenarios();
+}
 
-  if (autoRun) {
-    sessionId = null;
-    activeFacts = [];
-    runFold();
-  } else if (sc.initialPreview) {
-    applyResult(sc.initialPreview, true);
-  }
+function syncDataStats() {
+  rawData = document.getElementById('rawDataInput').value;
+  const k = rawData.length >= 1000 ? `${Math.round(rawData.length / 1000)}K` : `${rawData.length}`;
+  document.getElementById('dataSizeBadge').textContent = `(${k})`;
+  document.getElementById('dataStat').textContent = `${rawData.length.toLocaleString('tr-TR')} karakter · ~${fmtTok(rawData.length / 3.5)}`;
+}
+
+function clearData() {
+  document.getElementById('rawDataInput').value = '';
+  syncDataStats();
+}
+
+function handleFiles(files) {
+  Array.from(files || []).forEach(f => {
+    const r = new FileReader();
+    r.onload = () => {
+      const cur = document.getElementById('rawDataInput').value;
+      document.getElementById('rawDataInput').value = (cur ? cur + '\n\n' : '') + `[${f.name}]\n` + String(r.result || '');
+      syncDataStats();
+      setTab('data');
+    };
+    r.readAsText(f);
+  });
+  document.getElementById('fileInput').value = '';
+}
+
+function setTab(name) {
+  ['answer', 'data', 'tools', 'json'].forEach(k => {
+    const cap = k[0].toUpperCase() + k.slice(1);
+    document.getElementById('t' + cap).classList.toggle('active', k === name);
+    document.getElementById('p' + cap).classList.toggle('panel-hidden', k !== name);
+  });
 }
 
 function renderLedger(animateFold = false) {
-  const body = document.getElementById('diffBody');
-  const handle = document.getElementById('foldHandle');
+  const list = document.getElementById('diffList');
+  const btn = document.getElementById('foldBtn');
+  const addSet = new Set(lastAdded);
 
-  const addedTexts = new Set(lastOps.filter(o => o.op === 'ADD').map(o => o.text));
-  const droppedRows = lastDropped.map(text => ({ type: 'drop', text }));
-  const activeRows = activeFacts.map(text => ({
-    type: addedTexts.has(text) ? 'add' : 'keep',
-    text
-  }));
+  const rows = [
+    ...lastDropped.map(text => ({ kind: 'drop', text })),
+    ...activeFacts.map(text => ({ kind: addSet.has(text) ? 'add' : 'keep', text }))
+  ];
 
-  const rows = [...droppedRows, ...activeRows];
-
-  if (!rows.length) {
-    body.innerHTML = `<div class="diff-row is-keep"><span class="diff-sign">·</span><span class="diff-text">Defter boş. Aşağıdan satır ekleyin veya Çalıştır'a basın.</span><span class="diff-tag"></span></div>`;
-  } else {
-    body.innerHTML = rows.map(r => {
-      if (r.type === 'drop') {
-        return `<div class="diff-row is-drop ${dropsFolded ? 'folded' : ''}">
-          <span class="diff-sign">−</span>
-          <span class="diff-text">${escapeHtml(r.text)}</span>
-          <span class="diff-tag">DROP</span>
-        </div>`;
-      }
-      if (r.type === 'add') {
-        return `<div class="diff-row is-add">
-          <span class="diff-sign">+</span>
-          <span class="diff-text">${escapeHtml(r.text)}</span>
-          <span class="diff-tag">ADD</span>
-        </div>`;
-      }
-      return `<div class="diff-row is-keep">
-        <span class="diff-sign">·</span>
-        <span class="diff-text">${escapeHtml(r.text)}</span>
-        <span class="diff-tag">AKTİF</span>
-      </div>`;
-    }).join('');
-  }
-
-  document.getElementById('cntAdd').textContent = `+${addedTexts.size} eklenen`;
-  document.getElementById('cntDrop').textContent = `−${lastDropped.length} düşürülen`;
-  document.getElementById('cntKeep').textContent = `${activeFacts.length} aktif satır`;
+  list.innerHTML = rows.map(r => {
+    if (r.kind === 'drop') {
+      return `<div class="diff-item is-drop ${dropsFolded ? 'folded' : ''}"><span class="diff-sign">−</span><span class="diff-txt">${esc(r.text)}</span></div>`;
+    }
+    if (r.kind === 'add') {
+      return `<div class="diff-item is-add"><span class="diff-sign">+</span><span class="diff-txt">${esc(r.text)}</span></div>`;
+    }
+    return `<div class="diff-item is-keep"><span class="diff-sign">·</span><span class="diff-txt">${esc(r.text)}</span></div>`;
+  }).join('');
 
   if (lastDropped.length > 0) {
-    handle.classList.add('show');
-    document.getElementById('foldHandleLabel').textContent = dropsFolded
-      ? `${lastDropped.length} düşürülen satır katlandı`
-      : `${lastDropped.length} düşürülen satır açık`;
-    document.getElementById('foldHandleAction').textContent = dropsFolded ? 'göster' : 'katla';
+    btn.classList.add('show');
+    btn.textContent = dropsFolded ? `${lastDropped.length} katlandı · aç` : `${lastDropped.length} düşürüldü · katla`;
   } else {
-    handle.classList.remove('show');
+    btn.classList.remove('show');
   }
 
-  /* Fold animation: show DROP lines briefly, then fold them cleanly */
   if (animateFold && lastDropped.length > 0) {
     dropsFolded = false;
-    handle.classList.add('show');
-    document.getElementById('foldHandleLabel').textContent = `${lastDropped.length} düşürülen satır katlanıyor...`;
-    document.getElementById('foldHandleAction').textContent = '';
+    btn.classList.add('show');
+    btn.textContent = 'katlanıyor...';
     setTimeout(() => {
       dropsFolded = true;
-      document.querySelectorAll('.diff-row.is-drop').forEach(el => el.classList.add('folded'));
-      document.getElementById('foldHandleLabel').textContent = `${lastDropped.length} düşürülen satır katlandı`;
-      document.getElementById('foldHandleAction').textContent = 'göster';
+      document.querySelectorAll('.diff-item.is-drop').forEach(el => el.classList.add('folded'));
+      btn.textContent = `${lastDropped.length} katlandı · aç`;
     }, 650);
   }
 }
 
-function toggleFoldedDrops() {
+function toggleDrops() {
   dropsFolded = !dropsFolded;
-  document.querySelectorAll('.diff-row.is-drop').forEach(el => el.classList.toggle('folded', dropsFolded));
-  document.getElementById('foldHandleLabel').textContent = dropsFolded
-    ? `${lastDropped.length} düşürülen satır katlandı`
-    : `${lastDropped.length} düşürülen satır açık`;
-  document.getElementById('foldHandleAction').textContent = dropsFolded ? 'göster' : 'katla';
+  document.querySelectorAll('.diff-item.is-drop').forEach(el => el.classList.toggle('folded', dropsFolded));
+  const btn = document.getElementById('foldBtn');
+  btn.textContent = dropsFolded ? `${lastDropped.length} katlandı · aç` : `${lastDropped.length} düşürüldü · katla`;
 }
 
-function addManualFact() {
-  const inp = document.getElementById('manualFactInput');
-  const text = inp.value.trim();
-  if (!text) return;
-  if (!activeFacts.includes(text)) {
-    activeFacts.push(text);
-    lastOps.push({ op: 'ADD', text });
+function addFact() {
+  const inp = document.getElementById('manualFact');
+  const v = inp.value.trim();
+  if (!v) return;
+  if (!activeFacts.includes(v)) {
+    activeFacts.push(v);
+    lastAdded.push(v);
   }
   inp.value = '';
   renderLedger(false);
 }
 
 function applyResult(data, isPreview = false) {
-  lastResponse = data;
   const out = data.output || {};
   const ops = Array.isArray(out.state) ? out.state : [];
-  lastOps = ops;
-
   const added = ops.filter(o => o.op === 'ADD').map(o => o.text);
   const dropped = ops.filter(o => o.op === 'DROP').map(o => o.text);
+
+  lastAdded = added;
   lastDropped = dropped;
 
   if (isPreview) {
     activeFacts = [...added];
   } else {
-    const dropSet = new Set(dropped.map(x => x.toLowerCase()));
-    activeFacts = activeFacts.filter(f => !dropSet.has(f.toLowerCase()));
+    const dSet = new Set(dropped.map(x => x.toLowerCase()));
+    activeFacts = activeFacts.filter(f => !dSet.has(f.toLowerCase()));
     added.forEach(a => {
-      if (!activeFacts.some(f => f.toLowerCase() === a.toLowerCase())) {
-        activeFacts.push(a);
-      }
+      if (!activeFacts.some(f => f.toLowerCase() === a.toLowerCase())) activeFacts.push(a);
     });
   }
 
-  const rawTok = Number(data.raw_tokens || 1);
-  const foldTok = Number(data.fold_tokens || 1);
-  const savedPct = Math.max(0, Math.round((1 - foldTok / Math.max(1, rawTok)) * 100));
-  const ratio = Number(data.compression_ratio || (rawTok / Math.max(1, foldTok))).toFixed(1);
+  const rawT = Number(data.raw_tokens || 1);
+  const foldT = Number(data.fold_tokens || 1);
+  const savePct = Math.max(0, (1 - foldT / Math.max(1, rawT)) * 100);
+  const ratio = Number(data.compression_ratio || rawT / Math.max(1, foldT));
 
-  /* Concrete factual summary — never a marketing slogan */
-  const parts = [];
-  parts.push(`${added.length} satır eklendi`);
-  if (dropped.length > 0) parts.push(`${dropped.length} çelişki düşürüldü`);
-  parts.push(`−${savedPct}% token`);
-  document.getElementById('deltaHeadline').textContent = parts.join(', ');
+  document.getElementById('tokRaw').textContent = fmtTok(rawT);
+  document.getElementById('tokFold').textContent = fmtTok(foldT);
+  document.getElementById('pillSave').textContent = `−${savePct >= 99 ? savePct.toFixed(1) : Math.round(savePct)}%`;
+  document.getElementById('pillRatio').textContent = `${ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1)}×`;
+  document.getElementById('pillAdd').textContent = `+${added.length}`;
+  document.getElementById('pillDrop').textContent = `−${dropped.length}`;
 
-  document.getElementById('sessionSub').textContent = isPreview
-    ? 'örnek durum · canlı çalıştırmak için Çalıştır’a basın'
-    : `oturum ${sessionId ? sessionId.slice(0, 8) : 'tekil'} · ${activeFacts.length} aktif hafıza satırı`;
+  const pctWidth = Math.min(100, Math.max(3, Math.round((foldT / Math.max(1, rawT)) * 100)));
+  document.getElementById('barFill').style.width = `${pctWidth}%`;
 
-  document.getElementById('tokBefore').textContent = `${rawTok.toLocaleString('tr-TR')} tok`;
-  document.getElementById('tokAfter').textContent = `${foldTok.toLocaleString('tr-TR')} tok`;
-  document.getElementById('tokSaved').textContent = `−${savedPct}% · ${ratio}× sıkıştırma`;
-
-  const fillPct = Math.min(100, Math.max(4, Math.round((foldTok / Math.max(1, rawTok)) * 100)));
-  document.getElementById('tokenFill').style.width = `${fillPct}%`;
-
-  document.getElementById('foldAnswer').textContent = out.fold || '—';
-
+  document.getElementById('foldText').textContent = out.fold || '—';
   const dec = out.decision || {};
-  document.getElementById('metaRoute').textContent = dec.route || '—';
-  document.getElementById('metaTool').textContent = dec.tool || 'yok';
-  document.getElementById('metaLatency').textContent = data.latency_ms != null ? `${Math.round(data.latency_ms)} ms` : 'örnek';
-  document.getElementById('metaConf').textContent = dec.confidence != null ? Number(dec.confidence).toFixed(2) : '—';
+  document.getElementById('mRoute').textContent = dec.route || '—';
+  document.getElementById('mTool').textContent = dec.tool || 'yok';
+  document.getElementById('mLatency').textContent = data.latency_ms != null ? `${Math.round(data.latency_ms)} ms` : 'hazır';
+  document.getElementById('mConf').textContent = dec.confidence != null ? Number(dec.confidence).toFixed(2) : '—';
 
   document.getElementById('jsonPre').textContent = JSON.stringify(data, null, 2);
-
   dropsFolded = false;
   renderLedger(!isPreview && dropped.length > 0);
 }
 
+function loadDataset(id, autoRun = false) {
+  const ds = DATASETS.find(x => x.id === id);
+  if (!ds) return;
+  activeDatasetId = id;
+  rawData = ds.build();
+  document.getElementById('rawDataInput').value = rawData;
+  syncDataStats();
+  tools = (ds.tools || []).map(name => ({ name, enabled: true }));
+  renderTools();
+  renderDatasets();
+  renderQuickQuestions(ds);
+  document.getElementById('queryInput').value = ds.questions[0];
+
+  if (autoRun) {
+    sessionId = null;
+    activeFacts = [];
+    setTab('answer');
+    runFold();
+  } else if (ds.preview) {
+    applyResult(ds.preview, true);
+  }
+}
+
 async function runFold() {
-  const errEl = document.getElementById('errorBar');
-  errEl.classList.remove('show');
+  const err = document.getElementById('errPill');
+  err.classList.remove('show');
 
   const query = document.getElementById('queryInput').value.trim();
-  const activeChunks = sources.filter(s => s.enabled && s.content.trim());
-  const rawContext = activeChunks.map(s => `[${s.title}]\n${s.content.trim()}`).join('\n\n') || query;
+  const ctx = document.getElementById('rawDataInput').value.trim() || query;
+  if (!query) return;
 
-  if (!query) {
-    errEl.textContent = 'Çalıştırmak için bir soru veya komut yazın.';
-    errEl.classList.add('show');
-    return;
-  }
-
+  const ds = DATASETS.find(x => x.id === activeDatasetId);
   const btn = document.getElementById('runBtn');
-  const root = document.getElementById('appRoot');
+  const root = document.getElementById('root');
   btn.disabled = true;
-  btn.textContent = 'Katlanıyor...';
+  btn.textContent = 'Çalışıyor...';
   root.classList.add('running');
 
   try {
@@ -1323,24 +1087,22 @@ async function runFold() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        raw_context: rawContext,
+        raw_context: ctx,
         query,
-        domain: document.getElementById('domainSelect').value,
+        domain: ds ? ds.domain : 'general',
         tools: tools.filter(t => t.enabled).map(t => t.name),
         current_state: activeFacts,
         session_id: sessionId || 'new'
       })
     });
-    if (!res.ok) {
-      const txt = await res.text();
-      throw new Error(`HTTP ${res.status}: ${txt.slice(0, 220)}`);
-    }
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     if (data.session_id) sessionId = data.session_id;
+    setTab('answer');
     applyResult(data, false);
   } catch (e) {
-    errEl.textContent = `İstek başarısız: ${e.message}`;
-    errEl.classList.add('show');
+    err.textContent = e.message;
+    err.classList.add('show');
   } finally {
     btn.disabled = false;
     btn.textContent = 'Çalıştır';
@@ -1351,57 +1113,27 @@ async function runFold() {
 function resetSession() {
   sessionId = null;
   activeFacts = [];
-  lastOps = [];
+  lastAdded = [];
   lastDropped = [];
   dropsFolded = false;
-  document.getElementById('deltaHeadline').textContent = 'Oturum sıfırlandı';
-  document.getElementById('sessionSub').textContent = 'yeni oturum hazır';
   renderLedger(false);
-}
-
-function setView(mode) {
-  const isJson = mode === 'json';
-  document.getElementById('tabLedger').classList.toggle('active', !isJson);
-  document.getElementById('tabJson').classList.toggle('active', isJson);
-  document.getElementById('ledgerView').style.display = isJson ? 'none' : 'block';
-  document.getElementById('answerCard').style.display = isJson ? 'none' : 'block';
-  document.getElementById('jsonView').classList.toggle('show', isJson);
 }
 
 function copyJson() {
   navigator.clipboard.writeText(document.getElementById('jsonPre').textContent || '');
 }
 
-function toggleTheme() {
-  const html = document.documentElement;
-  const next = html.getAttribute('data-theme') === 'paper' ? 'charcoal' : 'paper';
-  html.setAttribute('data-theme', next);
-  document.getElementById('themeBtn').textContent = next === 'paper' ? 'Koyu Gri' : 'Kağıt Kremi';
-  try { localStorage.setItem('sf_theme', next); } catch (_) {}
-}
-
 async function loadHealth() {
   try {
-    const r = await fetch('/health');
-    const h = await r.json();
-    document.getElementById('healthMeta').textContent = `${h.model || 'ai'} · ${h.vram_mode || 'low'} VRAM`;
+    const h = await (await fetch('/health')).json();
+    document.getElementById('healthText').textContent = `${h.model || 'ai'} · ${h.vram_mode || 'low'}`;
   } catch (_) {
-    document.getElementById('healthMeta').textContent = 'bağlantı yok';
+    document.getElementById('healthText').textContent = 'çevrimdışı';
   }
 }
 
-/* Init: restore theme, load health, populate default scenario with live visible ledger */
-(function init() {
-  try {
-    const saved = localStorage.getItem('sf_theme');
-    if (saved === 'charcoal') {
-      document.documentElement.setAttribute('data-theme', 'charcoal');
-      document.getElementById('themeBtn').textContent = 'Kağıt Kremi';
-    }
-  } catch (_) {}
-  loadHealth();
-  selectScenario('support', false);
-})();
+loadHealth();
+loadDataset('support', false);
 </script>
 </body>
 </html>
