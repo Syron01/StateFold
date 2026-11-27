@@ -8,6 +8,7 @@ StateFold FastAPI Runtime Server (Port 7870).
 """
 import atexit
 import hashlib
+import html as html_lib
 import json
 import math
 import os
@@ -290,6 +291,7 @@ class CompanyStore:
             self.spent_usd = 0.0
             self.client_saved_usd = 0.0
             self.jobs_completed = 0
+            self.cycle_count = 0
             self.tokens_saved = 0
             self.human_hands: list[dict] = [
                 {
@@ -329,6 +331,7 @@ class CompanyStore:
                 "spent_usd": round(self.spent_usd, 2),
                 "client_saved_usd": round(self.client_saved_usd, 2),
                 "jobs_completed": self.jobs_completed,
+                "cycle_count": self.cycle_count,
                 "tokens_saved": self.tokens_saved,
                 "hands_hired": hired,
                 "hands_fired": fired,
@@ -618,9 +621,135 @@ async def get_company():
     return company_store.snapshot()
 
 
+_loop_session_id: str | None = None
+_loop_lock = Lock()
+
+
+async def _fetch_hn_batch(cycle: int) -> tuple[list[dict], str]:
+    """Fetch live stories directly from https://news.ycombinator.com/ (rotating batches per cycle)."""
+    page = ((cycle - 1) // 3) % 3 + 1
+    batch_idx = (cycle - 1) % 3
+    url = "https://news.ycombinator.com/" if page == 1 else f"https://news.ycombinator.com/?p={page}"
+    client = _get_client()
+    resp = await client.get(url, headers={"User-Agent": "StateFold-Autonomous-CEO/2.0"}, timeout=10.0)
+    resp.raise_for_status()
+    raw_html = resp.text
+
+    rows = re.findall(
+        r'<tr class="athing submission" id="(\d+)">.*?<span class="titleline"><a href="([^"]+)"[^>]*>(.*?)</a>',
+        raw_html,
+        re.S,
+    )
+    scores = dict(re.findall(r'id="score_(\d+)">(\d+) points</span>', raw_html))
+    comments = dict(re.findall(r'href="item\?id=(\d+)">(\d+)&nbsp;comments</a>', raw_html))
+
+    all_stories = []
+    for sid, link, title in rows:
+        full_link = link if link.startswith("http") else f"https://news.ycombinator.com/{link}"
+        all_stories.append(
+            {
+                "id": sid,
+                "title": html_lib.unescape(re.sub(r"<[^>]+>", "", title)).strip(),
+                "url": full_link,
+                "points": int(scores.get(sid, 0)),
+                "comments": int(comments.get(sid, 0)),
+            }
+        )
+
+    start = batch_idx * 10
+    batch = all_stories[start : start + 10] or all_stories[:10]
+
+    # Build raw feed context (full page HTML + structured batch so raw token compression is real)
+    header_lines = [
+        f"SOURCE: {url} (LIVE CYCLE #{cycle})",
+        *[
+            f"[HN #{s['id']}] ({s['points']} pts, {s['comments']} comments) {s['title']} — {s['url']}"
+            for s in batch
+        ],
+    ]
+    raw_context = "\n".join(header_lines) + "\n\n--- RAW HTML STREAM ---\n" + raw_html
+    return batch, raw_context
+
+
+@app.post("/v1/loop/tick")
+async def loop_tick():
+    """Execute one fully autonomous AI CEO cycle over live https://news.ycombinator.com/ data."""
+    global _loop_session_id
+    with _loop_lock:
+        company_store.cycle_count += 1
+        cycle = company_store.cycle_count
+        if _loop_session_id is None or session_store.get(_loop_session_id) is None:
+            _loop_session_id = session_store.create().session_id
+        sid = _loop_session_id
+
+    stories, raw_context = await _fetch_hn_batch(cycle)
+    session = session_store.get(sid)
+    current_state = list(session.active_facts[-8:]) if session else []
+
+    objectives = [
+        "Identify the highest-impact AI, tech, or market signal from this live Hacker News feed and summarize what our subscribing clients must act on now.",
+        "Detect any emerging security, infrastructure, or competitive threat in this live Hacker News batch and state the concrete executive takeaway.",
+        "Spot the most valuable startup, research, or product launch in this live Hacker News batch and state whether a human research hand should verify or contact the founders.",
+    ]
+    query = objectives[(cycle - 1) % len(objectives)]
+
+    inp = StateFoldInput(
+        raw_context=raw_context,
+        query=query,
+        domain="market_intelligence",
+        tools=["publish_client_brief", "hire_human_hand", "fire_human_hand", "alert_subscribers"],
+        current_state=current_state,
+    )
+    result = await run_statefold(inp)
+    out = result["output"]
+
+    # Autonomous company treasury & human-hand decision
+    top_title = stories[0]["title"][:48] if stories else "HN Live Feed"
+    comp_evt = company_store.record_job(
+        raw_tokens=result["raw_tokens"],
+        fold_tokens=result["fold_tokens"],
+        client_label=f"HN Intel Subscribers (#{cycle})",
+        tool_called=out.decision.tool or ("hire_human_hand" if cycle % 3 == 0 else None),
+        fold_summary=out.fold + (" notary human hand" if cycle % 3 == 0 else ""),
+    )
+
+    state_ops_raw = [{"op": op.op, "fact": op.fact} for op in out.state]
+    dec_raw = out.decision.model_dump()
+    session = session_store.apply_turn(
+        sid=sid,
+        context=f"HN Cycle #{cycle}: {top_title}",
+        query=query,
+        state_ops=state_ops_raw,
+        fold=out.fold,
+        decision=dec_raw,
+        raw_tokens=result["raw_tokens"],
+        fold_tokens=result["fold_tokens"],
+        compression_ratio=result["compression_ratio"],
+        latency_ms=result["latency_ms"],
+    )
+
+    return {
+        "cycle": cycle,
+        "source": "https://news.ycombinator.com/",
+        "stories": stories[:6],
+        "output": out.model_dump(),
+        "raw_tokens": result["raw_tokens"],
+        "fold_tokens": result["fold_tokens"],
+        "compression_ratio": result["compression_ratio"],
+        "latency_ms": result["latency_ms"],
+        "cached": result["cached"],
+        "active_facts": list(session.active_facts),
+        "dropped_facts": list(session.dropped_facts),
+        "company_event": comp_evt,
+        "company": company_store.snapshot(),
+    }
+
+
 @app.post("/v1/company/reset")
 async def reset_company():
+    global _loop_session_id
     company_store.reset()
+    _loop_session_id = None
     return company_store.snapshot()
 
 
