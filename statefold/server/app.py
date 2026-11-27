@@ -753,6 +753,276 @@ async def reset_company():
     return company_store.snapshot()
 
 
+# ── Real Rule-Driven Live Automation Engine (news.ycombinator.com) ─
+class AutoMemoryStore:
+    """Tracks live HN items matching user's natural-language automation rule with real UPDATE/EXPIRE drops."""
+
+    def __init__(self):
+        self._lock = Lock()
+        self.reset()
+
+    def reset(self):
+        with self._lock:
+            self.rule = ""
+            self.lang = "en"
+            self.cycle = 0
+            self.active: dict[str, dict] = {}
+            self.dropped: list[dict] = []
+            self.rejected_ids: set[str] = set()
+
+    def snapshot(self) -> dict:
+        with self._lock:
+            return {
+                "rule": self.rule,
+                "lang": self.lang,
+                "cycle": self.cycle,
+                "active": list(self.active.values()),
+                "dropped": list(self.dropped[:30]),
+            }
+
+
+auto_store = AutoMemoryStore()
+
+
+class AutomateRequest(BaseModel):
+    rule: str
+    lang: str = "en"
+
+
+async def _fetch_hn_frontpage() -> tuple[list[dict], int]:
+    """Fetch all 30 live front-page stories from https://news.ycombinator.com/."""
+    client = _get_client()
+    resp = await client.get(
+        "https://news.ycombinator.com/",
+        headers={"User-Agent": "StateFold-AutoMemory/2.0"},
+        timeout=10.0,
+    )
+    resp.raise_for_status()
+    raw_html = resp.text
+    rows = re.findall(
+        r'<tr class="athing submission" id="(\d+)">.*?<span class="titleline"><a href="([^"]+)"[^>]*>(.*?)</a>',
+        raw_html,
+        re.S,
+    )
+    scores = dict(re.findall(r'id="score_(\d+)">(\d+) points</span>', raw_html))
+    comments = dict(re.findall(r'href="item\?id=(\d+)">(\d+)&nbsp;comments</a>', raw_html))
+
+    stories = []
+    for rank, (sid, link, title) in enumerate(rows, start=1):
+        full_link = link if link.startswith("http") else f"https://news.ycombinator.com/{link}"
+        stories.append(
+            {
+                "id": sid,
+                "rank": rank,
+                "title": html_lib.unescape(re.sub(r"<[^>]+>", "", title)).strip(),
+                "url": full_link,
+                "points": int(scores.get(sid, 0)),
+                "comments": int(comments.get(sid, 0)),
+            }
+        )
+    return stories, estimate_tokens(raw_html)
+
+
+@app.post("/v1/automate/reset")
+async def automate_reset():
+    auto_store.reset()
+    return auto_store.snapshot()
+
+
+@app.post("/v1/automate/tick")
+async def automate_tick(req: AutomateRequest):
+    """
+    One live automation cycle over https://news.ycombinator.com/:
+    1) Detects real live updates (points/comments changed) or expired items -> DROP old, ADD updated.
+    2) Uses real local AI to evaluate unseen live HN stories against the user's natural-language rule
+       and ADD matching items one by one in the chosen language.
+    """
+    t0 = time.perf_counter()
+    rule = req.rule.strip()
+    lang = "tr" if req.lang.lower().startswith("tr") else "en"
+    if not rule:
+        raise HTTPException(status_code=400, detail="Automation rule is required.")
+
+    stories, raw_tok = await _fetch_hn_frontpage()
+    live_map = {s["id"]: s for s in stories}
+    new_ops: list[dict] = []
+
+    with auto_store._lock:
+        if auto_store.rule and auto_store.rule != rule:
+            # Rule changed: drop previous memory cleanly
+            for old in list(auto_store.active.values()):
+                drop_item = {
+                    "id": old["id"],
+                    "fact": old["fact"],
+                    "reason": "RULE_CHANGED",
+                    "cycle": auto_store.cycle + 1,
+                }
+                auto_store.dropped.insert(0, drop_item)
+                new_ops.append({"op": "DROP", **drop_item})
+            auto_store.active.clear()
+            auto_store.rejected_ids.clear()
+
+        auto_store.rule = rule
+        auto_store.lang = lang
+        auto_store.cycle += 1
+        cycle = auto_store.cycle
+
+        # 1) Real live diff: DROP expired or updated items
+        for sid in list(auto_store.active.keys()):
+            old = auto_store.active[sid]
+            if sid not in live_map:
+                drop_item = {
+                    "id": sid,
+                    "fact": old["fact"],
+                    "reason": "EXPIRED",
+                    "cycle": cycle,
+                }
+                auto_store.dropped.insert(0, drop_item)
+                del auto_store.active[sid]
+                new_ops.append({"op": "DROP", **drop_item})
+            else:
+                cur = live_map[sid]
+                if cur["points"] != old["points"] or cur["comments"] != old["comments"]:
+                    drop_item = {
+                        "id": sid,
+                        "fact": old["fact"],
+                        "reason": "UPDATED",
+                        "cycle": cycle,
+                    }
+                    auto_store.dropped.insert(0, drop_item)
+                    new_ops.append({"op": "DROP", **drop_item})
+
+                    updated_fact = f"{old['summary']} ({cur['points']} pts, {cur['comments']} comments)"
+                    updated_entry = {
+                        **old,
+                        "points": cur["points"],
+                        "comments": cur["comments"],
+                        "rank": cur["rank"],
+                        "fact": updated_fact,
+                        "cycle": cycle,
+                    }
+                    auto_store.active[sid] = updated_entry
+                    new_ops.append({"op": "ADD", "id": sid, "fact": updated_fact, "reason": "UPDATED", "url": cur["url"]})
+
+        # Collect unseen candidates to evaluate with real AI
+        candidates = [
+            s for s in stories
+            if s["id"] not in auto_store.active and s["id"] not in auto_store.rejected_ids
+        ][:12]
+
+    # 2) Ask real local AI to filter candidates strictly by user's rule & summarize in user's language
+    ai_summary = ""
+    if candidates:
+        lang_name = "Turkish" if lang == "tr" else "English"
+        cand_lines = "\n".join(
+            f"{s['id']} | {s['title']} ({s['points']} pts)" for s in candidates
+        )
+        sys_p = (
+            "You are StateFold, a strict real-time web memory filter.\n"
+            f"Given a user automation RULE and live Hacker News items (ID | Title), select ONLY the items that strictly match RULE.\n"
+            f"Write every 'summary' strictly in {lang_name} (<=12 words, crisp, factual).\n"
+            'Output ONLY raw JSON: {"matches":[{"id":"...","summary":"..."}],"note":"1 short sentence status in ' + lang_name + '"}.'
+        )
+        user_p = f"RULE: {rule}\nLIVE ITEMS:\n{cand_lines}"
+        schema_auto = {
+            "type": "object",
+            "properties": {
+                "matches": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {"type": "string"},
+                            "summary": {"type": "string"},
+                        },
+                        "required": ["id", "summary"],
+                    },
+                },
+                "note": {"type": "string"},
+            },
+            "required": ["matches", "note"],
+        }
+        client = _get_client()
+        resp = await client.post(
+            f"{LLAMA_BACKEND_URL}/v1/chat/completions",
+            json={
+                "messages": [
+                    {"role": "system", "content": sys_p},
+                    {"role": "user", "content": user_p},
+                ],
+                "max_tokens": 220,
+                "temperature": 0.0,
+                "reasoning_budget": 0,
+                "chat_template_kwargs": {"enable_thinking": False},
+                "cache_prompt": True,
+                "response_format": {
+                    "type": "json_schema",
+                    "json_schema": {"name": "hn_filter", "strict": True, "schema": schema_auto},
+                },
+            },
+        )
+        resp.raise_for_status()
+        raw_text = resp.json()["choices"][0]["message"].get("content", "")
+        parsed = json.loads(extract_json_from_text(raw_text))
+        ai_summary = str(parsed.get("note", "")).strip()
+        matched_ids = set()
+        added_this_tick = 0
+        with auto_store._lock:
+            for m in parsed.get("matches", []):
+                mid = str(m.get("id", "")).strip()
+                summ = str(m.get("summary", "")).strip()
+                if mid in live_map and mid not in auto_store.active and summ:
+                    matched_ids.add(mid)
+                    # Add up to 2 new matches per tick so audience watches them stream in one by one
+                    if added_this_tick < 2:
+                        s = live_map[mid]
+                        fact = f"{summ} ({s['points']} pts, {s['comments']} comments)"
+                        auto_store.active[mid] = {
+                            "id": mid,
+                            "title": s["title"],
+                            "url": s["url"],
+                            "points": s["points"],
+                            "comments": s["comments"],
+                            "rank": s["rank"],
+                            "summary": summ,
+                            "fact": fact,
+                            "cycle": cycle,
+                        }
+                        new_ops.append({"op": "ADD", "id": mid, "fact": fact, "reason": "MATCH", "url": s["url"]})
+                        added_this_tick += 1
+            for c in candidates:
+                if c["id"] not in matched_ids and c["id"] not in auto_store.active:
+                    auto_store.rejected_ids.add(c["id"])
+    else:
+        ai_summary = (
+            "Canlı akış izleniyor; güncellenen veya düşen veriler otomatik senkronize ediliyor."
+            if lang == "tr"
+            else "Monitoring live feed; updated or expired items sync automatically."
+        )
+
+    snap = auto_store.snapshot()
+    fold_text = "\n".join(x["fact"] for x in snap["active"]) or ai_summary or "watching"
+    fold_tok = estimate_tokens(fold_text)
+    ratio = round(raw_tok / max(1, fold_tok), 1)
+    latency_ms = round((time.perf_counter() - t0) * 1000, 1)
+
+    return {
+        "cycle": cycle,
+        "source": "https://news.ycombinator.com/",
+        "rule": rule,
+        "lang": lang,
+        "summary": ai_summary,
+        "latency_ms": latency_ms,
+        "raw_tokens": raw_tok,
+        "fold_tokens": fold_tok,
+        "compression_ratio": ratio,
+        "new_ops": new_ops,
+        "active": snap["active"],
+        "dropped": snap["dropped"],
+        "live_stories": stories[:10],
+    }
+
+
 @app.post("/v1/sessions")
 async def create_session():
     s = session_store.create()
