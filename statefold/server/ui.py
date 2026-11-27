@@ -457,6 +457,60 @@ html,body{
 }
 .raw-dump::-webkit-scrollbar{width:8px;height:8px}
 .raw-dump::-webkit-scrollbar-thumb{background:#C5C9D1;border-radius:99px}
+
+.kpi-strip{
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  padding:10px 18px;
+  background:var(--surf-60);
+  border:2px solid var(--line);
+  border-radius:14px;
+}
+.kpi-items{
+  display:flex;
+  align-items:center;
+  gap:28px;
+  flex-wrap:wrap;
+}
+.kpi-item{
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+}
+.kpi-lbl{
+  font-family:var(--mono);
+  font-size:12.5px;
+  font-weight:700;
+  color:var(--muted);
+  text-transform:uppercase;
+}
+.kpi-val{
+  font-family:var(--mono);
+  font-size:16.5px;
+  font-weight:700;
+  color:var(--accent-10);
+}
+.kpi-val.add{color:var(--add)}
+.kpi-val.drop{color:var(--drop)}
+.export-btn{
+  height:36px;
+  padding:0 14px;
+  border-radius:9px;
+  border:2px solid var(--line);
+  background:#FFFFFF;
+  color:var(--ink);
+  font-family:var(--mono);
+  font-size:12.5px;
+  font-weight:700;
+  cursor:pointer;
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+}
+.export-btn:hover{background:var(--accent-10);color:#FFFFFF;border-color:var(--accent-10)}
 </style>
 </head>
 <body>
@@ -480,6 +534,17 @@ html,body{
       </div>
     </div>
   </header>
+
+  <!-- LIVE PERSISTENT STARTUP TELEMETRY STRIP (SQLite) -->
+  <div class="kpi-strip">
+    <div class="kpi-items">
+      <div class="kpi-item"><span class="kpi-lbl" id="kTokLbl">TASARRUF TOKEN</span><span class="kpi-val" id="kTokens">0</span></div>
+      <div class="kpi-item"><span class="kpi-lbl" id="kCompLbl">ORT. SIKIŞTIRMA</span><span class="kpi-val" id="kComp">0×</span></div>
+      <div class="kpi-item"><span class="kpi-lbl" id="kUsdLbl">BULUT TASARRUFU</span><span class="kpi-val add" id="kUsd">$0.00</span></div>
+      <div class="kpi-item"><span class="kpi-lbl" id="kLedLbl">SQLITE DEFTER</span><span class="kpi-val"><span class="add" id="kAdds">0+</span> / <span class="drop" id="kDrops">0−</span></span></div>
+    </div>
+    <a class="export-btn" href="/v1/memory/export" id="exportBtn">JSON DIŞA AKTAR</a>
+  </div>
 
   <!-- ═══════════════════════════════════════════════════════════════ -->
   <!-- TAB 1: FINANCE & 10,000+ RAW DATASET                            -->
@@ -794,6 +859,11 @@ function setLang(l) {
   document.getElementById('chatInput').placeholder = t.chatPh;
   document.getElementById('chatSendBtn').textContent = t.chatSend;
   const che = document.getElementById('chatEmpty'); if (che) che.textContent = t.chatEmpty;
+  document.getElementById('kTokLbl').textContent = lang === 'tr' ? 'TASARRUF TOKEN' : 'TOKENS SAVED';
+  document.getElementById('kCompLbl').textContent = lang === 'tr' ? 'ORT. SIKIŞTIRMA' : 'AVG COMPRESSION';
+  document.getElementById('kUsdLbl').textContent = lang === 'tr' ? 'BULUT TASARRUFU' : 'CLOUD $ SAVED';
+  document.getElementById('kLedLbl').textContent = lang === 'tr' ? 'SQLITE DEFTER' : 'SQLITE LEDGER';
+  document.getElementById('exportBtn').textContent = lang === 'tr' ? 'JSON DIŞA AKTAR' : 'EXPORT JSON';
   renderPresets();
 }
 
@@ -998,6 +1068,21 @@ document.getElementById('hnResetBtn').addEventListener('click', () => {
 
 initRawDataset();
 renderPresets();
+
+async function refreshMetrics() {
+  try {
+    const r = await fetch('/v1/metrics');
+    if (!r.ok) return;
+    const m = await r.json();
+    document.getElementById('kTokens').textContent = (m.tokens_saved || 0).toLocaleString();
+    document.getElementById('kComp').textContent = `${m.avg_compression_ratio || 0}×`;
+    document.getElementById('kUsd').textContent = `$${Number(m.est_usd_saved || 0).toFixed(2)}`;
+    document.getElementById('kAdds').textContent = `${m.total_adds || 0}+`;
+    document.getElementById('kDrops').textContent = `${m.total_drops || 0}−`;
+  } catch {}
+}
+refreshMetrics();
+setInterval(refreshMetrics, 4000);
 
 // ── SHARED STATEFOLD RUNNER (TABS 2 & 3) ───────────────────────────
 function renderOps(ops) {

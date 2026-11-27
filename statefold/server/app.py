@@ -16,7 +16,8 @@ import re
 import subprocess
 import sys
 import time
-from collections import Counter, OrderedDict
+import uuid
+from collections import Counter, OrderedDict, deque
 from contextlib import asynccontextmanager
 from pathlib import Path
 from threading import Lock
@@ -24,8 +25,8 @@ from typing import Optional
 
 import httpx
 import uvicorn
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse, StreamingResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
@@ -43,6 +44,7 @@ from statefold.constants import (
     STATEFOLD_SYSTEM_PROMPT,
     VRAM_MODE,
 )
+from statefold.prefold import prefold_context
 from statefold.schema import (
     StateFoldInput,
     StateFoldOutput,
@@ -51,6 +53,7 @@ from statefold.schema import (
     format_user_prompt,
     validate_output,
 )
+from statefold.server.db import db
 from statefold.server.sessions import store as session_store
 
 LLAMA_BACKEND_URL = f"http://{LLAMA_HOST}:{LLAMA_PORT}"
@@ -471,7 +474,69 @@ async def lifespan(app: FastAPI):
     _stop_llama()
 
 
-app = FastAPI(title="StateFold AI Engine", version="2.0.0", lifespan=lifespan)
+app = FastAPI(title="StateFold AI Engine", version="3.0.0", lifespan=lifespan)
+
+# ── PRODUCTION MIDDLEWARE: REQUEST-ID, OPTIONAL API KEY, RATE LIMIT, JSON ERRORS ──
+_RATE_BUCKETS: dict[str, deque] = {}
+_RATE_LOCK = Lock()
+_RATE_LIMIT_PER_MIN = int(os.environ.get("STATEFOLD_RATE_LIMIT", "180"))
+_API_KEY = os.environ.get("STATEFOLD_API_KEY", "").strip()
+
+
+@app.middleware("http")
+async def production_middleware(request: Request, call_next):
+    req_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex[:12]
+    t0 = time.perf_counter()
+
+    # Optional Bearer / X-API-Key auth on /v1/* when STATEFOLD_API_KEY is configured
+    if _API_KEY and request.url.path.startswith("/v1/"):
+        auth_hdr = request.headers.get("Authorization", "")
+        key_hdr = request.headers.get("X-API-Key", "")
+        token = auth_hdr[7:].strip() if auth_hdr.startswith("Bearer ") else key_hdr.strip()
+        if token != _API_KEY:
+            return JSONResponse(
+                status_code=401,
+                content={"detail": "Invalid or missing API key", "request_id": req_id},
+                headers={"X-Request-ID": req_id},
+            )
+
+    # Lightweight per-IP sliding-window rate limiter on /v1/*
+    if request.url.path.startswith("/v1/") and _RATE_LIMIT_PER_MIN > 0:
+        ip = request.client.host if request.client else "local"
+        now = time.time()
+        with _RATE_LOCK:
+            q = _RATE_BUCKETS.setdefault(ip, deque())
+            while q and now - q[0] > 60.0:
+                q.popleft()
+            if len(q) >= _RATE_LIMIT_PER_MIN:
+                return JSONResponse(
+                    status_code=429,
+                    content={"detail": "Rate limit exceeded", "request_id": req_id},
+                    headers={"X-Request-ID": req_id},
+                )
+            q.append(now)
+
+    try:
+        response = await call_next(request)
+    except Exception as exc:
+        return JSONResponse(
+            status_code=500,
+            content={"detail": str(exc) or "Internal server error", "request_id": req_id},
+            headers={"X-Request-ID": req_id},
+        )
+
+    elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
+    response.headers["X-Request-ID"] = req_id
+    response.headers["X-Latency-Ms"] = str(elapsed_ms)
+    return response
+
+
+@app.exception_handler(Exception)
+async def global_json_exception_handler(request: Request, exc: Exception):
+    return JSONResponse(
+        status_code=500,
+        content={"detail": str(exc) or "Internal server error"},
+    )
 
 
 class StateFoldResponse(BaseModel):
@@ -928,20 +993,13 @@ def _parse_dataset_json(raw: str) -> tuple[str, list[dict]]:
 async def dataset_tick(req: DatasetTickRequest):
     """
     Error-proof real-AI extraction & ADD/DROP contradiction resolution over a 10,000+ row raw messy dataset.
-    Strips corrupted/duplicate noise lines during pre-folding while reporting true full raw token compression.
+    Uses StateFold Pre-Fold Engine (noise/duplicate stripping + IDF/recency ranking) and persists every op to SQLite.
     """
     try:
         t0 = time.perf_counter()
-        full_raw = req.raw_dataset or ""
-        true_raw_tokens = max(1, int(len(full_raw) / 3.4))
-
-        signal_lines = [
-            ln.strip()
-            for ln in full_raw.splitlines()
-            if ln.strip() and not any(m in ln for m in _NOISE_MARKERS)
-        ]
-        # Keep the latest 14 signal records so prompt size stays fast & constant even on Loop #500
-        clean_context = "\n".join(signal_lines[-14:]) if signal_lines else full_raw[:2400]
+        pf = prefold_context(req.raw_dataset or "", query=req.rule, max_lines=14, max_chars=2400)
+        true_raw_tokens = max(1, pf.raw_tokens)
+        clean_context = pf.distilled_text
         lang_name = "Turkish" if req.lang.lower().startswith("tr") else "English"
 
         sys_prompt = (
@@ -1003,16 +1061,58 @@ async def dataset_tick(req: DatasetTickRequest):
         fold_tokens = max(1, int((len(fold_txt) + sum(len(str(o.get("fact", ""))) for o in state_ops)) / 3.4))
         true_ratio = round(true_raw_tokens / fold_tokens, 2)
         latency_ms = round((time.perf_counter() - t0) * 1000, 1)
+
+        db.record_ops(domain="finance_dataset", ops=state_ops, rule=req.rule, cycle=req.cycle)
+        db.record_metric(
+            endpoint="/v1/dataset/tick",
+            domain="finance_dataset",
+            raw_tokens=true_raw_tokens,
+            fold_tokens=fold_tokens,
+            compression_ratio=true_ratio,
+            latency_ms=latency_ms,
+            noise_dropped=pf.noise_dropped + pf.duplicates_dropped,
+        )
+
         return {
             "cycle": req.cycle,
             "output": {"fold": fold_txt, "state": state_ops, "tool_calls": []},
             "raw_tokens": true_raw_tokens,
             "fold_tokens": fold_tokens,
             "compression_ratio": true_ratio,
+            "noise_dropped": pf.noise_dropped + pf.duplicates_dropped,
             "latency_ms": latency_ms,
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/v1/metrics")
+async def get_metrics():
+    """Live persistent startup telemetry (tokens saved, avg compression, est. cloud USD saved, ledger counts)."""
+    return db.get_metrics()
+
+
+@app.get("/v1/memory/ledger")
+async def get_memory_ledger(domain: Optional[str] = None, limit: int = 100):
+    """Durable SQLite ADD/DROP audit ledger."""
+    return {"items": db.get_ledger(domain=domain, limit=limit)}
+
+
+@app.get("/v1/memory/export")
+async def export_memory_snapshot():
+    """Downloadable JSON snapshot of all persistent metrics and ADD/DROP memory ledger."""
+    snap = db.export_snapshot()
+    return JSONResponse(
+        content=snap,
+        headers={"Content-Disposition": 'attachment; filename="statefold-memory-export.json"'},
+    )
+
+
+@app.post("/v1/memory/clear")
+async def clear_memory_store():
+    """Reset durable SQLite ledger and telemetry counters."""
+    db.clear_ledger()
+    return {"ok": True, "metrics": db.get_metrics()}
 
 
 @app.post("/v1/automate/reset")
@@ -1270,6 +1370,21 @@ async def statefold_endpoint(req: MultiTurnRequest):
             client_label=req.client_label,
             tool_called=out.decision.tool,
             fold_summary=out.fold,
+        )
+
+        # Persist ADD/DROP ledger and request telemetry to SQLite
+        db.record_ops(
+            domain=req.domain,
+            ops=[{"op": op.op, "fact": op.fact} for op in out.state],
+            rule=req.query,
+        )
+        db.record_metric(
+            endpoint="/v1/statefold",
+            domain=req.domain,
+            raw_tokens=result["raw_tokens"],
+            fold_tokens=result["fold_tokens"],
+            compression_ratio=result["compression_ratio"],
+            latency_ms=result["latency_ms"],
         )
 
         sid = active = dropped = turn_num = None
