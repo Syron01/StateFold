@@ -416,6 +416,45 @@ html,body{
   font-size:13.5px;
   color:var(--muted);
 }
+
+.preset-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.preset-btn{
+  padding:7px 13px;
+  border-radius:8px;
+  border:1px solid var(--line);
+  background:var(--surf-60);
+  color:var(--muted);
+  font-family:var(--sans);
+  font-size:12.5px;
+  font-weight:700;
+  cursor:pointer;
+  transition:all .14s;
+  text-align:left;
+}
+.preset-btn:hover{
+  background:var(--surf-hi);
+  color:var(--ink);
+  border-color:var(--dim);
+}
+
+.raw-dump{
+  flex:1;
+  overflow:auto;
+  padding:12px 14px;
+  background:#0D0E10;
+  color:#7A7E85;
+  font-family:var(--mono);
+  font-size:11.5px;
+  line-height:1.45;
+  white-space:pre;
+  word-break:break-all;
+}
+.raw-dump::-webkit-scrollbar{width:6px;height:6px}
+.raw-dump::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
 </style>
 </head>
 <body>
@@ -426,7 +465,7 @@ html,body{
     <div class="logo">StateFold<span class="logo-dot"></span></div>
 
     <nav class="nav-tabs" id="mainNav">
-      <button class="nav-tab active" data-view="vFinance" id="tFinance">1. FİNANS &amp; CANLI HN</button>
+      <button class="nav-tab active" data-view="vFinance" id="tFinance">1. FİNANS &amp; DATASET</button>
       <button class="nav-tab" data-view="vCode" id="tCode">2. KOD HATA BULUCU</button>
       <button class="nav-tab" data-view="vCompany" id="tCompany">3. ŞİRKET VERİSİ</button>
       <button class="nav-tab" data-view="vChat" id="tChat">4. CHATBOT</button>
@@ -441,15 +480,16 @@ html,body{
   </header>
 
   <!-- ═══════════════════════════════════════════════════════════════ -->
-  <!-- TAB 1: FINANCE & LIVE HACKER NEWS AUTOMATION                    -->
+  <!-- TAB 1: FINANCE & 10,000+ RAW DATASET                            -->
   <!-- ═══════════════════════════════════════════════════════════════ -->
   <section id="vFinance" class="view active">
     <div class="input-bar">
-      <input id="hnRule" class="txt-input" type="text" value="" placeholder="Kuralını veya sorunu yaz (örn. yapay zeka ile ilgili olanları hafızama ekle)..." />
+      <input id="hnRule" class="txt-input" type="text" value="" placeholder="Kuralını veya sorunu yaz (örn. yapay zeka gelişmelerini hafızaya ekle)..." />
       <button class="btn primary" id="hnRunBtn">BAŞLAT</button>
       <button class="btn" id="hnPauseBtn">DURDUR</button>
       <button class="btn" id="hnResetBtn">SIFIRLA</button>
     </div>
+    <div class="preset-row" id="finPresets"></div>
 
     <div class="grid-2">
       <div class="panel">
@@ -458,16 +498,16 @@ html,body{
           <span class="panel-meta" id="hnMeta">0 + · 0 −</span>
         </div>
         <div class="scroll" id="hnMemList">
-          <div class="empty" id="hnEmpty">Yukarıya kuralını yazıp BAŞLAT'a bas.</div>
+          <div class="empty" id="hnEmpty">Hazır bir kural seç veya yukarıya kendi kuralını yazıp BAŞLAT'a bas.</div>
         </div>
       </div>
 
       <div class="panel">
         <div class="panel-head">
-          <span class="panel-title">CANLI AKIŞ · news.ycombinator.com</span>
-          <span class="panel-meta" id="hnFeedMeta">—</span>
+          <span class="panel-title" id="dsTitle">DATASET</span>
+          <span class="panel-meta" id="hnFeedMeta">10,240 RAW ROWS</span>
         </div>
-        <div class="scroll" id="hnFeedList"></div>
+        <div class="raw-dump" id="hnFeedList"></div>
       </div>
     </div>
   </section>
@@ -480,6 +520,7 @@ html,body{
       <input id="codeQuery" class="txt-input" type="text" value="" placeholder="Kodda ne aramak istediğini yaz (boş bırakırsan tüm hataları bulur)..." />
       <button class="btn primary" id="codeRunBtn">HATALARI BUL</button>
     </div>
+    <div class="preset-row" id="codePresets"></div>
 
     <div class="grid-2">
       <div class="panel">
@@ -535,6 +576,7 @@ def process_webhook(events):
       <input id="compQuery" class="txt-input" type="text" value="" placeholder="Şirket verisi hakkında istediğin soruyu yaz..." />
       <button class="btn primary" id="compRunBtn">ANALİZ ET</button>
     </div>
+    <div class="preset-row" id="compPresets"></div>
 
     <div class="grid-2">
       <div class="panel">
@@ -578,6 +620,7 @@ def process_webhook(events):
       </div>
     </div>
 
+    <div class="preset-row" id="chatPresets"></div>
     <div class="input-bar">
       <input id="chatInput" class="txt-input" type="text" value="" placeholder="Mesajını yaz..." />
       <button class="btn primary" id="chatSendBtn">GÖNDER</button>
@@ -590,68 +633,133 @@ def process_webhook(events):
 // ── I18N (TR / EN) ─────────────────────────────────────────────────
 const I18N = {
   tr: {
-    tFinance: '1. FİNANS & CANLI HN',
+    tFinance: '1. FİNANS & DATASET',
     tCode: '2. KOD HATA BULUCU',
     tCompany: '3. ŞİRKET VERİSİ',
     tChat: '4. CHATBOT',
-    hnPh: 'Kuralını veya sorunu yaz (örn. yapay zeka ile ilgili olanları hafızama ekle)...',
+    hnPh: 'Kuralını veya sorunu yaz (örn. yapay zeka gelişmelerini hafızaya ekle)...',
     hnRun: 'BAŞLAT',
     hnPause: 'DURDUR',
     hnResume: 'DEVAM',
     hnReset: 'SIFIRLA',
     hnMemTitle: 'HAFIZA (+ EKLE / − ÇIKAR)',
-    hnEmpty: "Yukarıya kuralını yazıp BAŞLAT'a bas.",
+    dsTitle: 'DATASET',
+    hnEmpty: "Hazır bir kural seç veya yukarıya kendi kuralını yazıp BAŞLAT'a bas.",
     codePh: 'Kodda ne aramak istediğini yaz (boş bırakırsan tüm hataları bulur)...',
     codeRun: 'HATALARI BUL',
     codeSrcTitle: 'KAYNAK KOD (ÇOKLU HATA)',
     codeRepTitle: 'HATA RAPORU & HAFIZA (+ / −)',
-    codeEmpty: "HATALARI BUL'a bas veya yukarıya özel soru yaz.",
+    codeEmpty: "Hazır bir seçenek tıkla, HATALARI BUL'a bas veya özel soru yaz.",
     compPh: 'Şirket verisi hakkında istediğin soruyu yaz...',
     compRun: 'ANALİZ ET',
     compSrcTitle: 'ŞİRKET VERİ SETİ (DÜZENLENEBİLİR)',
     compRepTitle: 'ANALİZ & HAFIZA (+ / −)',
-    compEmpty: "Yukarıya şirket verisiyle ilgili bir soru yazıp ANALİZ ET'e bas.",
+    compEmpty: "Hazır bir soru seç veya yukarıya yazıp ANALİZ ET'e bas.",
     chatTitle: 'STATEFOLD AI CHATBOT',
     chatClear: 'TEMİZLE',
     chatPh: 'Mesajını yaz...',
     chatSend: 'GÖNDER',
-    chatEmpty: 'Herhangi bir soru yaz — Türkçe veya İngilizce anında yanıtlar.',
-    defaultCodeQ: 'Bu koddaki tüm güvenlik, mantık ve bellek hatalarını satır satır bul, önem derecesini ve kesin çözümünü raporla.'
+    chatEmpty: 'Hazır soru seç veya kendi mesajını yaz — Türkçe/İngilizce anında yanıtlar.',
+    defaultCodeQ: 'Bu koddaki tüm güvenlik, mantık ve bellek hatalarını satır satır bul, önem derecesini ve kesin çözümünü raporla.',
+    finPresets: [
+      'Yapay zeka sektöründeki güncel gelişmeleri hafızaya ekle, eskileri çıkar',
+      'Finans ve fiyat değişikliklerini bul, eski rakamları sil',
+      'Güvenlik ihlallerini ve iptal edilen erişimleri raporla',
+      'Son şirket satın alma ve yatırım turlarını özetle'
+    ],
+    codePresets: [
+      'Tüm güvenlik açıklarını (SQLi, hardcoded secret) bul ve raporla',
+      'Race condition ve bakiye mantık hatalarını bul',
+      'Null/NoneType çökme ve bellek sızıntılarını listele'
+    ],
+    compPresets: [
+      'Güncel Pro ve Enterprise fiyatları nedir? Eski fiyatları çıkar.',
+      'Güncel MRR, aylık burn, nakit ve runway kaç ay?',
+      'Güncel CTO kim ve VaultPay için hangi karar alındı?'
+    ],
+    chatPresets: [
+      'StateFold büyük verileri nasıl 1000x sıkıştırıyor?',
+      'ADD ve DROP hafıza mekanizması ne işe yarar?',
+      'Bir AI şirketi insan hands olmadan ne kadar otonom olabilir?'
+    ]
   },
   en: {
-    tFinance: '1. FINANCE & LIVE HN',
+    tFinance: '1. FINANCE & DATASET',
     tCode: '2. CODE BUG FINDER',
     tCompany: '3. COMPANY DATASET',
     tChat: '4. CHATBOT',
-    hnPh: 'Write your rule or query (e.g. add AI stories from Hacker News to my memory)...',
+    hnPh: 'Write your rule or query (e.g. add latest AI developments to memory)...',
     hnRun: 'START',
     hnPause: 'PAUSE',
     hnResume: 'RESUME',
     hnReset: 'RESET',
     hnMemTitle: 'MEMORY (+ ADD / − DROP)',
-    hnEmpty: 'Write your automation rule above and press START.',
+    dsTitle: 'DATASET',
+    hnEmpty: 'Pick a ready prompt below or write your own rule and press START.',
     codePh: 'Ask about this code (leave empty to auto-find all bugs)...',
     codeRun: 'FIND BUGS',
     codeSrcTitle: 'SOURCE CODE (MULTI-BUG)',
     codeRepTitle: 'BUG REPORT & MEMORY (+ / −)',
-    codeEmpty: 'Press FIND BUGS or write a custom question above.',
+    codeEmpty: 'Pick a preset, press FIND BUGS, or write a custom question.',
     compPh: 'Ask any question about the company dataset...',
     compRun: 'ANALYZE',
     compSrcTitle: 'COMPANY DATASET (EDITABLE)',
     compRepTitle: 'ANALYSIS & MEMORY (+ / −)',
-    compEmpty: 'Write a question above and press ANALYZE.',
+    compEmpty: 'Pick a preset or write a question above and press ANALYZE.',
     chatTitle: 'STATEFOLD AI CHATBOT',
     chatClear: 'CLEAR',
     chatPh: 'Type your message...',
     chatSend: 'SEND',
-    chatEmpty: 'Ask anything — responds in English or Turkish.',
-    defaultCodeQ: 'Find all security, logic, and memory bugs in this code, report severity and exact fix for each.'
+    chatEmpty: 'Pick a preset or type anything — responds in English or Turkish.',
+    defaultCodeQ: 'Find all security, logic, and memory bugs in this code, report severity and exact fix for each.',
+    finPresets: [
+      'Add latest AI sector developments to memory, drop outdated ones',
+      'Find finance & pricing updates, remove superseded figures',
+      'Report security breaches and revoked credentials',
+      'Summarize latest M&A deals and funding rounds'
+    ],
+    codePresets: [
+      'Find all security vulnerabilities (SQLi, hardcoded secret) and report fixes',
+      'Find race conditions and negative balance logic bugs',
+      'List NoneType crash risks and memory leaks'
+    ],
+    compPresets: [
+      'What are the current Pro and Enterprise prices? Drop old ones.',
+      'What are current MRR, monthly burn, cash, and runway?',
+      'Who is the current CTO and what happened with VaultPay?'
+    ],
+    chatPresets: [
+      'How does StateFold compress huge raw datasets by 1000x?',
+      'How does the ADD and DROP memory ledger work?',
+      'How can an autonomous AI LLC operate with minimal human hands?'
+    ]
   }
 };
 
 let lang = 'tr';
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderPresets() {
+  const t = I18N[lang];
+  const bind = (id, list, inputId, runFn) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = list.map((txt, idx) =>
+      `<button type="button" class="preset-btn" data-idx="${idx}">${esc(txt)}</button>`
+    ).join('');
+    el.querySelectorAll('.preset-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        document.getElementById(inputId).value = list[Number(b.dataset.idx)];
+        runFn();
+      });
+    });
+  };
+  bind('finPresets', t.finPresets, 'hnRule', () => document.getElementById('hnRunBtn').click());
+  bind('codePresets', t.codePresets, 'codeQuery', () => runCodeAudit());
+  bind('compPresets', t.compPresets, 'compQuery', () => runCompanyAnalysis());
+  bind('chatPresets', t.chatPresets, 'chatInput', () => sendChat());
 }
 
 function setLang(l) {
@@ -667,6 +775,7 @@ function setLang(l) {
   document.getElementById('hnPauseBtn').textContent = hnRunning ? t.hnPause : t.hnResume;
   document.getElementById('hnResetBtn').textContent = t.hnReset;
   document.getElementById('hnMemTitle').textContent = t.hnMemTitle;
+  document.getElementById('dsTitle').textContent = t.dsTitle;
   const he = document.getElementById('hnEmpty'); if (he) he.textContent = t.hnEmpty;
   document.getElementById('codeQuery').placeholder = t.codePh;
   document.getElementById('codeRunBtn').textContent = t.codeRun;
@@ -683,6 +792,7 @@ function setLang(l) {
   document.getElementById('chatInput').placeholder = t.chatPh;
   document.getElementById('chatSendBtn').textContent = t.chatSend;
   const che = document.getElementById('chatEmpty'); if (che) che.textContent = t.chatEmpty;
+  renderPresets();
 }
 
 document.querySelectorAll('.lang-btn').forEach(btn => {
@@ -699,7 +809,65 @@ document.querySelectorAll('#mainNav .nav-tab').forEach(btn => {
   });
 });
 
-// ── TAB 1: LIVE HN AUTOMATION ──────────────────────────────────────
+// ── TAB 1: 10,240+ RAW MESSY DATASET ENGINE ────────────────────────
+const RAW_SIGNALS = {
+  412:  '[2027-01-12T08:14:02Z] AI_SECTOR_OLD | Vertex-3B latency=420ms, cost=$1.20/1M tok (DEPRECATED)',
+  1289: '[2027-02-04T11:22:19Z] FINANCE_OLD | CloudGPU Enterprise pricing=$4,800/mo, Q1 gross margin=61%',
+  2450: '[2027-02-19T14:05:44Z] SECURITY_OLD | Contractor Marcus Vance granted prod-db read/write access (key_id=mv_881)',
+  3910: '[2027-03-08T09:40:11Z] MA_OLD | Rumor: CoreCompute raising $18M Series A at $90M cap',
+  5420: '[2027-04-15T16:30:00Z] AI_SECTOR_NEW (SUPERSEDES JAN) | StateFold + Gemma-4B local inference hit 44.5 tok/s, cost=$0.04/1M tok, 1000x context compression',
+  6890: '[2027-05-01T10:12:33Z] FINANCE_NEW (SUPERSEDES FEB) | CloudGPU Enterprise updated to $6,200/mo (+29%), Q2 gross margin jumped to 74%, Treasury ARR=$3.18M',
+  8112: '[2027-05-20T21:18:55Z] SECURITY_NEW (CRITICAL) | Marcus Vance leaked customer logs; access key mv_881 REVOKED immediately and contractor FIRED',
+  9640: '[2027-06-03T13:50:27Z] MA_NEW (CONFIRMED) | CoreCompute CLOSED $42M Series B led by Sequoia at $260M valuation; acquired VectorMesh AI for $19M'
+};
+
+const LIVE_UPDATES = [
+  '[2027-06-11T09:00:01Z] AI_SECTOR_LIVE (SUPERSEDES APR) | Open-weight reasoning models cut inference VRAM by 68% with Q4_0 KV cache; edge deployment surged +210%',
+  '[2027-06-12T12:15:44Z] FINANCE_LIVE (SUPERSEDES MAY) | Treasury ARR crossed $3.95M; Enterprise tier revised to $6,900/mo; Q2 burn cut from $110K to $84K',
+  '[2027-06-14T18:40:19Z] SECURITY_LIVE | Zero-trust hardware keys enforced for all prod nodes; legacy SSH bastion decommissioned'
+];
+
+const UGLY_PATTERNS = [
+  i => `{"ts":1799${100000+i},"svc":"ingestor-0${i%9}","lvl":"WARN","msg":"dup_pkt_drop","hex":"0x${(i*2654435761>>>0).toString(16)}","retry":${i%5},"raw":"\\u0000??ERR_${i%97}"}`,
+  i => `RAW_CSV|${i}|2027-05-${String((i%28)+1).padStart(2,'0')}T${String(i%24).padStart(2,'0')}:${String(i%60).padStart(2,'0')}:00Z|NULL|NaN|;;corrupt_field_${i%41};;|price_tick=${(100+(i%99)/10).toFixed(2)}|DUPLICATE_ROW`,
+  i => `>>> [SYSLOG/NOISE #${i}] pid=${1000+(i%8999)} cpu=${(i%95)}.${i%9}% mem=${400+(i%600)}MB payload=b64::e30K//BAD_CRC_${i%512}== [TRUNCATED]`,
+  i => `10.${i%255}.${(i*7)%255}.${(i*13)%255} - - "GET /api/v0/health?nonce=${i}&junk=true HTTP/1.1" 304 0 "-" "bot-crawler/${i%12}.0" #ignore_noise`,
+  i => `ERR_PARSE_LINE_${i} ::: {"broken_json": [1,2,NULL, "unclosed_str_${i}, "junk_arr":[0,0,0,0]  ### GARBAGE_STREAM`
+];
+
+let rawDatasetLines = [];
+let rawDatasetFull = '';
+let dsCycle = 0;
+let dsActiveFacts = [];
+let dsDroppedFacts = [];
+
+function initRawDataset() {
+  rawDatasetLines = [];
+  for (let i = 1; i <= 10240; i++) {
+    if (RAW_SIGNALS[i]) rawDatasetLines.push(RAW_SIGNALS[i]);
+    else rawDatasetLines.push(UGLY_PATTERNS[i % UGLY_PATTERNS.length](i));
+  }
+  rawDatasetFull = rawDatasetLines.join('\n');
+  renderRawDatasetView();
+}
+
+function renderRawDatasetView() {
+  const totalRows = rawDatasetLines.length;
+  const mb = (rawDatasetFull.length / 1000000).toFixed(2);
+  document.getElementById('hnFeedMeta').textContent = `${totalRows.toLocaleString()} RAW ROWS · ${mb}M CHARS`;
+  // Show a dense raw sample (first 160 ugly lines + buried signal slices + tail) so browser stays 60fps
+  const head = rawDatasetLines.slice(0, 140);
+  const mid = [
+    '',
+    `... [ ${(totalRows - 200).toLocaleString()} MORE RAW CORRUPTED / DUPLICATE / NOISY ROWS HIDDEN IN STREAM ] ...`,
+    '',
+    ...rawDatasetLines.slice(5417, 5424),
+    ...rawDatasetLines.slice(8110, 8115),
+    ...rawDatasetLines.slice(-45)
+  ];
+  document.getElementById('hnFeedList').textContent = head.concat(mid).join('\n');
+}
+
 let hnRunning = false;
 let hnBusy = false;
 let hnTimer = null;
@@ -707,7 +875,13 @@ let hnTimer = null;
 function scheduleHn() {
   if (hnTimer) clearTimeout(hnTimer);
   if (!hnRunning) return;
-  hnTimer = setTimeout(() => { if (hnRunning && !hnBusy) runHnTick(); }, 5500);
+  hnTimer = setTimeout(() => { if (hnRunning && !hnBusy) runHnTick(); }, 6500);
+}
+
+async function safeJson(res) {
+  const txt = await res.text();
+  try { return JSON.parse(txt); }
+  catch { throw new Error(txt.slice(0, 180) || `HTTP ${res.status}`); }
 }
 
 async function runHnTick() {
@@ -716,54 +890,66 @@ async function runHnTick() {
   if (!rule) return;
   hnBusy = true;
   document.getElementById('hnRunBtn').disabled = true;
-  document.getElementById('hnFeedMeta').textContent = '...';
   try {
-    const res = await fetch('/v1/automate/tick', {
+    dsCycle += 1;
+    // On cycles > 1, inject a fresh conflicting live update row into the 10,240+ dataset so ADD/DROP updates live!
+    if (dsCycle > 1 && dsCycle - 2 < LIVE_UPDATES.length) {
+      rawDatasetLines.push(LIVE_UPDATES[dsCycle - 2]);
+      rawDatasetFull = rawDatasetLines.join('\n');
+      renderRawDatasetView();
+    }
+
+    const res = await fetch('/v1/dataset/tick', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ rule, lang })
+      body: JSON.stringify({
+        rule,
+        raw_dataset: rawDatasetFull,
+        lang,
+        cycle: dsCycle,
+        current_state: dsActiveFacts
+      })
     });
-    const d = await res.json();
+    const d = await safeJson(res);
     if (!res.ok) throw new Error(d.detail || `HTTP ${res.status}`);
 
-    const active = d.active || [];
-    const dropped = d.dropped || [];
-    const stories = d.live_stories || [];
-    const activeIds = new Set(active.map(x => String(x.id)));
+    const ops = d.output.state || [];
+    for (const o of ops) {
+      const f = String(o.fact || o.text || '').trim();
+      if (!f) continue;
+      if (o.op === 'DROP') {
+        if (!dsDroppedFacts.includes(f)) dsDroppedFacts.unshift(f);
+        dsActiveFacts = dsActiveFacts.filter(x => x.toLowerCase() !== f.toLowerCase());
+      } else {
+        if (!dsActiveFacts.includes(f)) dsActiveFacts.unshift(f);
+      }
+    }
 
-    document.getElementById('hnMeta').textContent = `${active.length} + · ${dropped.length} − · ${Math.round(d.latency_ms)}ms`;
-    document.getElementById('hnFeedMeta').textContent = `#${d.cycle} · ${d.compression_ratio}×`;
+    document.getElementById('hnMeta').textContent =
+      `${dsActiveFacts.length} + · ${dsDroppedFacts.length} − · ${d.compression_ratio}× · ${Math.round(d.latency_ms)}ms`;
 
-    let html = [...active].reverse().map(m => `
+    let html = `<div class="answer-box">${esc(d.output.fold)}</div>`;
+    html += dsActiveFacts.slice(0, 14).map(f => `
       <div class="op-row add">
         <div class="op-top">
-          <a class="op-text" href="${esc(m.url)}" target="_blank" rel="noopener">+ ${esc(m.fact)}</a>
+          <span class="op-text">+ ${esc(f)}</span>
           <span class="op-tag">+ ADD</span>
         </div>
-        <div class="op-sub">${esc(m.title)}</div>
       </div>
     `).join('');
-    html += dropped.slice(0, 10).map(dr => `
+    html += dsDroppedFacts.slice(0, 10).map(f => `
       <div class="op-row drop">
         <div class="op-top">
-          <span class="op-text">− ${esc(dr.fact)}</span>
-          <span class="op-tag">− ${esc(dr.reason)}</span>
+          <span class="op-text">− ${esc(f)}</span>
+          <span class="op-tag">− DROP</span>
         </div>
       </div>
     `).join('');
-    document.getElementById('hnMemList').innerHTML = html || `<div class="empty">${esc(d.summary || '—')}</div>`;
-
-    document.getElementById('hnFeedList').innerHTML = stories.map(s => {
-      const m = activeIds.has(String(s.id));
-      return `
-        <a class="story ${m ? 'matched' : ''}" href="${esc(s.url)}" target="_blank" rel="noopener">
-          <span class="story-title">${m ? '+ ' : ''}${esc(s.title)}</span>
-          <span class="story-pts">${s.points} pts · ${s.comments}c</span>
-        </a>
-      `;
-    }).join('');
+    document.getElementById('hnMemList').innerHTML = html;
   } catch (e) {
-    document.getElementById('hnMemList').innerHTML = `<div class="op-row drop"><span class="op-text">${esc(e.message)}</span></div>`;
+    document.getElementById('hnMemList').innerHTML = `<div class="op-row drop"><span class="op-text">− ${esc(e.message)}</span></div>`;
+    hnRunning = false;
+    document.getElementById('hnPauseBtn').textContent = I18N[lang].hnResume;
   } finally {
     hnBusy = false;
     document.getElementById('hnRunBtn').disabled = false;
@@ -790,13 +976,19 @@ document.getElementById('hnPauseBtn').addEventListener('click', () => {
   if (hnRunning) scheduleHn();
   else if (hnTimer) clearTimeout(hnTimer);
 });
-document.getElementById('hnResetBtn').addEventListener('click', async () => {
+document.getElementById('hnResetBtn').addEventListener('click', () => {
   hnRunning = false;
   if (hnTimer) clearTimeout(hnTimer);
-  await fetch('/v1/automate/reset', { method: 'POST' });
+  dsCycle = 0;
+  dsActiveFacts = [];
+  dsDroppedFacts = [];
+  initRawDataset();
   document.getElementById('hnMeta').textContent = '0 + · 0 −';
   document.getElementById('hnMemList').innerHTML = `<div class="empty">${esc(I18N[lang].hnEmpty)}</div>`;
 });
+
+initRawDataset();
+renderPresets();
 
 // ── SHARED STATEFOLD RUNNER (TABS 2 & 3) ───────────────────────────
 function renderOps(ops) {

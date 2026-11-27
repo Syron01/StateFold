@@ -872,6 +872,44 @@ async def chat_endpoint(req: ChatRequest):
     return {"reply": reply, "latency_ms": latency_ms}
 
 
+class DatasetTickRequest(BaseModel):
+    rule: str
+    raw_dataset: str
+    lang: str = "tr"
+    cycle: int = 1
+    current_state: list[str] = []
+
+
+@app.post("/v1/dataset/tick")
+async def dataset_tick(req: DatasetTickRequest):
+    """
+    Error-proof real-AI extraction & ADD/DROP contradiction resolution over a 10,000+ row raw messy dataset.
+    Never depends on external network and always returns valid JSON.
+    """
+    try:
+        lang_name = "Turkish" if req.lang.lower().startswith("tr") else "English"
+        q = f"{req.rule.strip()} (Respond strictly in {lang_name}. Emit DROP for superseded/old values and ADD for current verified facts.)"
+        inp = StateFoldInput(
+            raw_context=req.raw_dataset,
+            query=q,
+            domain="finance_dataset",
+            tools=["update_memory", "drop_outdated", "alert_desk"],
+            current_state=req.current_state[-12:],
+        )
+        res = await run_statefold(inp)
+        out = res["output"]
+        return {
+            "cycle": req.cycle,
+            "output": out.model_dump(),
+            "raw_tokens": res["raw_tokens"],
+            "fold_tokens": res["fold_tokens"],
+            "compression_ratio": res["compression_ratio"],
+            "latency_ms": res["latency_ms"],
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 @app.post("/v1/automate/reset")
 async def automate_reset():
     auto_store.reset()
