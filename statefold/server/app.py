@@ -536,33 +536,27 @@ async def run_statefold(inp: StateFoldInput) -> dict:
     out = None
     client = _get_client()
 
-    for attempt in (0, 1):
-        payload = {
-            "messages": [
-                {"role": "system", "content": STATEFOLD_SYSTEM_PROMPT},
-                {"role": "user", "content": user_msg},
-            ],
-            "max_tokens": 200,
-            "temperature": 0.0,
-            "reasoning_budget": 0,
-            "chat_template_kwargs": {"enable_thinking": False},
-            "cache_prompt": True,
-        }
-        if attempt == 1:
-            payload["response_format"] = {
-                "type": "json_schema",
-                "json_schema": {"name": "statefold", "strict": True, "schema": schema},
-            }
-        resp = await client.post(f"{LLAMA_BACKEND_URL}/v1/chat/completions", json=payload)
-        resp.raise_for_status()
-        text = resp.json()["choices"][0]["message"].get("content", "")
-        try:
-            out = validate_output(extract_json_from_text(text))
-            break
-        except Exception:
-            pass
-
-    if out is None:
+    payload = {
+        "messages": [
+            {"role": "system", "content": STATEFOLD_SYSTEM_PROMPT},
+            {"role": "user", "content": user_msg},
+        ],
+        "max_tokens": 200,
+        "temperature": 0.0,
+        "reasoning_budget": 0,
+        "chat_template_kwargs": {"enable_thinking": False},
+        "cache_prompt": True,
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {"name": "statefold", "strict": True, "schema": schema},
+        },
+    }
+    resp = await client.post(f"{LLAMA_BACKEND_URL}/v1/chat/completions", json=payload)
+    resp.raise_for_status()
+    text = resp.json()["choices"][0]["message"].get("content", "")
+    try:
+        out = validate_output(extract_json_from_text(text))
+    except Exception:
         out = StateFoldOutput(
             state=[],
             fold=fitted_ctx[:500] if len(fitted_ctx) >= 8 else "Unable to process context.",
