@@ -1,6 +1,6 @@
 """
-StateFold Evrensel JSON Kontratı.
-Tüm pipeline bu şemaya göre çalışır: veri fabrikası, eğitim, inference ve API.
+StateFold Universal JSON Contract.
+Shared across inference, session memory, MCP tools, and HTTP API.
 """
 from __future__ import annotations
 
@@ -12,13 +12,13 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class StateOp(BaseModel):
-    """Tek bir durum güncelleme operasyonu."""
+    """Single state update operation."""
     op: Literal["DROP", "ADD"]
     fact: str = Field(min_length=3, max_length=300)
 
 
 class Decision(BaseModel):
-    """Yönlendirme kararı."""
+    """Routing decision."""
     route: Literal["local_action", "big_llm", "abort"]
     tool: str | None = None
     args: dict = {}
@@ -32,7 +32,7 @@ class Decision(BaseModel):
 
 
 class StateFoldOutput(BaseModel):
-    """StateFold'un tek ileri geçişte ürettiği evrensel çıktı."""
+    """Universal single-pass output produced by StateFold."""
     state: list[StateOp] = Field(default_factory=list, max_length=30)
     fold: str = Field(min_length=8, max_length=12000)
     decision: Decision
@@ -47,7 +47,7 @@ class StateFoldOutput(BaseModel):
 
 
 class StateFoldInput(BaseModel):
-    """StateFold'a gönderilen istek (herhangi bir alan/kategori)."""
+    """Request payload sent to StateFold."""
     raw_context: str = Field(min_length=1, max_length=2_000_000)
     query: str = Field(min_length=1, max_length=8000)
     current_state: list[str] = Field(default_factory=list)
@@ -56,7 +56,7 @@ class StateFoldInput(BaseModel):
 
 
 class TrainingSample(BaseModel):
-    """Tek bir eğitim/eval örneği."""
+    """Single training/evaluation sample."""
     domain: str
     input: StateFoldInput
     output: StateFoldOutput
@@ -64,7 +64,7 @@ class TrainingSample(BaseModel):
 
 
 def extract_json_from_text(text: str) -> str:
-    """Model çıktısından ilk geçerli JSON nesnesini çıkar."""
+    """Extract the first valid JSON object from model output."""
     text = re.sub(r"<think>[\s\S]*?</think>\s*", "", text).strip()
     md = re.search(r"```(?:json)?\s*(\{[\s\S]*?\})\s*```", text)
     if md:
@@ -96,7 +96,7 @@ def extract_json_from_text(text: str) -> str:
 
 
 def normalize_statefold_dict(data: dict) -> dict:
-    """Normalize minor numeric/route edge cases from GBNF-constrained JSON."""
+    """Normalize minor numeric/route edge cases from constrained JSON."""
     if not isinstance(data, dict):
         return data
     dec = data.get("decision")
@@ -112,13 +112,13 @@ def normalize_statefold_dict(data: dict) -> dict:
 
 
 def validate_output(json_str: str) -> StateFoldOutput:
-    """JSON string'i parse edip StateFoldOutput olarak doğrula."""
+    """Parse a JSON string and validate it as StateFoldOutput."""
     data = normalize_statefold_dict(json.loads(json_str))
     return StateFoldOutput.model_validate(data)
 
 
 def try_parse_output(raw_text: str) -> tuple[StateFoldOutput | None, str | None]:
-    """Model çıktısını parse etmeyi dene. (output, error) döndürür."""
+    """Attempt to parse model output, returning (output, error)."""
     try:
         json_str = extract_json_from_text(raw_text)
         output = validate_output(json_str)
@@ -128,12 +128,12 @@ def try_parse_output(raw_text: str) -> tuple[StateFoldOutput | None, str | None]
 
 
 def estimate_tokens(text: str) -> int:
-    """Yaklaşık token sayısı."""
+    """Approximate token count."""
     return max(1, int(len(text) / 3.4 + 0.5))
 
 
 def format_user_prompt(inp: StateFoldInput) -> str:
-    """Girdi nesnesini tek tip standart model promptuna çevir."""
+    """Format an input payload into the standard model prompt."""
     tools_str = ", ".join(inp.tools) if inp.tools else "none"
     state_str = json.dumps(inp.current_state, ensure_ascii=False)
     return (

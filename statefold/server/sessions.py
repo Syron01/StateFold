@@ -1,7 +1,7 @@
 """
 StateFold Multi-Turn Session Engine.
-RAG'ın yapamadığı şey: turlar arası kümülatif durum takibi.
-Her tur önceki state'i devralır, çelişkileri çözer, bilgiyi biriktirir.
+Tracks cumulative state across turns: inherits prior state, resolves contradictions,
+and accumulates verified facts.
 """
 import time
 import uuid
@@ -12,12 +12,12 @@ from typing import Dict, List, Optional
 
 @dataclass
 class Turn:
-    """Tek bir StateFold turu."""
+    """Single StateFold turn."""
     turn_id: int
     timestamp: float
-    context_preview: str          # ilk 200 karakter
+    context_preview: str
     query: str
-    state_ops: list               # [{"op": "ADD/DROP", "fact": "..."}]
+    state_ops: list
     fold: str
     decision: dict
     raw_tokens: int
@@ -28,12 +28,12 @@ class Turn:
 
 @dataclass
 class Session:
-    """Multi-turn oturum — kümülatif durum taşır."""
+    """Multi-turn session holding cumulative active and dropped facts."""
     session_id: str
     created_at: float
     updated_at: float
-    active_facts: List[str] = field(default_factory=list)   # canlı durum
-    dropped_facts: List[str] = field(default_factory=list)   # düşürülen faktlar (görsel)
+    active_facts: List[str] = field(default_factory=list)
+    dropped_facts: List[str] = field(default_factory=list)
     turns: List[Turn] = field(default_factory=list)
 
     @property
@@ -69,10 +69,8 @@ class Session:
 
 class SessionStore:
     """
-    Thread-safe in-memory session yöneticisi.
-    Turlar arası kümülatif state management:
-      - ADD  → active_facts'e ekle
-      - DROP → fuzzy match ile active_facts'ten kaldır, dropped_facts'e taşı
+    Thread-safe in-memory session manager.
+    Applies ADD/DROP operations across turns to maintain cumulative state.
     """
 
     def __init__(self, max_sessions: int = 200, ttl_seconds: int = 3600):
@@ -82,7 +80,7 @@ class SessionStore:
         self._ttl = ttl_seconds
 
     def create(self) -> Session:
-        """Yeni oturum oluştur."""
+        """Create a new session."""
         with self._lock:
             self._evict_expired()
             sid = uuid.uuid4().hex[:12]
@@ -92,7 +90,7 @@ class SessionStore:
             return s
 
     def get(self, sid: str) -> Optional[Session]:
-        """Oturumu getir (None = yok veya expired)."""
+        """Fetch an active session, or None if missing/expired."""
         with self._lock:
             s = self._sessions.get(sid)
             if s and (time.time() - s.updated_at) > self._ttl:
@@ -113,17 +111,12 @@ class SessionStore:
         compression_ratio: float,
         latency_ms: float,
     ) -> Session:
-        """
-        Yeni turu uygula: state_ops'leri kümülatif state'e yansıt.
-        DROP → active_facts'ten kaldır (fuzzy substring match)
-        ADD  → active_facts'e ekle (duplikat kontrolü)
-        """
+        """Apply state_ops to cumulative session state and append the turn."""
         with self._lock:
             s = self._sessions.get(sid)
             if s is None:
                 raise KeyError(f"Session {sid} not found")
 
-            # State ops uygula
             for op in state_ops:
                 fact = op.get("fact", "")
                 if not fact:
@@ -133,8 +126,6 @@ class SessionStore:
                     fact_lower = fact.lower()
                     new_active = []
                     for af in s.active_facts:
-                        # Fuzzy match: eğer DROP fact'i mevcut fact'in bir parçasıysa
-                        # veya mevcut fact DROP fact'inin bir parçasıysa → kaldır
                         if fact_lower in af.lower() or af.lower() in fact_lower:
                             s.dropped_facts.append(af)
                         else:
@@ -142,12 +133,10 @@ class SessionStore:
                     s.active_facts = new_active
 
                 elif op.get("op") == "ADD":
-                    # Duplikat kontrolü
                     fact_lower = fact.lower()
                     if not any(fact_lower == af.lower() for af in s.active_facts):
                         s.active_facts.append(fact)
 
-            # Turn kaydet
             turn = Turn(
                 turn_id=len(s.turns) + 1,
                 timestamp=time.time(),
@@ -166,7 +155,7 @@ class SessionStore:
             return s
 
     def list_sessions(self) -> list:
-        """Aktif oturumları listele."""
+        """List active sessions."""
         with self._lock:
             self._evict_expired()
             return [
@@ -185,16 +174,14 @@ class SessionStore:
             return self._sessions.pop(sid, None) is not None
 
     def _evict_expired(self):
-        """TTL geçmiş oturumları temizle."""
+        """Remove expired sessions and enforce max capacity."""
         now = time.time()
         expired = [k for k, v in self._sessions.items() if (now - v.updated_at) > self._ttl]
         for k in expired:
             del self._sessions[k]
-        # Max sınırı
         if len(self._sessions) >= self._max:
             oldest = min(self._sessions, key=lambda k: self._sessions[k].updated_at)
             del self._sessions[oldest]
 
 
-# Singleton
 store = SessionStore()

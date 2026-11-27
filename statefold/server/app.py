@@ -315,7 +315,7 @@ async def run_statefold(inp: StateFoldInput) -> dict:
     if out is None:
         out = StateFoldOutput(
             state=[],
-            fold=fitted_ctx[:500] if len(fitted_ctx) >= 8 else "Bağlam işlenemedi.",
+            fold=fitted_ctx[:500] if len(fitted_ctx) >= 8 else "Unable to process context.",
             decision={"route": "big_llm", "tool": None, "args": {}, "confidence": 0.5},
         )
 
@@ -446,7 +446,7 @@ async def delete_session(session_id: str):
 async def statefold_stream(req: MultiTurnRequest):
     async def generate():
         try:
-            yield f"event: status\ndata: {json.dumps({'msg': 'AI işliyor…', 'phase': 'inference'})}\n\n"
+            yield f"event: status\ndata: {json.dumps({'msg': 'Processing...', 'phase': 'inference'})}\n\n"
             session = None
             current_state = list(req.current_state)
             if req.session_id == "new":
