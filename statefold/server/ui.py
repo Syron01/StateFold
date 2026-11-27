@@ -1,761 +1,719 @@
-"""StateFold UI — Space Gray Full-Viewport Golden-Ratio Monolith."""
+"""StateFold UI — Editorial Poster Edition (Inspired by Hands off. / Hackathon Case)."""
 
 STUDIO_HTML = r"""<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>StateFold</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%231C1D21'/%3E%3Cpath d='M9 11h14M9 16h10M9 21h6' stroke='%23F2F3F5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>StateFold.</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231D2129'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23C9CDD4'/%3E%3Crect x='10' y='13' width='12' height='6' rx='3' fill='%231D2129'/%3E%3Ccircle cx='13.5' cy='16' r='1.4' fill='%23F3C13A'/%3E%3Ccircle cx='18.5' cy='16' r='1.4' fill='%23F3C13A'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;border:none;outline:none}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 
-/* Space Gray — 90 / 60 / 10 anodized graphite tonal layers (zero lines) */
 :root{
-  /* 90% Deep Space Gray base */
-  --l0:#111214;
-  --l0-glow:#18191D;
+  /* Poster Editorial Palette */
+  --paper:#DFE2E7;
+  --paper-hi:#E7E9EE;
+  --paper-lo:#D4D8DF;
+  --ink:#1D2129;
+  --ink-2:#3C424F;
+  --ink-3:#666E7E;
+  --rule:#2A2F3A;
+  --rule-soft:rgba(29,33,41,0.18);
 
-  /* 60% Anodized graphite architectural layers */
-  --l1:#191A1E;
-  --l2:#222429;
-  --l3:#2C2E35;
-  --l4:#383B44;
+  /* Signature Poster Accents */
+  --crimson:#8F263B;
+  --ochre:#DFA032;
+  --ochre-hi:#E8AE44;
+  --tag-bg:#252A34;
+  --tag-fg:#EAECEF;
 
-  /* 10% Crisp machined silver & titanium white focal accent */
-  --accent:#F3F4F6;
-  --accent-ink:#111214;
-  --ice:#C4C8D1;
+  /* Semantic ADD / DROP diff tones */
+  --add-bg:rgba(25,108,62,0.12);
+  --add-ink:#145A32;
+  --drop-bg:rgba(143,38,59,0.12);
+  --drop-ink:#8F263B;
 
-  /* Typography */
-  --ink:#F1F2F4;
-  --ink-2:#A4A8B2;
-  --ink-3:#6F737E;
-
-  /* Semantic diff tones only */
-  --add-bg:rgba(52,211,153,0.13);
-  --add-ink:#6EE7B7;
-  --drop-bg:rgba(251,113,133,0.13);
-  --drop-ink:#FDA4AF;
-
-  /* Golden Ratio (1.618) modular radii */
-  --r-xl:32px;
-  --r-lg:24px;
-  --r-md:18px;
-  --pill:999px;
-
+  --display:'Archivo Black',Impact,sans-serif;
   --sans:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,sans-serif;
-  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --mono:'Space Mono',ui-monospace,monospace;
 }
 
 html,body{
   height:100%;
   width:100%;
   overflow:hidden;
-  background:
-    radial-gradient(1200px 680px at 18% -12%, rgba(255,255,255,0.055), transparent 62%),
-    radial-gradient(900px 600px at 88% 110%, rgba(180,186,198,0.05), transparent 60%),
-    linear-gradient(168deg, var(--l0-glow) 0%, var(--l0) 60%, #0D0E10 100%);
+  background-color:var(--paper);
+  background-image:
+    radial-gradient(rgba(29,33,41,0.04) 1px, transparent 0),
+    linear-gradient(180deg, #E5E7EC 0%, #DCDFE5 100%);
+  background-size:16px 16px, 100% 100%;
   color:var(--ink);
   font-family:var(--sans);
-  font-size:15px;
-  line-height:1.5;
+  font-size:14.5px;
+  line-height:1.45;
   -webkit-font-smoothing:antialiased;
 }
 
-/* Full-PC-Screen Stage (100vw x 100vh) */
-.shell{
-  width:100%;
+.page{
   height:100vh;
-  padding:14px 20px 18px;
+  width:100%;
   display:flex;
   flex-direction:column;
-  gap:12px;
   overflow:hidden;
 }
 
-/* Minimal Header */
-.top{
+/* 1. Editorial Masthead (top strip + hairline rule) */
+.masthead{
   flex-shrink:0;
+  padding:12px 28px 10px;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:14px;
-  padding:0 6px;
+  gap:16px;
 }
-.brand{
+.mast-left{
   display:flex;
   align-items:center;
   gap:10px;
-  font-size:19px;
-  font-weight:700;
-  letter-spacing:-0.025em;
-}
-.brand-dot{
-  width:34px;
-  height:34px;
-  border-radius:var(--pill);
-  background:var(--l2);
-  display:grid;
-  place-items:center;
-  color:var(--accent);
-}
-.top-meta{
-  display:flex;
-  align-items:center;
-  gap:10px;
-}
-.status-pill{
-  height:38px;
-  padding:0 16px;
-  border-radius:var(--pill);
-  background:var(--l1);
-  color:var(--ink-2);
-  font-family:var(--mono);
-  font-size:12.5px;
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-}
-.dot-live{
-  width:8px;
-  height:8px;
-  border-radius:var(--pill);
-  background:var(--ice);
-}
-
-/* Tall Full-Round Buttons */
-.btn{
-  height:42px;
-  padding:0 20px;
-  border-radius:var(--pill);
-  background:var(--l2);
-  color:var(--ink);
-  font-family:var(--sans);
+  font-weight:800;
   font-size:14px;
-  font-weight:600;
-  cursor:pointer;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:8px;
-  transition:background .16s ease, transform .14s ease;
-  white-space:nowrap;
-}
-.btn:hover{background:var(--l3)}
-.btn:active{transform:scale(0.98)}
-.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-
-.btn-hero{
-  height:50px;
-  padding:0 30px;
-  border-radius:var(--pill);
-  background:var(--accent);
-  color:var(--accent-ink);
-  font-size:15.5px;
-  font-weight:700;
   letter-spacing:-0.01em;
 }
-.btn-hero:hover:not(:disabled){background:#FFFFFF}
-
-.btn-soft{
-  height:38px;
-  padding:0 16px;
-  font-size:13px;
-  background:var(--l2);
+.mast-x{
+  font-family:var(--mono);
+  color:var(--ink-3);
+  font-size:12px;
+}
+.mast-right{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
   color:var(--ink-2);
 }
-.btn-soft:hover{background:var(--l3);color:var(--ink)}
-.btn-soft.active{background:var(--l4);color:var(--ink)}
-
-/* ONE Unified Full-Viewport Monolith */
-.monolith{
-  flex:1;
-  min-height:0;
-  background:var(--l1);
-  border-radius:var(--r-xl);
-  padding:18px 20px;
-  display:flex;
-  flex-direction:column;
-  gap:14px;
-  box-shadow:0 28px 70px rgba(0,0,0,0.48);
-  overflow:hidden;
+.mast-rule{
+  margin:0 28px;
+  height:1px;
+  background:var(--rule);
+  opacity:.55;
+  flex-shrink:0;
 }
 
-/* 1. Psychological Hero Metric Strip */
-.hero-strip{
+/* 2. Hero Title + Instant Token Metric Row */
+.hero{
   flex-shrink:0;
-  background:var(--l2);
-  border-radius:var(--r-lg);
-  padding:16px 22px;
+  padding:12px 28px 10px;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:14px;
+  gap:20px;
   flex-wrap:wrap;
 }
-.metric-main{
-  display:flex;
-  align-items:baseline;
-  gap:12px;
-  flex-wrap:wrap;
-}
-.tok-big{
-  font-family:var(--mono);
-  font-size:clamp(24px,2.6vw,38px);
-  font-weight:600;
-  letter-spacing:-0.03em;
-  line-height:1.08;
-}
-.tok-dim{color:var(--ink-3)}
-.tok-arrow{color:var(--ice);font-weight:500}
-.tok-new{color:var(--accent)}
-
-.metric-pills{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  flex-wrap:wrap;
-}
-.m-pill{
-  height:36px;
-  padding:0 15px;
-  border-radius:var(--pill);
-  background:var(--l3);
-  font-family:var(--mono);
-  font-size:13.5px;
-  font-weight:600;
-  color:var(--ink);
+.hero-title{
   display:inline-flex;
   align-items:center;
+  gap:2px;
+  font-family:var(--display);
+  font-size:clamp(38px,4.2vw,58px);
+  line-height:0.96;
+  letter-spacing:-0.03em;
+  color:var(--ink);
+  user-select:none;
 }
-.m-pill.is-save{background:var(--add-bg);color:var(--add-ink)}
-.m-pill.is-drop{background:var(--drop-bg);color:var(--drop-ink)}
+.bot-orb{
+  width:0.92em;
+  height:0.92em;
+  display:inline-block;
+  margin:0 -0.02em;
+  transform:translateY(0.03em);
+  filter:drop-shadow(0 4px 6px rgba(29,33,41,0.18));
+}
+.sq-dot{
+  display:inline-block;
+  width:0.24em;
+  height:0.24em;
+  background:var(--crimson);
+  margin-left:0.08em;
+  align-self:flex-end;
+  margin-bottom:0.12em;
+}
 
-/* Visual Compression Bar inside Hero Strip */
-.bar-wrap{
-  width:100%;
-  height:8px;
-  border-radius:var(--pill);
-  background:var(--l1);
-  overflow:hidden;
+.hero-metrics{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:7px;
 }
-.bar-fill{
-  height:100%;
-  border-radius:var(--pill);
-  background:linear-gradient(90deg, var(--ice), var(--accent));
-  transition:width .6s cubic-bezier(.22,1,.36,1);
+.tok-readout{
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+  font-family:var(--display);
+  font-size:clamp(22px,2.4vw,32px);
+  letter-spacing:-0.02em;
+  line-height:1;
 }
+.tok-old{color:var(--ink-3)}
+.tok-arr{color:var(--crimson);font-family:var(--mono);font-size:0.8em}
+.tok-new{color:var(--ink)}
 
-/* 2. Golden Ratio Split: fills remaining screen height cleanly */
-.golden-grid{
+/* Poster Dark Slate Tags ("APP", "WEBSITE", "BOT" style) */
+.tag-row{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.tag{
+  display:inline-flex;
+  align-items:center;
+  height:24px;
+  padding:0 9px;
+  border-radius:5px;
+  background:var(--tag-bg);
+  color:var(--tag-fg);
+  font-family:var(--mono);
+  font-size:10.5px;
+  font-weight:700;
+  letter-spacing:0.05em;
+  text-transform:uppercase;
+}
+.tag.crimson{background:var(--crimson);color:#FFF}
+.tag.add{background:var(--add-ink);color:#FFF}
+.tag.btn-tag{cursor:pointer;border:none;transition:opacity .12s}
+.tag.btn-tag:hover{opacity:.82}
+
+/* 3. Main Twin Editorial Cards (1.618fr : 1fr — fills middle viewport) */
+.cards{
   flex:1;
   min-height:0;
+  padding:4px 28px 14px;
   display:grid;
   grid-template-columns:1.618fr 1fr;
   gap:16px;
-  align-items:stretch;
 }
-
-.hub-left,
-.hub-right{
+.card{
+  border:1.25px solid var(--rule);
+  border-radius:14px;
+  background:rgba(255,255,255,0.22);
+  padding:16px 18px;
   display:flex;
   flex-direction:column;
-  gap:12px;
-  min-width:0;
+  gap:11px;
   min-height:0;
+  overflow:hidden;
 }
-
-/* Tall Full-Round Query Composer */
-.composer{
+.card-head{
   flex-shrink:0;
-  background:var(--l2);
-  border-radius:var(--pill);
-  padding:6px 6px 6px 22px;
   display:flex;
   align-items:center;
+  justify-content:space-between;
   gap:10px;
-  transition:background .16s ease;
 }
-.composer:focus-within{background:var(--l3)}
+.eyebrow{
+  font-family:var(--mono);
+  font-size:10.5px;
+  font-weight:700;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--ink-3);
+}
+
+/* Query Composer inside Left Card */
+.composer{
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:5px 5px 5px 14px;
+  border:1.25px solid var(--rule);
+  border-radius:10px;
+  background:var(--paper-hi);
+}
 .composer input{
   flex:1;
   min-width:0;
+  border:none;
+  outline:none;
   background:transparent;
   color:var(--ink);
   font-family:var(--sans);
-  font-size:16px;
-  font-weight:500;
-}
-.composer input::placeholder{color:var(--ink-3)}
-
-/* Quick Alternative Questions */
-.q-chips{
-  flex-shrink:0;
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
-}
-.q-chip{
-  height:34px;
-  padding:0 14px;
-  border-radius:var(--pill);
-  background:var(--l2);
-  color:var(--ink-2);
-  font-family:var(--sans);
-  font-size:13px;
-  font-weight:500;
-  cursor:pointer;
-  transition:background .14s,color .14s;
-}
-.q-chip:hover{background:var(--l3);color:var(--ink)}
-
-/* Unified Mode Switcher inside Left Hub */
-.mode-bar{
-  flex-shrink:0;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  flex-wrap:wrap;
-}
-.tabs{
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-}
-.tab-btn{
-  height:38px;
-  padding:0 18px;
-  border-radius:var(--pill);
-  background:var(--l2);
-  color:var(--ink-2);
-  font-family:var(--sans);
-  font-size:13.5px;
+  font-size:15px;
   font-weight:600;
+}
+.composer input::placeholder{color:var(--ink-3);font-weight:500}
+.run-btn{
+  height:38px;
+  padding:0 20px;
+  border:none;
+  border-radius:7px;
+  background:var(--ink);
+  color:#F5F6F8;
+  font-family:var(--display);
+  font-size:13px;
+  letter-spacing:0.02em;
   cursor:pointer;
-  transition:background .14s,color .14s;
-}
-.tab-btn:hover{background:var(--l3);color:var(--ink)}
-.tab-btn.active{background:var(--l4);color:var(--ink)}
-
-/* Primary Surface Card — fills available height, scrolls internally if long */
-.surface{
-  flex:1;
-  min-height:0;
-  background:var(--l2);
-  border-radius:var(--r-lg);
-  padding:20px 22px;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  gap:14px;
-  overflow:auto;
-}
-.answer-text{
-  font-size:17px;
-  line-height:1.65;
-  color:var(--ink);
-  font-weight:400;
-  white-space:pre-wrap;
-  overflow:auto;
-}
-.answer-foot{
-  flex-shrink:0;
-  display:flex;
-  align-items:center;
-  gap:8px;
-  flex-wrap:wrap;
-}
-.kv-pill{
-  height:34px;
-  padding:0 14px;
-  border-radius:var(--pill);
-  background:var(--l1);
-  color:var(--ink-2);
-  font-family:var(--mono);
-  font-size:12.5px;
   display:inline-flex;
   align-items:center;
+  gap:7px;
+  transition:transform .12s, background .12s;
+  white-space:nowrap;
+}
+.run-btn:hover:not(:disabled){background:#0E1015}
+.run-btn:active{transform:scale(0.98)}
+.run-btn:disabled{opacity:.5;cursor:not-allowed}
+.run-dot{
+  width:7px;
+  height:7px;
+  background:var(--ochre);
+  display:inline-block;
+}
+
+/* Quick Alternative Question Chips */
+.q-row{
+  flex-shrink:0;
+  display:flex;
+  flex-wrap:wrap;
   gap:6px;
 }
-.kv-pill strong{color:var(--ink);font-weight:600}
-
-/* Data / Tools / JSON Panels inside Unified Surface */
-.panel-hidden{display:none !important}
-.data-bar{
-  flex-shrink:0;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  flex-wrap:wrap;
-}
-.data-stat{
-  font-family:var(--mono);
-  font-size:13px;
-  color:var(--ice);
-}
-.data-textarea{
-  flex:1;
-  min-height:120px;
-  width:100%;
-  resize:none;
-  background:var(--l1);
-  color:var(--ink);
-  border-radius:var(--r-md);
-  padding:14px 16px;
-  font-family:var(--mono);
-  font-size:12.5px;
-  line-height:1.5;
-}
-.tools-wrap{
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
-}
-.tool-item{
-  height:40px;
-  padding:0 16px;
-  border-radius:var(--pill);
-  background:var(--l3);
-  color:var(--ink);
-  font-family:var(--mono);
-  font-size:13px;
-  display:inline-flex;
-  align-items:center;
-  gap:10px;
-  cursor:pointer;
-}
-.tool-item.off{background:var(--l1);color:var(--ink-3);text-decoration:line-through}
-.tool-x{
-  background:transparent;
-  color:var(--ink-3);
-  font-size:16px;
-  cursor:pointer;
-}
-.tool-x:hover{color:var(--ink)}
-.inline-add{
-  flex-shrink:0;
-  display:flex;
-  gap:8px;
-}
-.pill-input{
-  flex:1;
-  min-width:0;
-  height:42px;
-  padding:0 18px;
-  border-radius:var(--pill);
-  background:var(--l1);
-  color:var(--ink);
-  font-family:var(--sans);
-  font-size:14px;
-}
-.pill-input::placeholder{color:var(--ink-3)}
-.json-pre{
-  flex:1;
-  min-height:0;
-  background:var(--l1);
-  border-radius:var(--r-md);
-  padding:16px;
-  font-family:var(--mono);
-  font-size:12.5px;
-  line-height:1.5;
+.q-btn{
+  border:1px solid var(--rule-soft);
+  border-radius:6px;
+  background:rgba(255,255,255,0.4);
   color:var(--ink-2);
-  overflow:auto;
-}
-
-/* Right 38.2%: Live State Ledger — fills available height */
-.ledger{
-  flex:1;
-  min-height:0;
-  background:var(--l2);
-  border-radius:var(--r-lg);
-  padding:18px;
-  display:flex;
-  flex-direction:column;
-  gap:12px;
-  overflow:hidden;
-}
-.ledger-top{
-  flex-shrink:0;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-}
-.ledger-title{
-  font-size:15.5px;
-  font-weight:700;
-  letter-spacing:-0.015em;
-}
-.fold-btn{
-  height:32px;
-  padding:0 14px;
-  border-radius:var(--pill);
-  background:var(--drop-bg);
-  color:var(--drop-ink);
-  font-family:var(--mono);
+  padding:4px 10px;
+  font-family:var(--sans);
   font-size:12px;
   font-weight:600;
   cursor:pointer;
-  display:none;
+  transition:background .12s, border-color .12s;
 }
-.fold-btn.show{display:inline-flex;align-items:center;gap:6px}
+.q-btn:hover{background:#FFF;border-color:var(--rule);color:var(--ink)}
 
+/* Tab Strip */
+.tab-bar{
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  border-bottom:1px solid var(--rule-soft);
+  padding-bottom:8px;
+}
+.tabs{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.tab{
+  height:28px;
+  padding:0 11px;
+  border-radius:5px;
+  border:1px solid transparent;
+  background:transparent;
+  color:var(--ink-2);
+  font-family:var(--mono);
+  font-size:11px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:0.04em;
+  cursor:pointer;
+}
+.tab:hover{background:rgba(29,33,41,0.07);color:var(--ink)}
+.tab.active{background:var(--tag-bg);color:var(--tag-fg)}
+
+.panel{
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:10px;
+  overflow:auto;
+}
+.panel.hidden{display:none}
+.answer-txt{
+  font-size:15.5px;
+  line-height:1.6;
+  font-weight:500;
+  color:var(--ink);
+  white-space:pre-wrap;
+  overflow:auto;
+}
+.data-area{
+  flex:1;
+  width:100%;
+  min-height:120px;
+  resize:none;
+  border:1px solid var(--rule-soft);
+  border-radius:8px;
+  background:var(--paper-hi);
+  color:var(--ink);
+  padding:10px 12px;
+  font-family:var(--mono);
+  font-size:11.5px;
+  line-height:1.5;
+  outline:none;
+}
+.json-pre{
+  flex:1;
+  min-height:0;
+  overflow:auto;
+  border:1px solid var(--rule-soft);
+  border-radius:8px;
+  background:var(--ink);
+  color:#E6E8EE;
+  padding:12px;
+  font-family:var(--mono);
+  font-size:11.5px;
+  line-height:1.5;
+}
+.tools-grid{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.tool-badge{
+  height:30px;
+  padding:0 10px;
+  border-radius:5px;
+  background:var(--tag-bg);
+  color:var(--tag-fg);
+  font-family:var(--mono);
+  font-size:11.5px;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  cursor:pointer;
+}
+.tool-badge.off{opacity:.42;text-decoration:line-through}
+.tool-badge button{border:none;background:transparent;color:inherit;cursor:pointer;font-size:14px}
+
+.inline-row{
+  flex-shrink:0;
+  display:flex;
+  gap:6px;
+}
+.small-in{
+  flex:1;
+  min-width:0;
+  height:34px;
+  padding:0 10px;
+  border:1px solid var(--rule-soft);
+  border-radius:7px;
+  background:var(--paper-hi);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:13px;
+  outline:none;
+}
+.small-in:focus{border-color:var(--rule)}
+.small-btn{
+  height:34px;
+  padding:0 12px;
+  border:1px solid var(--rule);
+  border-radius:7px;
+  background:transparent;
+  color:var(--ink);
+  font-family:var(--mono);
+  font-size:11px;
+  font-weight:700;
+  text-transform:uppercase;
+  cursor:pointer;
+}
+.small-btn:hover{background:var(--ink);color:#FFF}
+
+/* Right Card: State Ledger (ADD / DROP + Fold Animation) */
 .diff-list{
   flex:1;
   min-height:0;
   overflow-y:auto;
   display:flex;
   flex-direction:column;
-  gap:8px;
+  gap:6px;
   padding-right:2px;
 }
-.diff-item{
+.diff-row{
   flex-shrink:0;
-  border-radius:var(--r-md);
-  padding:11px 14px;
+  border-radius:7px;
+  padding:8px 11px;
   display:flex;
   align-items:flex-start;
-  gap:10px;
-  font-size:13.5px;
-  line-height:1.42;
-  transition:max-height .45s cubic-bezier(.22,1,.36,1),
-             opacity .32s ease,
-             padding .4s ease,
-             margin .4s ease,
-             transform .4s ease;
-  max-height:140px;
+  gap:8px;
+  font-size:13px;
+  font-weight:500;
+  line-height:1.4;
+  transition:max-height .42s cubic-bezier(.22,1,.36,1),
+             opacity .3s ease,
+             padding .36s ease,
+             margin .36s ease,
+             transform .36s ease;
+  max-height:120px;
   overflow:hidden;
   transform-origin:top center;
 }
 .diff-sign{
   font-family:var(--mono);
   font-weight:700;
-  font-size:14px;
   flex-shrink:0;
 }
-.diff-item.is-add{background:var(--add-bg);color:var(--add-ink)}
-.diff-item.is-keep{background:var(--l1);color:var(--ink)}
-.diff-item.is-drop{background:var(--drop-bg);color:var(--drop-ink)}
-.diff-item.is-drop .diff-txt{text-decoration:line-through}
-.diff-item.is-drop.folded{
+.diff-row.is-add{background:var(--add-bg);color:var(--add-ink)}
+.diff-row.is-keep{background:rgba(29,33,41,0.06);color:var(--ink)}
+.diff-row.is-drop{background:var(--drop-bg);color:var(--drop-ink)}
+.diff-row.is-drop .diff-t{text-decoration:line-through}
+.diff-row.is-drop.folded{
   max-height:0;
   opacity:0;
   padding-top:0;
   padding-bottom:0;
-  margin-top:-8px;
+  margin-top:-6px;
   transform:scaleY(0.7);
 }
 
-/* Error pill */
-.err-pill{
-  flex-shrink:0;
+.err-box{
   display:none;
-  padding:10px 18px;
-  border-radius:var(--pill);
+  padding:7px 10px;
+  border-radius:6px;
   background:var(--drop-bg);
   color:var(--drop-ink);
-  font-size:13.5px;
-  font-weight:500;
+  font-family:var(--mono);
+  font-size:11.5px;
 }
-.err-pill.show{display:block}
+.err-box.show{display:block}
 
-/* 3. Massive Test Datasets Strip (160K–220K+ chars) */
-.datasets{
+/* 4. Signature Mustard-Ochre Bottom Band ("How we judge" band from poster) */
+.ochre-band{
   flex-shrink:0;
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:12px;
-}
-.ds-btn{
-  text-align:left;
-  padding:14px 18px;
-  border-radius:var(--r-lg);
-  background:var(--l2);
-  color:var(--ink);
-  cursor:pointer;
+  background:var(--ochre);
+  border-top:1.5px solid var(--rule);
+  padding:12px 28px 14px;
   display:flex;
   flex-direction:column;
-  gap:4px;
-  transition:background .16s ease, transform .14s ease;
+  gap:10px;
 }
-.ds-btn:hover{background:var(--l3);transform:translateY(-1px)}
-.ds-btn.active{background:var(--l4)}
-.ds-size{
-  font-family:var(--mono);
-  font-size:12px;
-  font-weight:600;
-  color:var(--ice);
+.ochre-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:18px;
+}
+.ds-col{
+  text-align:left;
+  border:none;
+  background:transparent;
+  color:var(--ink);
+  cursor:pointer;
+  padding:6px 8px;
+  border-radius:8px;
+  transition:background .12s;
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+}
+.ds-col:hover{background:rgba(29,33,41,0.09)}
+.ds-col.active{background:rgba(29,33,41,0.14)}
+.ds-top{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px;
 }
 .ds-name{
-  font-size:15px;
+  font-weight:800;
+  font-size:13.5px;
+  letter-spacing:-0.01em;
+}
+.ds-size{
+  font-family:var(--mono);
+  font-size:10.5px;
   font-weight:700;
-  letter-spacing:-0.015em;
+  text-transform:uppercase;
+}
+.ds-desc{
+  font-size:12px;
+  color:rgba(29,33,41,0.84);
+  line-height:1.35;
 }
 
-.running .tok-new{opacity:.55}
+.ochre-footer{
+  border-top:1px solid rgba(29,33,41,0.4);
+  padding-top:7px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.ochre-slogan{
+  font-family:var(--display);
+  font-size:clamp(16px,1.7vw,24px);
+  letter-spacing:-0.02em;
+  line-height:1;
+  text-transform:uppercase;
+}
 
-/* Custom subtle Space Gray scrollbars inside inner panes */
 ::-webkit-scrollbar{width:6px;height:6px}
-::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:var(--l4);border-radius:999px}
+::-webkit-scrollbar-thumb{background:rgba(29,33,41,0.25);border-radius:6px}
 
 @media (max-width:1020px){
-  html,body{height:auto;overflow:auto}
-  .shell{height:auto;overflow:visible}
-  .monolith{overflow:visible}
-  .golden-grid{grid-template-columns:1fr}
-  .datasets{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media (max-width:640px){
-  .shell{padding:12px}
-  .monolith{padding:14px;border-radius:24px}
-  .composer{flex-wrap:wrap;border-radius:24px;padding:10px}
-  .btn-hero{width:100%}
-  .datasets{grid-template-columns:1fr}
+  html,body,.page{height:auto;overflow:auto}
+  .cards{grid-template-columns:1fr}
+  .ochre-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
 </head>
 <body>
-<div class="shell" id="root">
-  <!-- Minimal Brand Header -->
-  <header class="top">
-    <div class="brand">
-      <div class="brand-dot" aria-hidden="true">
-        <svg width="17" height="17" viewBox="0 0 18 18" fill="none">
-          <path d="M3 5h12M3 9h8.5M3 13h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-      </div>
-      <span>StateFold</span>
+<div class="page" id="root">
+  <!-- Editorial Masthead -->
+  <header class="masthead">
+    <div class="mast-left">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <polygon points="12,2 21,19 3,19" fill="#8F263B"/>
+        <polygon points="12,7 18,19 6,19" fill="#DFA032"/>
+      </svg>
+      <span>statefold.ai</span>
+      <span class="mast-x">×</span>
+      <span>REAL AI RUNTIME</span>
     </div>
-    <div class="top-meta">
-      <div class="status-pill"><span class="dot-live"></span><span id="healthText">bağlanıyor</span></div>
-      <button class="btn" onclick="resetSession()">Sıfırla</button>
+    <div class="mast-right">
+      <span id="healthMeta">LOW VRAM · CONNECTING</span>
+      <button class="tag btn-tag" onclick="resetSession()">SIFIRLA</button>
     </div>
   </header>
+  <div class="mast-rule"></div>
 
-  <!-- Single Unified Monolith -->
-  <main class="monolith">
-    <!-- 1. Instant Startup Metric Bar -->
-    <section class="hero-strip">
-      <div class="metric-main">
-        <span class="tok-big tok-dim" id="tokRaw">52.4K tok</span>
-        <span class="tok-big tok-arrow">→</span>
-        <span class="tok-big tok-new" id="tokFold">24 tok</span>
+  <!-- Hero Display + Instant Metrics -->
+  <section class="hero">
+    <div class="hero-title" aria-label="StateFold">
+      <span>StateF</span>
+      <!-- Low-poly Faceted AI Bot Orb (matching the poster's iconic orb) -->
+      <svg class="bot-orb" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+        <polygon points="40,4 65,16 74,42 62,67 38,76 14,66 6,40 16,15" fill="#B8BDC6"/>
+        <polygon points="40,4 65,16 52,30 28,30 16,15" fill="#D5D8DF"/>
+        <polygon points="16,15 28,30 14,50 6,40" fill="#AEB4BE"/>
+        <polygon points="65,16 74,42 64,52 52,30" fill="#9DA3AE"/>
+        <polygon points="14,50 28,58 38,76 14,66" fill="#8F96A2"/>
+        <polygon points="64,52 62,67 38,76 52,58" fill="#808794"/>
+        <polygon points="28,58 52,58 38,76" fill="#99A0AC"/>
+        <rect x="17" y="29" width="46" height="22" rx="11" fill="#232833"/>
+        <rect x="21" y="33" width="38" height="14" rx="7" fill="#171B23"/>
+        <circle cx="31" cy="40" r="3.6" fill="#F2C23A"/>
+        <circle cx="49" cy="40" r="3.6" fill="#F2C23A"/>
+      </svg>
+      <span>ld</span><span class="sq-dot"></span>
+    </div>
+
+    <div class="hero-metrics">
+      <div class="tok-readout">
+        <span class="tok-old" id="tokRaw">52.4K TOK</span>
+        <span class="tok-arr">→</span>
+        <span class="tok-new" id="tokFold">24 TOK</span>
       </div>
-      <div class="metric-pills">
-        <span class="m-pill is-save" id="pillSave">−99.9%</span>
-        <span class="m-pill" id="pillRatio">2183×</span>
-        <span class="m-pill is-save" id="pillAdd">+4</span>
-        <span class="m-pill is-drop" id="pillDrop">−2</span>
+      <div class="tag-row">
+        <span class="tag add" id="tagSave">−99.9%</span>
+        <span class="tag" id="tagRatio">2183×</span>
+        <span class="tag" id="tagAdd">+4 ADD</span>
+        <span class="tag crimson" id="tagDrop">−2 DROP</span>
       </div>
-      <div class="bar-wrap"><div class="bar-fill" id="barFill" style="width:4%"></div></div>
+    </div>
+  </section>
+
+  <!-- Twin Rounded-Outline Editorial Cards (Golden Ratio 1.618 : 1) -->
+  <main class="cards">
+    <!-- Left Card: Live AI Query + Answer / Data / Tools / JSON -->
+    <section class="card">
+      <div class="card-head">
+        <span class="eyebrow">REAL AI · ASK ANYTHING IN ANY LANGUAGE</span>
+        <button class="tag btn-tag" onclick="document.getElementById('fileInput').click()">+ DOSYA</button>
+        <input type="file" id="fileInput" hidden multiple accept=".txt,.md,.json,.log,.py,.js,.ts,.csv,.yaml,.yml" onchange="handleFiles(this.files)">
+      </div>
+
+      <div class="composer">
+        <input id="queryInput" placeholder="Devasa veriden istediğin soruyu sor..." onkeydown="if(event.key==='Enter')runFold()">
+        <button class="run-btn" id="runBtn" onclick="runFold()"><span class="run-dot"></span>ÇALIŞTIR</button>
+      </div>
+
+      <div class="q-row" id="qRow"></div>
+
+      <div class="err-box" id="errBox"></div>
+
+      <div class="tab-bar">
+        <div class="tabs">
+          <button class="tab active" id="tAnswer" onclick="setTab('answer')">YANIT</button>
+          <button class="tab" id="tData" onclick="setTab('data')">VERİ <span id="dataBadge"></span></button>
+          <button class="tab" id="tTools" onclick="setTab('tools')">ARAÇLAR</button>
+          <button class="tab" id="tJson" onclick="setTab('json')">JSON</button>
+        </div>
+        <div class="tag-row">
+          <span class="tag" id="mRoute">LOCAL_ACTION</span>
+          <span class="tag crimson" id="mTool">UPDATE_EMAIL</span>
+          <span class="tag" id="mLatency">HAZIR</span>
+        </div>
+      </div>
+
+      <div class="panel" id="pAnswer">
+        <div class="answer-txt" id="foldText"></div>
+      </div>
+
+      <div class="panel hidden" id="pData">
+        <textarea class="data-area" id="rawDataInput" oninput="syncDataStats()"></textarea>
+      </div>
+
+      <div class="panel hidden" id="pTools">
+        <div class="tools-grid" id="toolsGrid"></div>
+        <div class="inline-row">
+          <input class="small-in" id="newToolInput" placeholder="yeni_arac_adi" onkeydown="if(event.key==='Enter')addTool()">
+          <button class="small-btn" onclick="addTool()">EKLE</button>
+        </div>
+      </div>
+
+      <div class="panel hidden" id="pJson">
+        <pre class="json-pre" id="jsonPre">{}</pre>
+      </div>
     </section>
 
-    <div class="err-pill" id="errPill"></div>
-
-    <!-- 2. Golden Ratio Unified Core (61.8% / 38.2%) -->
-    <section class="golden-grid">
-      <!-- 61.8% Action + AI Output + Unified Data/Tools/JSON -->
-      <div class="hub-left">
-        <div class="composer">
-          <input id="queryInput" placeholder="Bu devasa veriden istediğin soruyu sor..." onkeydown="if(event.key==='Enter')runFold()">
-          <button class="btn btn-hero" id="runBtn" onclick="runFold()">Çalıştır</button>
-        </div>
-
-        <div class="q-chips" id="qChips"></div>
-
-        <div class="mode-bar">
-          <div class="tabs">
-            <button class="tab-btn active" id="tAnswer" onclick="setTab('answer')">Yanıt</button>
-            <button class="tab-btn" id="tData" onclick="setTab('data')">Veri <span id="dataSizeBadge"></span></button>
-            <button class="tab-btn" id="tTools" onclick="setTab('tools')">Araçlar</button>
-            <button class="tab-btn" id="tJson" onclick="setTab('json')">JSON</button>
-          </div>
-          <button class="btn btn-soft" onclick="document.getElementById('fileInput').click()">+ Dosya Yükle</button>
-          <input type="file" id="fileInput" hidden multiple accept=".txt,.md,.json,.log,.py,.js,.ts,.csv,.yaml,.yml" onchange="handleFiles(this.files)">
-        </div>
-
-        <!-- Tab: AI Answer -->
-        <div class="surface" id="pAnswer">
-          <div class="answer-text" id="foldText"></div>
-          <div class="answer-foot">
-            <span class="kv-pill">rota <strong id="mRoute">local_action</strong></span>
-            <span class="kv-pill">araç <strong id="mTool">update_email</strong></span>
-            <span class="kv-pill">süre <strong id="mLatency">hazır</strong></span>
-            <span class="kv-pill">güven <strong id="mConf">0.96</strong></span>
-          </div>
-        </div>
-
-        <!-- Tab: Massive Raw Data -->
-        <div class="surface panel-hidden" id="pData">
-          <div class="data-bar">
-            <span class="data-stat" id="dataStat">0 karakter</span>
-            <button class="btn btn-soft" onclick="clearData()">Temizle</button>
-          </div>
-          <textarea class="data-textarea" id="rawDataInput" oninput="syncDataStats()"></textarea>
-        </div>
-
-        <!-- Tab: Tools -->
-        <div class="surface panel-hidden" id="pTools">
-          <div class="tools-wrap" id="toolsWrap"></div>
-          <div class="inline-add">
-            <input class="pill-input" id="newToolInput" placeholder="yeni_arac_ekle" onkeydown="if(event.key==='Enter')addTool()">
-            <button class="btn" onclick="addTool()">Ekle</button>
-          </div>
-        </div>
-
-        <!-- Tab: JSON -->
-        <div class="surface panel-hidden" id="pJson">
-          <div class="data-bar">
-            <span class="data-stat">POST /v1/statefold</span>
-            <button class="btn btn-soft" onclick="copyJson()">Kopyala</button>
-          </div>
-          <pre class="json-pre" id="jsonPre">{}</pre>
-        </div>
+    <!-- Right Card: State Ledger (ADD / DROP + Fold Animation) -->
+    <aside class="card">
+      <div class="card-head">
+        <span class="eyebrow">STATE LEDGER · ADD / DROP</span>
+        <button class="tag crimson btn-tag" id="foldBtn" style="display:none" onclick="toggleDrops()"></button>
       </div>
-
-      <!-- 38.2% Live State Ledger (ADD / DROP + Fold Animation) -->
-      <aside class="hub-right">
-        <div class="ledger">
-          <div class="ledger-top">
-            <span class="ledger-title">Hafıza</span>
-            <button class="fold-btn" id="foldBtn" onclick="toggleDrops()"></button>
-          </div>
-          <div class="diff-list" id="diffList"></div>
-          <div class="inline-add">
-            <input class="pill-input" id="manualFact" placeholder="+ Hafıza ekle" onkeydown="if(event.key==='Enter')addFact()">
-            <button class="btn" onclick="addFact()">Ekle</button>
-          </div>
-        </div>
-      </aside>
-    </section>
-
-    <!-- 3. Extreme-Scale Interactive Datasets (160K - 220K+ chars) -->
-    <section class="datasets" id="datasetsGrid"></section>
+      <div class="diff-list" id="diffList"></div>
+      <div class="inline-row">
+        <input class="small-in" id="manualFact" placeholder="+ Deftere hafıza satırı ekle" onkeydown="if(event.key==='Enter')addFact()">
+        <button class="small-btn" onclick="addFact()">EKLE</button>
+      </div>
+    </aside>
   </main>
+
+  <!-- Signature Mustard-Ochre Bottom Band (Massive 165K–220K+ Test Archives) -->
+  <footer class="ochre-band">
+    <div class="ochre-grid" id="ochreGrid"></div>
+    <div class="ochre-footer">
+      <span class="ochre-slogan">200K+ CONTEXT → 24 TOKENS. ZERO CRASH.</span>
+      <div class="tag-row">
+        <span class="tag">API</span>
+        <span class="tag">MCP</span>
+        <span class="tag">RAG</span>
+        <span class="tag">LOW VRAM</span>
+      </div>
+    </div>
+  </footer>
 </div>
 
 <script>
-/* Extreme-scale realistic dataset generators (160K - 220K+ characters each) */
 function buildSupportArchive() {
   const parts = [];
   for (let i = 1; i <= 1400; i++) {
     parts.push(`[2026-10-${String((i % 28) + 1).padStart(2, '0')} 09:${String(i % 60).padStart(2, '0')}] TICKET #${10000 + i} | status=closed | plan=starter | region=TR-IST | note=rutin fatura sorgusu ve otomatik PDF gonderimi tamamlandi.`);
-    if (i === 420) {
-      parts.push(`[2026-11-02 11:14] TICKET #4821 | musteri=Ahmet Kaya | eski_email=ahmet@eski.com | plan=Pro | aylik_ucret=1490 TL | durum=eski adresle kayitli`);
-    }
-    if (i === 890) {
-      parts.push(`[2026-11-18 14:32] TICKET #4821 GUNCELLEME | musteri=Ahmet Kaya | yeni_email=ahmet@yeni.com | eski_email=ahmet@eski.com iptal edildi | plan=Enterprise yukseltildi | yeni_aylik_ucret=4200 TL`);
-    }
-    if (i === 1150) {
-      parts.push(`[2026-11-24 16:45] IADE TALEBI #9904 | musteri=Zeynep Demir | tutar=2850 TL | neden=cift cekim | onay=finans_onaylandi | iade_durumu=bekliyor`);
-    }
+    if (i === 420) parts.push(`[2026-11-02 11:14] TICKET #4821 | musteri=Ahmet Kaya | eski_email=ahmet@eski.com | plan=Pro | aylik_ucret=1490 TL`);
+    if (i === 890) parts.push(`[2026-11-18 14:32] TICKET #4821 GUNCELLEME | musteri=Ahmet Kaya | yeni_email=ahmet@yeni.com | eski_email=ahmet@eski.com iptal edildi | plan=Enterprise yukseltildi | yeni_aylik_ucret=4200 TL`);
+    if (i === 1150) parts.push(`[2026-11-24 16:45] IADE TALEBI #9904 | musteri=Zeynep Demir | tutar=2850 TL | neden=cift cekim | onay=finans_onaylandi | iade_durumu=bekliyor`);
   }
   return parts.join('\n');
 }
@@ -764,15 +722,9 @@ function buildSecurityArchive() {
   const parts = [];
   for (let i = 1; i <= 1900; i++) {
     parts.push(`[2026-11-27 ${String(i % 24).padStart(2, '0')}:${String(i % 60).padStart(2, '0')}:12] INFO svc=edge-gw-${(i % 6) + 1} req=${50000 + i} latency=${12 + (i % 9)}ms status=200 ok`);
-    if (i === 510) {
-      parts.push(`[2026-11-27 09:10:04] ALERT svc=ssh-bastion src_ip=103.45.67.89 event=brute_force failed_attempts=847 target_user=root action_required=block_ip`);
-    }
-    if (i === 1040) {
-      parts.push(`[2026-11-27 09:15:22] AUDIT svc=iam user=deploy-bot old_role=admin new_role=deployer reason=least_privilege_enforcement`);
-    }
-    if (i === 1520) {
-      parts.push(`[2026-11-27 09:42:18] ALERT svc=api-key-vault leaked_key_id=key_live_9918a status=rotated_to_key_live_4402z affected_service=billing-worker`);
-    }
+    if (i === 510) parts.push(`[2026-11-27 09:10:04] ALERT svc=ssh-bastion src_ip=103.45.67.89 event=brute_force failed_attempts=847 target_user=root action_required=block_ip`);
+    if (i === 1040) parts.push(`[2026-11-27 09:15:22] AUDIT svc=iam user=deploy-bot old_role=admin new_role=deployer reason=least_privilege_enforcement`);
+    if (i === 1520) parts.push(`[2026-11-27 09:42:18] ALERT svc=api-key-vault leaked_key_id=key_live_9918a status=rotated_to_key_live_4402z affected_service=billing-worker`);
   }
   return parts.join('\n');
 }
@@ -780,16 +732,10 @@ function buildSecurityArchive() {
 function buildBoardArchive() {
   const parts = [];
   for (let i = 1; i <= 1250; i++) {
-    parts.push(`[Sprint-${(i % 36) + 1} Notu #${i}] Ekip guncellemesi: API gecikme izleme, rutin QA kosulari, dokumantasyon gozden gecirmesi ve haftalik senkronizasyon kaydi tamamlandi.`);
-    if (i === 310) {
-      parts.push(`[Yonetim Karari - Ekim] Lansman tarihi=15 Mayis | pazarlama_butcesi=40.000 TL | fiyatlandirma=29 USD/ay | urun_lideri=Mert`);
-    }
-    if (i === 780) {
-      parts.push(`[Yonetim Karari - Kasim Revizyonu] Lansman tarihi 15 Mayis'tan 28 Mayis'a ertelendi | pazarlama_butcesi 65.000 TL'ye cikarildi | fiyatlandirma=39 USD/ay oldu | urun_lideri=Elif olarak degisti`);
-    }
-    if (i === 1120) {
-      parts.push(`[Yatirimci Sunumu Hedefi] Seed turu hedefi=1.2M USD | kapanis_hedefi=Temmuz 2026 | odak_pazar=Avrupa ve ABD B2B AI ekipleri`);
-    }
+    parts.push(`[Sprint-${(i % 36) + 1} Notu #${i}] Ekip guncellemesi: API gecikme izleme, rutin QA kosulari, dokumantasyon gozden gecirmesi tamamlandi.`);
+    if (i === 310) parts.push(`[Yonetim Karari - Ekim] Lansman tarihi=15 Mayis | pazarlama_butcesi=40.000 TL | fiyatlandirma=29 USD/ay | urun_lideri=Mert`);
+    if (i === 780) parts.push(`[Yonetim Karari - Kasim Revizyonu] Lansman tarihi 15 Mayis'tan 28 Mayis'a ertelendi | pazarlama_butcesi 65.000 TL'ye cikarildi | fiyatlandirma=39 USD/ay oldu | urun_lideri=Elif`);
+    if (i === 1120) parts.push(`[Yatirimci Sunumu Hedefi] Seed turu hedefi=1.2M USD | kapanis_hedefi=Temmuz 2026 | odak_pazar=Avrupa ve ABD B2B AI ekipleri`);
   }
   return parts.join('\n');
 }
@@ -798,15 +744,9 @@ function buildIncidentArchive() {
   const parts = [];
   for (let i = 1; i <= 1650; i++) {
     parts.push(`[2026-11-26 22:${String(i % 60).padStart(2, '0')}] worker-${(i % 12) + 1} queue_depth=${i % 40} cpu=${24 + (i % 15)}% mem=1.4GB heartbeat=ok`);
-    if (i === 600) {
-      parts.push(`[2026-11-26 23:04:11] ERROR svc=checkout-api commit=a94f21c exception=TimeoutError db_pool_exhausted max_conn=20 active_conn=20 p99_latency=14800ms`);
-    }
-    if (i === 1180) {
-      parts.push(`[2026-11-26 23:19:40] HOTFIX commit=d71e88b author=Can change=db_pool_max_conn_increased_20_to_120_and_idle_timeout_30s result=p99_dropped_to_140ms`);
-    }
-    if (i === 1490) {
-      parts.push(`[2026-11-26 23:35:00] POSTMORTEM_ACTION_ITEM owner=infra-team deadline=2026-12-03 task=add_pgbouncer_and_circuit_breaker`);
-    }
+    if (i === 600) parts.push(`[2026-11-26 23:04:11] ERROR svc=checkout-api commit=a94f21c exception=TimeoutError db_pool_exhausted max_conn=20 p99_latency=14800ms`);
+    if (i === 1180) parts.push(`[2026-11-26 23:19:40] HOTFIX commit=d71e88b author=Can change=db_pool_max_conn_increased_20_to_120 result=p99_dropped_to_140ms`);
+    if (i === 1490) parts.push(`[2026-11-26 23:35:00] POSTMORTEM_ACTION_ITEM owner=infra-team deadline=2026-12-03 task=add_pgbouncer_and_circuit_breaker`);
   }
   return parts.join('\n');
 }
@@ -814,20 +754,20 @@ function buildIncidentArchive() {
 const DATASETS = [
   {
     id: 'support',
-    name: 'Kurumsal Destek Arşivi',
-    sizeLabel: '185K karakter',
+    name: 'Kurumsal Destek',
+    size: '205K CHAR',
+    desc: 'E-posta, plan yükseltme ve iade çelişkileri.',
     domain: 'support',
     tools: ['update_email', 'refund_payment', 'upgrade_plan'],
     build: buildSupportArchive,
     questions: [
-      'Ahmet Kaya’nın güncel e-postası, planı ve yeni ücreti nedir?',
-      'Zeynep Demir’in iade talebi tutarı ve durumu nedir?',
-      'Sipariş #4821 için hangi eski bilgiler geçersiz oldu?'
+      'Ahmet Kaya’nın güncel e-postası, planı ve ücreti nedir?',
+      'Zeynep Demir’in iade talebi tutarı ve durumu nedir?'
     ],
     preview: {
-      raw_tokens: 52400,
+      raw_tokens: 58500,
       fold_tokens: 24,
-      compression_ratio: 2183.3,
+      compression_ratio: 2437.5,
       latency_ms: null,
       output: {
         state: [
@@ -838,54 +778,53 @@ const DATASETS = [
           { op: 'ADD', text: 'Müşteri: Ahmet Kaya (#4821)' },
           { op: 'ADD', text: 'İade bekliyor: Zeynep Demir (#9904, 2850 TL)' }
         ],
-        fold: 'Ahmet Kaya’nın (#4821) güncel e-posta adresi ahmet@yeni.com, güncel planı Enterprise ve aylık ücreti 4.200 TL’dir. Eski e-posta ve Pro plan kayıtları geçersiz kılınmıştır.',
+        fold: 'Ahmet Kaya’nın (#4821) güncel e-posta adresi ahmet@yeni.com, güncel planı Enterprise ve aylık ücreti 4.200 TL’dir. Eski e-posta ve Pro plan kayıtları düşürülmüştür.',
         decision: { route: 'local_action', tool: 'update_email', confidence: 0.96 }
       }
     }
   },
   {
     id: 'security',
-    name: 'Üretim Güvenlik Logu',
-    sizeLabel: '220K karakter',
+    name: 'Güvenlik Logu',
+    size: '220K CHAR',
+    desc: 'SSH saldırgan IP, IAM düşürme ve sızan anahtar.',
     domain: 'security',
     tools: ['block_ip', 'revoke_key', 'audit_iam'],
     build: buildSecurityArchive,
     questions: [
-      'Saldırgan IP adresi nedir ve hangi aksiyon alınmalı?',
-      'deploy-bot yetkisi nasıl değişti?',
-      'Sızan API anahtarı hangisi ve yeni anahtar ID’si nedir?'
+      'Saldırgan IP adresi nedir ve ne yapılmalı?',
+      'Sızan API anahtarı hangisi ve yeni anahtar nedir?'
     ]
   },
   {
     id: 'board',
-    name: 'Yönetim & Sprint Arşivi',
-    sizeLabel: '165K karakter',
+    name: 'Yönetim Arşivi',
+    size: '165K CHAR',
+    desc: 'Değişen lansman tarihi, bütçe ve lider kararları.',
     domain: 'general',
     tools: ['update_roadmap', 'notify_team'],
     build: buildBoardArchive,
     questions: [
-      'Güncel lansman tarihi, bütçe, fiyat ve ürün lideri kim?',
-      'Seed yatırım hedefi ve odak pazar nedir?',
-      'Ekim kararlarından hangileri Kasım’da değişti?'
+      'Güncel lansman tarihi, bütçe, fiyat ve lider kim?',
+      'Seed yatırım hedefi ve odak pazar nedir?'
     ]
   },
   {
     id: 'incident',
-    name: 'Production Incident Logu',
-    sizeLabel: '195K karakter',
+    name: 'Incident Logu',
+    size: '195K CHAR',
+    desc: 'Kök neden, hotfix commit ve p99 düşüşü.',
     domain: 'coding',
     tools: ['rollback_deploy', 'open_incident'],
     build: buildIncidentArchive,
     questions: [
-      'Kesintinin kök nedeni ve hatayı çözen hotfix commit nedir?',
-      'Hotfix sonrası p99 gecikmesi kaç ms’ye düştü?',
+      'Kesintinin kök nedeni ve hotfix commit nedir?',
       'Postmortem aksiyon maddesi ve son tarihi nedir?'
     ]
   }
 ];
 
 let activeDatasetId = 'support';
-let rawData = '';
 let tools = [];
 let activeFacts = [];
 let lastAdded = [];
@@ -893,50 +832,47 @@ let lastDropped = [];
 let dropsFolded = false;
 let sessionId = null;
 
+function esc(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
 function fmtTok(n) {
   n = Number(n || 0);
-  if (n >= 1000) return `${(n / 1000).toFixed(1)}K tok`;
-  return `${Math.round(n)} tok`;
+  return n >= 1000 ? `${(n / 1000).toFixed(1)}K TOK` : `${Math.round(n)} TOK`;
 }
 
-function esc(s) {
-  return String(s || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
-
-function renderDatasets() {
-  document.getElementById('datasetsGrid').innerHTML = DATASETS.map(ds => `
-    <button class="ds-btn ${ds.id === activeDatasetId ? 'active' : ''}" onclick="loadDataset('${ds.id}', true)">
-      <span class="ds-size">${ds.sizeLabel}</span>
-      <span class="ds-name">${esc(ds.name)}</span>
+function renderOchreGrid() {
+  document.getElementById('ochreGrid').innerHTML = DATASETS.map(ds => `
+    <button class="ds-col ${ds.id === activeDatasetId ? 'active' : ''}" onclick="loadDataset('${ds.id}', true)">
+      <div class="ds-top">
+        <span class="ds-name">${esc(ds.name)}</span>
+        <span class="ds-size">${ds.size}</span>
+      </div>
+      <div class="ds-desc">${esc(ds.desc)}</div>
     </button>
   `).join('');
 }
 
-function renderQuickQuestions(ds) {
-  document.getElementById('qChips').innerHTML = (ds.questions || []).map((q, idx) => `
-    <button class="q-chip" onclick="useQuestion(${idx})">${esc(q)}</button>
+function renderQuestions(ds) {
+  document.getElementById('qRow').innerHTML = (ds.questions || []).map((q, i) => `
+    <button class="q-btn" onclick="pickQuestion(${i})">${esc(q)}</button>
   `).join('');
 }
 
-function useQuestion(idx) {
+function pickQuestion(i) {
   const ds = DATASETS.find(x => x.id === activeDatasetId);
-  if (!ds || !ds.questions[idx]) return;
-  document.getElementById('queryInput').value = ds.questions[idx];
+  if (!ds || !ds.questions[i]) return;
+  document.getElementById('queryInput').value = ds.questions[i];
   runFold();
 }
 
 function renderTools() {
-  document.getElementById('toolsWrap').innerHTML = tools.map((t, i) => `
-    <div class="tool-item ${t.enabled ? '' : 'off'}" onclick="toggleTool(${i})">
+  document.getElementById('toolsGrid').innerHTML = tools.map((t, i) => `
+    <div class="tool-badge ${t.enabled ? '' : 'off'}" onclick="toggleTool(${i})">
       <span>${esc(t.name)}</span>
-      <button class="tool-x" onclick="event.stopPropagation();removeTool(${i})">×</button>
+      <button onclick="event.stopPropagation();removeTool(${i})">×</button>
     </div>
   `).join('');
 }
-
 function toggleTool(i) { tools[i].enabled = !tools[i].enabled; renderTools(); }
 function removeTool(i) { tools.splice(i, 1); renderTools(); }
 function addTool() {
@@ -949,23 +885,16 @@ function addTool() {
 }
 
 function syncDataStats() {
-  rawData = document.getElementById('rawDataInput').value;
-  const k = rawData.length >= 1000 ? `${Math.round(rawData.length / 1000)}K` : `${rawData.length}`;
-  document.getElementById('dataSizeBadge').textContent = `(${k})`;
-  document.getElementById('dataStat').textContent = `${rawData.length.toLocaleString('tr-TR')} karakter · ~${fmtTok(rawData.length / 3.5)}`;
-}
-
-function clearData() {
-  document.getElementById('rawDataInput').value = '';
-  syncDataStats();
+  const len = document.getElementById('rawDataInput').value.length;
+  document.getElementById('dataBadge').textContent = len >= 1000 ? `(${Math.round(len / 1000)}K)` : `(${len})`;
 }
 
 function handleFiles(files) {
   Array.from(files || []).forEach(f => {
     const r = new FileReader();
     r.onload = () => {
-      const cur = document.getElementById('rawDataInput').value;
-      document.getElementById('rawDataInput').value = (cur ? cur + '\n\n' : '') + `[${f.name}]\n` + String(r.result || '');
+      const el = document.getElementById('rawDataInput');
+      el.value = (el.value ? el.value + '\n\n' : '') + `[${f.name}]\n` + String(r.result || '');
       syncDataStats();
       setTab('data');
     };
@@ -978,7 +907,7 @@ function setTab(name) {
   ['answer', 'data', 'tools', 'json'].forEach(k => {
     const cap = k[0].toUpperCase() + k.slice(1);
     document.getElementById('t' + cap).classList.toggle('active', k === name);
-    document.getElementById('p' + cap).classList.toggle('panel-hidden', k !== name);
+    document.getElementById('p' + cap).classList.toggle('hidden', k !== name);
   });
 }
 
@@ -986,56 +915,49 @@ function renderLedger(animateFold = false) {
   const list = document.getElementById('diffList');
   const btn = document.getElementById('foldBtn');
   const addSet = new Set(lastAdded);
-
   const rows = [
     ...lastDropped.map(text => ({ kind: 'drop', text })),
     ...activeFacts.map(text => ({ kind: addSet.has(text) ? 'add' : 'keep', text }))
   ];
 
   list.innerHTML = rows.map(r => {
-    if (r.kind === 'drop') {
-      return `<div class="diff-item is-drop ${dropsFolded ? 'folded' : ''}"><span class="diff-sign">−</span><span class="diff-txt">${esc(r.text)}</span></div>`;
-    }
-    if (r.kind === 'add') {
-      return `<div class="diff-item is-add"><span class="diff-sign">+</span><span class="diff-txt">${esc(r.text)}</span></div>`;
-    }
-    return `<div class="diff-item is-keep"><span class="diff-sign">·</span><span class="diff-txt">${esc(r.text)}</span></div>`;
+    if (r.kind === 'drop') return `<div class="diff-row is-drop ${dropsFolded ? 'folded' : ''}"><span class="diff-sign">−</span><span class="diff-t">${esc(r.text)}</span></div>`;
+    if (r.kind === 'add') return `<div class="diff-row is-add"><span class="diff-sign">+</span><span class="diff-t">${esc(r.text)}</span></div>`;
+    return `<div class="diff-row is-keep"><span class="diff-sign">·</span><span class="diff-t">${esc(r.text)}</span></div>`;
   }).join('');
 
   if (lastDropped.length > 0) {
-    btn.classList.add('show');
-    btn.textContent = dropsFolded ? `${lastDropped.length} katlandı · aç` : `${lastDropped.length} düşürüldü · katla`;
+    btn.style.display = 'inline-flex';
+    btn.textContent = dropsFolded ? `${lastDropped.length} KATLANDI · AÇ` : `${lastDropped.length} DROP · KATLA`;
   } else {
-    btn.classList.remove('show');
+    btn.style.display = 'none';
   }
 
   if (animateFold && lastDropped.length > 0) {
     dropsFolded = false;
-    btn.classList.add('show');
-    btn.textContent = 'katlanıyor...';
+    btn.style.display = 'inline-flex';
+    btn.textContent = 'KATLANIYOR...';
     setTimeout(() => {
       dropsFolded = true;
-      document.querySelectorAll('.diff-item.is-drop').forEach(el => el.classList.add('folded'));
-      btn.textContent = `${lastDropped.length} katlandı · aç`;
+      document.querySelectorAll('.diff-row.is-drop').forEach(el => el.classList.add('folded'));
+      btn.textContent = `${lastDropped.length} KATLANDI · AÇ`;
     }, 650);
   }
 }
 
 function toggleDrops() {
   dropsFolded = !dropsFolded;
-  document.querySelectorAll('.diff-item.is-drop').forEach(el => el.classList.toggle('folded', dropsFolded));
-  const btn = document.getElementById('foldBtn');
-  btn.textContent = dropsFolded ? `${lastDropped.length} katlandı · aç` : `${lastDropped.length} düşürüldü · katla`;
+  document.querySelectorAll('.diff-row.is-drop').forEach(el => el.classList.toggle('folded', dropsFolded));
+  document.getElementById('foldBtn').textContent = dropsFolded
+    ? `${lastDropped.length} KATLANDI · AÇ`
+    : `${lastDropped.length} DROP · KATLA`;
 }
 
 function addFact() {
   const inp = document.getElementById('manualFact');
   const v = inp.value.trim();
   if (!v) return;
-  if (!activeFacts.includes(v)) {
-    activeFacts.push(v);
-    lastAdded.push(v);
-  }
+  if (!activeFacts.includes(v)) { activeFacts.push(v); lastAdded.push(v); }
   inp.value = '';
   renderLedger(false);
 }
@@ -1045,7 +967,6 @@ function applyResult(data, isPreview = false) {
   const ops = Array.isArray(out.state) ? out.state : [];
   const added = ops.filter(o => o.op === 'ADD').map(o => o.text);
   const dropped = ops.filter(o => o.op === 'DROP').map(o => o.text);
-
   lastAdded = added;
   lastDropped = dropped;
 
@@ -1054,9 +975,7 @@ function applyResult(data, isPreview = false) {
   } else {
     const dSet = new Set(dropped.map(x => x.toLowerCase()));
     activeFacts = activeFacts.filter(f => !dSet.has(f.toLowerCase()));
-    added.forEach(a => {
-      if (!activeFacts.some(f => f.toLowerCase() === a.toLowerCase())) activeFacts.push(a);
-    });
+    added.forEach(a => { if (!activeFacts.some(f => f.toLowerCase() === a.toLowerCase())) activeFacts.push(a); });
   }
 
   const rawT = Number(data.raw_tokens || 1);
@@ -1066,22 +985,18 @@ function applyResult(data, isPreview = false) {
 
   document.getElementById('tokRaw').textContent = fmtTok(rawT);
   document.getElementById('tokFold').textContent = fmtTok(foldT);
-  document.getElementById('pillSave').textContent = `−${savePct >= 99 ? savePct.toFixed(1) : Math.round(savePct)}%`;
-  document.getElementById('pillRatio').textContent = `${ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1)}×`;
-  document.getElementById('pillAdd').textContent = `+${added.length}`;
-  document.getElementById('pillDrop').textContent = `−${dropped.length}`;
-
-  const pctWidth = Math.min(100, Math.max(3, Math.round((foldT / Math.max(1, rawT)) * 100)));
-  document.getElementById('barFill').style.width = `${pctWidth}%`;
+  document.getElementById('tagSave').textContent = `−${savePct >= 99 ? savePct.toFixed(1) : Math.round(savePct)}%`;
+  document.getElementById('tagRatio').textContent = `${ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1)}×`;
+  document.getElementById('tagAdd').textContent = `+${added.length} ADD`;
+  document.getElementById('tagDrop').textContent = `−${dropped.length} DROP`;
 
   document.getElementById('foldText').textContent = out.fold || '—';
   const dec = out.decision || {};
-  document.getElementById('mRoute').textContent = dec.route || '—';
-  document.getElementById('mTool').textContent = dec.tool || 'yok';
-  document.getElementById('mLatency').textContent = data.latency_ms != null ? `${Math.round(data.latency_ms)} ms` : 'hazır';
-  document.getElementById('mConf').textContent = dec.confidence != null ? Number(dec.confidence).toFixed(2) : '—';
-
+  document.getElementById('mRoute').textContent = (dec.route || '—').toUpperCase();
+  document.getElementById('mTool').textContent = (dec.tool || 'NO TOOL').toUpperCase();
+  document.getElementById('mLatency').textContent = data.latency_ms != null ? `${Math.round(data.latency_ms)} MS` : 'HAZIR';
   document.getElementById('jsonPre').textContent = JSON.stringify(data, null, 2);
+
   dropsFolded = false;
   renderLedger(!isPreview && dropped.length > 0);
 }
@@ -1090,13 +1005,12 @@ function loadDataset(id, autoRun = false) {
   const ds = DATASETS.find(x => x.id === id);
   if (!ds) return;
   activeDatasetId = id;
-  rawData = ds.build();
-  document.getElementById('rawDataInput').value = rawData;
+  document.getElementById('rawDataInput').value = ds.build();
   syncDataStats();
   tools = (ds.tools || []).map(name => ({ name, enabled: true }));
   renderTools();
-  renderDatasets();
-  renderQuickQuestions(ds);
+  renderOchreGrid();
+  renderQuestions(ds);
   document.getElementById('queryInput').value = ds.questions[0];
 
   if (autoRun) {
@@ -1110,19 +1024,16 @@ function loadDataset(id, autoRun = false) {
 }
 
 async function runFold() {
-  const err = document.getElementById('errPill');
+  const err = document.getElementById('errBox');
   err.classList.remove('show');
-
   const query = document.getElementById('queryInput').value.trim();
   const ctx = document.getElementById('rawDataInput').value.trim() || query;
   if (!query) return;
 
   const ds = DATASETS.find(x => x.id === activeDatasetId);
   const btn = document.getElementById('runBtn');
-  const root = document.getElementById('root');
   btn.disabled = true;
-  btn.textContent = 'Çalışıyor...';
-  root.classList.add('running');
+  btn.innerHTML = '<span class="run-dot"></span>ÇALIŞIYOR...';
 
   try {
     const res = await fetch('/v1/statefold', {
@@ -1147,8 +1058,7 @@ async function runFold() {
     err.classList.add('show');
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Çalıştır';
-    root.classList.remove('running');
+    btn.innerHTML = '<span class="run-dot"></span>ÇALIŞTIR';
   }
 }
 
@@ -1161,16 +1071,12 @@ function resetSession() {
   renderLedger(false);
 }
 
-function copyJson() {
-  navigator.clipboard.writeText(document.getElementById('jsonPre').textContent || '');
-}
-
 async function loadHealth() {
   try {
     const h = await (await fetch('/health')).json();
-    document.getElementById('healthText').textContent = `${h.model || 'ai'} · ${h.vram_mode || 'low'}`;
+    document.getElementById('healthMeta').textContent = `${h.model || 'AI'} · ${String(h.vram_mode || 'low').toUpperCase()} VRAM`;
   } catch (_) {
-    document.getElementById('healthText').textContent = 'çevrimdışı';
+    document.getElementById('healthMeta').textContent = 'OFFLINE';
   }
 }
 
