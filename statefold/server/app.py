@@ -369,7 +369,7 @@ class CompanyStore:
             tool_l = (tool_called or "").lower()
             fold_l = fold_summary.lower()
 
-            if "fire" in tool_l or "revoke" in tool_l or "block_ip" in tool_l or "leaked" in fold_l or "breach" in fold_l:
+            if "fire" in tool_l or "revoke" in tool_l or "block_ip" in tool_l or "leaked" in fold_l or "breach" in fold_l or "fired" in fold_l or "fire " in fold_l:
                 for h in self.human_hands:
                     if h["id"] == "hand-01" and h["status"] != "FIRED":
                         h["status"] = "FIRED"
