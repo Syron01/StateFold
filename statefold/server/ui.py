@@ -170,6 +170,21 @@ body::before{
   font-size:11px;
 }
 .hud-ms{color:var(--ink-3);font-size:11px}
+.demo-btn{
+  border:2px solid var(--midnight-0);
+  background:var(--midnight-0);
+  color:var(--ice);
+  border-radius:8px;
+  padding:7px 11px;
+  font-family:var(--mono);
+  font-size:10.5px;
+  font-weight:700;
+  cursor:pointer;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+}
+.demo-btn:hover{background:var(--midnight-2);color:#fff}
+.demo-btn:disabled{opacity:.5;cursor:not-allowed}
 .reset-btn{
   border:2px solid var(--rule);
   background:transparent;
@@ -628,6 +643,10 @@ body::before{
         <span class="hud-lbl">TREASURY</span>
         <span class="val" id="hudTreasury">$0.00</span>
       </div>
+      <div class="hud-box" title="LLM &amp; ops cost saved for paying clients">
+        <span class="hud-lbl">CLIENTS SAVED</span>
+        <span id="hudSaved" style="color:var(--green)">$0.00</span>
+      </div>
       <div class="hud-box">
         <span class="hud-lbl">HANDS</span>
         <span id="hudHands">0 HIRED · 0 FIRED</span>
@@ -637,6 +656,7 @@ body::before{
         <span class="hud-ratio" id="hudRatio">—</span>
         <span class="hud-ms" id="hudMs">—</span>
       </div>
+      <button class="demo-btn" id="demoBtn" title="Run live 3-step autonomous stage demo from $0.00">3-MIN DEMO</button>
       <button class="reset-btn" id="resetBtn" title="Reset LLC treasury back to $0.00 for stage demo">RESET $0</button>
     </div>
   </header>
@@ -652,6 +672,7 @@ body::before{
           <button class="tab" data-pane="paneQuestions">QUESTIONS (16)</button>
           <button class="tab" data-pane="paneHands">HUMAN HANDS</button>
           <button class="tab" data-pane="paneRaw">RAW DATA</button>
+          <button class="tab" data-pane="paneApi">API / BUY</button>
           <button class="tab" data-pane="paneJson">JSON</button>
         </div>
         <span class="badge" id="charBadge">0 chars</span>
@@ -707,7 +728,29 @@ body::before{
           <textarea id="rawInput" class="raw-editor" spellcheck="false"></textarea>
         </div>
 
-        <!-- PANE 5: RAW JSON -->
+        <!-- PANE 5: API / BUY -->
+        <div id="paneApi" class="pane">
+          <div class="split-grid">
+            <div class="split-box">
+              <div class="split-title">PAY-AS-YOU-GO API</div>
+              <strong>$0.35 / 1K folded tokens</strong> — Cuts GPT/Claude input bills by 85–95% with zero stale-memory hallucinations. Zero human onboarding; AI provisions &amp; bills autonomously.
+            </div>
+            <div class="split-box">
+              <div class="split-title">ENTERPRISE SELF-HOSTED · $199/MO</div>
+              Drop-in OpenAI proxy (<code>/v1/chat/completions</code>) + 2M-char context engine running locally at ~1.5 GB VRAM. Keep 100% of sensitive logs on-prem.
+            </div>
+          </div>
+          <pre class="json-box" style="min-height:130px">curl -X POST http://127.0.0.1:7870/v1/statefold \
+  -H "Content-Type: application/json" \
+  -d '{
+    "raw_context": "&lt;paste 250K+ chars of logs, tickets, or docs&gt;",
+    "query": "What is the latest verified truth and next action?",
+    "tools": ["hire_human_hand", "fire_human_hand", "issue_refund"],
+    "session_id": "new"
+  }'</pre>
+        </div>
+
+        <!-- PANE 6: RAW JSON -->
         <div id="paneJson" class="pane">
           <pre id="jsonBox" class="json-box">{}</pre>
         </div>
@@ -976,6 +1019,7 @@ function renderMemory() {
 function renderCompany(comp) {
   if (!comp) return;
   document.getElementById('hudTreasury').textContent = `$${Number(comp.treasury_usd || 0).toFixed(2)}`;
+  document.getElementById('hudSaved').textContent = `$${Number(comp.client_saved_usd || 0).toFixed(2)}`;
   document.getElementById('hudHands').textContent = `${comp.hands_hired || 0} HIRED · ${comp.hands_fired || 0} FIRED`;
 
   const hl = document.getElementById('handsList');
@@ -1117,6 +1161,31 @@ async function runQuery() {
 document.getElementById('runBtn').addEventListener('click', runQuery);
 document.getElementById('queryInput').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') runQuery();
+});
+
+// ── 3-MIN STAGE DEMO AUTO-RUNNER ───────────────────────────────────
+document.getElementById('demoBtn').addEventListener('click', async () => {
+  const dbtn = document.getElementById('demoBtn');
+  dbtn.disabled = true;
+  dbtn.textContent = 'RUNNING...';
+  try {
+    await document.getElementById('resetBtn').click();
+    document.querySelector('#leftTabs .tab[data-pane="paneDecision"]').click();
+    document.querySelector('#rightTabs .tab[data-rpane="rLedger"]').click();
+    const steps = [
+      ['support', "What is Alex Mercer's current email, plan, and monthly fee?"],
+      ['security', 'What is the attacking IP address, how many SSH attempts failed, and should contractor Marcus Vance be fired?'],
+      ['board', 'What are the current launch date, marketing budget, pricing, and Delaware notary hand action?']
+    ];
+    for (const [ds, q] of steps) {
+      selectDataset(ds, q);
+      await runQuery();
+      await new Promise(r => setTimeout(r, 900));
+    }
+  } finally {
+    dbtn.disabled = false;
+    dbtn.textContent = '3-MIN DEMO';
+  }
 });
 
 // ── INIT ───────────────────────────────────────────────────────────

@@ -53,7 +53,7 @@ from statefold.schema import (
 from statefold.server.sessions import store as session_store
 
 LLAMA_BACKEND_URL = f"http://{LLAMA_HOST}:{LLAMA_PORT}"
-MAX_SINGLE_PASS_CHARS = 1800
+MAX_SINGLE_PASS_CHARS = 1200
 _http_client: httpx.AsyncClient | None = None
 _llama_proc: subprocess.Popen | None = None
 
@@ -288,6 +288,7 @@ class CompanyStore:
             self.starting_capital_usd = 0.0
             self.earned_usd = 0.0
             self.spent_usd = 0.0
+            self.client_saved_usd = 0.0
             self.jobs_completed = 0
             self.tokens_saved = 0
             self.human_hands: list[dict] = [
@@ -326,6 +327,7 @@ class CompanyStore:
                 "treasury_usd": round(self.earned_usd - self.spent_usd, 2),
                 "earned_usd": round(self.earned_usd, 2),
                 "spent_usd": round(self.spent_usd, 2),
+                "client_saved_usd": round(self.client_saved_usd, 2),
                 "jobs_completed": self.jobs_completed,
                 "tokens_saved": self.tokens_saved,
                 "hands_hired": hired,
@@ -346,7 +348,10 @@ class CompanyStore:
             saved = max(0, raw_tokens - fold_tokens)
             # Enterprise API billing: $14 base + $0.35 per 1K tokens folded (saves client ~90% vs raw LLM)
             revenue = round(min(65.0, max(12.0, 14.0 + (raw_tokens / 1000.0) * 0.35)), 2)
+            # Raw frontier LLM + human ops cost avoided by client (~8.5x StateFold fee)
+            client_saved = round(revenue * 8.5, 2)
             self.earned_usd = round(self.earned_usd + revenue, 2)
+            self.client_saved_usd = round(self.client_saved_usd + client_saved, 2)
             self.jobs_completed += 1
             self.tokens_saved += saved
             self.events.insert(
@@ -445,6 +450,7 @@ class CompanyStore:
 
             return {
                 "revenue_usd": revenue,
+                "client_saved_usd": client_saved,
                 "action": action_taken,
                 "treasury_usd": round(self.earned_usd - self.spent_usd, 2),
             }
@@ -541,7 +547,7 @@ async def run_statefold(inp: StateFoldInput) -> dict:
             {"role": "system", "content": STATEFOLD_SYSTEM_PROMPT},
             {"role": "user", "content": user_msg},
         ],
-        "max_tokens": 200,
+        "max_tokens": 160,
         "temperature": 0.0,
         "reasoning_budget": 0,
         "chat_template_kwargs": {"enable_thinking": False},
