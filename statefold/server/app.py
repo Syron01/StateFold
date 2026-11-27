@@ -890,6 +890,40 @@ _NOISE_MARKERS = (
 )
 
 
+def _parse_dataset_json(raw: str) -> tuple[str, list[dict]]:
+    """Parse strict JSON or salvage complete fold/state items if output was truncated mid-string."""
+    text = (raw or "").strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.S).strip()
+    try:
+        parsed = json.loads(text)
+        fold_txt = str(parsed.get("fold", "")).strip()
+        ops = parsed.get("state", [])
+        if isinstance(ops, list):
+            return fold_txt, [
+                {"op": str(o.get("op", "ADD")).upper(), "fact": str(o.get("fact", "")).strip()}
+                for o in ops
+                if isinstance(o, dict) and str(o.get("fact", "")).strip()
+            ]
+    except Exception:
+        pass
+
+    # Salvage fold and any complete {"op": ..., "fact": ...} objects from partial JSON
+    m_fold = re.search(r'"fold"\s*:\s*"((?:[^"\\]|\\.)*)"', text)
+    fold_txt = m_fold.group(1).replace('\\"', '"').replace("\\n", " ").strip() if m_fold else ""
+    ops = []
+    for m in re.finditer(
+        r'\{\s*"op"\s*:\s*"(ADD|DROP)"\s*,\s*"fact"\s*:\s*"((?:[^"\\]|\\.)*)"\s*\}',
+        text,
+    ):
+        fact = m.group(2).replace('\\"', '"').replace("\\n", " ").strip()
+        if fact:
+            ops.append({"op": m.group(1), "fact": fact})
+    if not fold_txt and ops:
+        fold_txt = ops[0]["fact"]
+    return fold_txt, ops
+
+
 @app.post("/v1/dataset/tick")
 async def dataset_tick(req: DatasetTickRequest):
     """
@@ -906,17 +940,18 @@ async def dataset_tick(req: DatasetTickRequest):
             for ln in full_raw.splitlines()
             if ln.strip() and not any(m in ln for m in _NOISE_MARKERS)
         ]
-        clean_context = "\n".join(signal_lines[:40]) if signal_lines else full_raw[:3000]
+        # Keep the latest 14 signal records so prompt size stays fast & constant even on Loop #500
+        clean_context = "\n".join(signal_lines[-14:]) if signal_lines else full_raw[:2400]
         lang_name = "Turkish" if req.lang.lower().startswith("tr") else "English"
 
         sys_prompt = (
             f"You are StateFold, a real-time memory engine. Respond ONLY with valid JSON. "
-            f"Write ALL text in {lang_name}. "
+            f"Write ALL text in {lang_name}. Keep every fact short (under 140 chars). "
             f"Read the clean records extracted from a 10,000-row raw dataset and apply the user's rule. "
-            f"Return JSON: {{\"fold\":\"concise 1-2 sentence summary in {lang_name}\","
-            f"\"state\":[{{\"op\":\"ADD\",\"fact\":\"current verified fact in {lang_name}\"}},"
-            f"{{\"op\":\"DROP\",\"fact\":\"superseded/old fact in {lang_name}\"}}]}}. "
-            f"Include 2-5 ADD items for latest relevant facts and 1-3 DROP items for outdated/superseded facts."
+            f"Return JSON: {{\"fold\":\"concise 1 sentence summary in {lang_name}\","
+            f"\"state\":[{{\"op\":\"ADD\",\"fact\":\"short verified fact in {lang_name}\"}},"
+            f"{{\"op\":\"DROP\",\"fact\":\"short superseded/old fact in {lang_name}\"}}]}}. "
+            f"Include 2-3 ADD items and 1-2 DROP items."
         )
         user_prompt = f"USER RULE: {req.rule.strip()}\n\nSIGNAL RECORDS:\n{clean_context}"
 
@@ -928,7 +963,7 @@ async def dataset_tick(req: DatasetTickRequest):
                     {"role": "system", "content": sys_prompt},
                     {"role": "user", "content": user_prompt},
                 ],
-                "max_tokens": 260,
+                "max_tokens": 480,
                 "temperature": 0.1,
                 "reasoning_budget": 0,
                 "chat_template_kwargs": {"enable_thinking": False},
@@ -963,11 +998,7 @@ async def dataset_tick(req: DatasetTickRequest):
         )
         resp.raise_for_status()
         content = resp.json()["choices"][0]["message"].get("content", "").strip()
-        parsed = json.loads(content)
-        fold_txt = str(parsed.get("fold", "")).strip()
-        state_ops = parsed.get("state", [])
-        if not isinstance(state_ops, list):
-            state_ops = []
+        fold_txt, state_ops = _parse_dataset_json(content)
 
         fold_tokens = max(1, int((len(fold_txt) + sum(len(str(o.get("fact", ""))) for o in state_ops)) / 3.4))
         true_ratio = round(true_raw_tokens / fold_tokens, 2)
