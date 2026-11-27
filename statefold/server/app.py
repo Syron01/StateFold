@@ -901,34 +901,80 @@ async def dataset_tick(req: DatasetTickRequest):
         full_raw = req.raw_dataset or ""
         true_raw_tokens = max(1, int(len(full_raw) / 3.4))
 
-        # Pre-fold: strip obvious corrupted/duplicate telemetry noise rows from the 10K+ raw stream
         signal_lines = [
             ln.strip()
             for ln in full_raw.splitlines()
             if ln.strip() and not any(m in ln for m in _NOISE_MARKERS)
         ]
-        clean_context = "\n".join(signal_lines) if signal_lines else full_raw[:4000]
-
+        clean_context = "\n".join(signal_lines[:40]) if signal_lines else full_raw[:3000]
         lang_name = "Turkish" if req.lang.lower().startswith("tr") else "English"
-        q = (
-            f"{req.rule.strip()} "
-            f"(Answer in {lang_name}. Put superseded/old facts in state with op='DROP' and latest verified facts with op='ADD'.)"
+
+        sys_prompt = (
+            f"You are StateFold, a real-time memory engine. Respond ONLY with valid JSON. "
+            f"Write ALL text in {lang_name}. "
+            f"Read the clean records extracted from a 10,000-row raw dataset and apply the user's rule. "
+            f"Return JSON: {{\"fold\":\"concise 1-2 sentence summary in {lang_name}\","
+            f"\"state\":[{{\"op\":\"ADD\",\"fact\":\"current verified fact in {lang_name}\"}},"
+            f"{{\"op\":\"DROP\",\"fact\":\"superseded/old fact in {lang_name}\"}}]}}. "
+            f"Include 2-5 ADD items for latest relevant facts and 1-3 DROP items for outdated/superseded facts."
         )
-        inp = StateFoldInput(
-            raw_context=clean_context,
-            query=q,
-            domain="finance_dataset",
-            tools=["update_memory", "drop_outdated", "alert_desk"],
-            current_state=req.current_state[-12:],
+        user_prompt = f"USER RULE: {req.rule.strip()}\n\nSIGNAL RECORDS:\n{clean_context}"
+
+        client = _get_client()
+        resp = await client.post(
+            f"{LLAMA_BACKEND_URL}/v1/chat/completions",
+            json={
+                "messages": [
+                    {"role": "system", "content": sys_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+                "max_tokens": 260,
+                "temperature": 0.1,
+                "reasoning_budget": 0,
+                "chat_template_kwargs": {"enable_thinking": False},
+                "response_format": {
+                    "type": "json_schema",
+                    "json_schema": {
+                        "name": "dataset_fold",
+                        "strict": True,
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "fold": {"type": "string"},
+                                "state": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "op": {"type": "string", "enum": ["ADD", "DROP"]},
+                                            "fact": {"type": "string"},
+                                        },
+                                        "required": ["op", "fact"],
+                                        "additionalProperties": False,
+                                    },
+                                },
+                            },
+                            "required": ["fold", "state"],
+                            "additionalProperties": False,
+                        },
+                    },
+                },
+            },
         )
-        res = await run_statefold(inp)
-        out = res["output"]
-        fold_tokens = max(1, res["fold_tokens"])
+        resp.raise_for_status()
+        content = resp.json()["choices"][0]["message"].get("content", "").strip()
+        parsed = json.loads(content)
+        fold_txt = str(parsed.get("fold", "")).strip()
+        state_ops = parsed.get("state", [])
+        if not isinstance(state_ops, list):
+            state_ops = []
+
+        fold_tokens = max(1, int((len(fold_txt) + sum(len(str(o.get("fact", ""))) for o in state_ops)) / 3.4))
         true_ratio = round(true_raw_tokens / fold_tokens, 2)
         latency_ms = round((time.perf_counter() - t0) * 1000, 1)
         return {
             "cycle": req.cycle,
-            "output": out.model_dump(),
+            "output": {"fold": fold_txt, "state": state_ops, "tool_calls": []},
             "raw_tokens": true_raw_tokens,
             "fold_tokens": fold_tokens,
             "compression_ratio": true_ratio,

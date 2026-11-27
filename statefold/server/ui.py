@@ -15,23 +15,23 @@ STUDIO_HTML = r"""<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* 90-60-10 Neutral Space Gray + Soft Gray (ZERO BLUE) + Semantic +Green / -Red only for ADD/DROP */
+/* Snow White Minimalist · ZERO BLUE · Projector Scale · Semantic +Green / -Red only for ADD/DROP */
 :root{
-  --bg-90:#111214;
-  --surf-60:#1A1B1E;
-  --surf-hi:#232529;
-  --line:#2E3035;
-  --accent-10:#F2F3F5;
-  --ink:#ECEEEF;
-  --muted:#8E9196;
-  --dim:#5B5E64;
+  --bg-90:#FFFFFF;
+  --surf-60:#F5F6F8;
+  --surf-hi:#EAECEF;
+  --line:#D9DCE2;
+  --accent-10:#111214;
+  --ink:#141518;
+  --muted:#5A5F69;
+  --dim:#858B96;
 
-  --add:#34D399;
-  --add-bg:rgba(52,211,153,.11);
-  --add-bd:rgba(52,211,153,.38);
-  --drop:#F87171;
-  --drop-bg:rgba(248,113,113,.11);
-  --drop-bd:rgba(248,113,113,.38);
+  --add:#059669;
+  --add-bg:#ECFDF5;
+  --add-bd:#6EE7B7;
+  --drop:#DC2626;
+  --drop-bg:#FEF2F2;
+  --drop-bd:#FCA5A5;
 
   --display:'Archivo Black',Impact,sans-serif;
   --sans:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,sans-serif;
@@ -46,17 +46,17 @@ html,body{
   background:var(--bg-90);
   color:var(--ink);
   font-family:var(--sans);
-  font-weight:600;
+  font-weight:700;
   -webkit-font-smoothing:antialiased;
 }
 
 .shell{
   width:100vw;
   height:100vh;
-  padding:18px 28px 20px;
+  padding:20px 30px 22px;
   display:flex;
   flex-direction:column;
-  gap:14px;
+  gap:16px;
 }
 
 /* ── TOP BAR WITH 4 TABS + TR/EN SWITCHER ───────────────────────── */
@@ -65,11 +65,11 @@ html,body{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:16px;
+  gap:18px;
 }
 .logo{
   font-family:var(--display);
-  font-size:32px;
+  font-size:38px;
   line-height:1;
   letter-spacing:-.045em;
   color:var(--accent-10);
@@ -79,10 +79,10 @@ html,body{
 }
 .logo-dot{
   display:inline-block;
-  width:8px;
-  height:8px;
+  width:10px;
+  height:10px;
   background:var(--accent-10);
-  margin-left:3px;
+  margin-left:4px;
 }
 
 .nav-tabs{
@@ -90,21 +90,21 @@ html,body{
   align-items:center;
   gap:6px;
   background:var(--surf-60);
-  border:1px solid var(--line);
-  border-radius:12px;
-  padding:4px;
+  border:2px solid var(--line);
+  border-radius:14px;
+  padding:5px;
 }
 .nav-tab{
   border:none;
   background:transparent;
   color:var(--muted);
   font-family:var(--mono);
-  font-size:13px;
+  font-size:15px;
   font-weight:700;
   letter-spacing:.04em;
   text-transform:uppercase;
-  padding:9px 16px;
-  border-radius:8px;
+  padding:12px 20px;
+  border-radius:10px;
   cursor:pointer;
   transition:background .12s,color .12s;
   white-space:nowrap;
@@ -112,7 +112,7 @@ html,body{
 .nav-tab:hover{color:var(--ink)}
 .nav-tab.active{
   background:var(--accent-10);
-  color:var(--bg-90);
+  color:#FFFFFF;
 }
 
 .top-right{
@@ -123,47 +123,47 @@ html,body{
 .lang-switch{
   display:inline-flex;
   background:var(--surf-60);
-  border:1px solid var(--line);
-  border-radius:10px;
-  padding:3px;
-  gap:3px;
+  border:2px solid var(--line);
+  border-radius:12px;
+  padding:4px;
+  gap:4px;
 }
 .lang-btn{
   border:none;
   background:transparent;
   color:var(--muted);
   font-family:var(--mono);
-  font-size:13px;
+  font-size:15px;
   font-weight:700;
-  padding:7px 14px;
-  border-radius:7px;
+  padding:10px 18px;
+  border-radius:8px;
   cursor:pointer;
 }
 .lang-btn.active{
   background:var(--accent-10);
-  color:var(--bg-90);
+  color:#FFFFFF;
 }
 
 .btn{
-  height:42px;
-  padding:0 18px;
-  border-radius:10px;
-  border:1px solid var(--line);
-  background:var(--surf-60);
+  height:56px;
+  padding:0 24px;
+  border-radius:12px;
+  border:2px solid var(--line);
+  background:#FFFFFF;
   color:var(--ink);
   font-family:var(--mono);
-  font-size:13px;
+  font-size:15px;
   font-weight:700;
   letter-spacing:.04em;
   text-transform:uppercase;
   cursor:pointer;
   white-space:nowrap;
 }
-.btn:hover{background:var(--surf-hi);border-color:var(--muted)}
+.btn:hover{background:var(--surf-hi);border-color:var(--ink)}
 .btn.primary{
   background:var(--accent-10);
   border-color:var(--accent-10);
-  color:var(--bg-90);
+  color:#FFFFFF;
 }
 .btn.primary:hover{opacity:.9}
 .btn:disabled{opacity:.4;cursor:not-allowed}
@@ -183,24 +183,24 @@ html,body{
   flex-shrink:0;
   display:flex;
   align-items:center;
-  gap:10px;
-  padding:8px 12px;
-  border-radius:14px;
+  gap:12px;
+  padding:10px 14px;
+  border-radius:16px;
   background:var(--surf-60);
-  border:1px solid var(--line);
+  border:2px solid var(--line);
 }
 .txt-input{
   flex:1;
   min-width:0;
-  height:44px;
+  height:56px;
   border:none;
   background:transparent;
   color:var(--accent-10);
   font-family:var(--sans);
-  font-size:18px;
-  font-weight:700;
+  font-size:21px;
+  font-weight:800;
   outline:none;
-  padding:0 6px;
+  padding:0 8px;
 }
 .txt-input::placeholder{color:var(--dim)}
 
@@ -209,68 +209,70 @@ html,body{
   flex:1;
   min-height:0;
   display:grid;
-  grid-template-columns:1.25fr 1fr;
-  gap:14px;
+  grid-template-columns:1.15fr 1fr;
+  gap:18px;
 }
 .panel{
   min-height:0;
-  background:var(--surf-60);
-  border:1px solid var(--line);
-  border-radius:14px;
+  background:#FFFFFF;
+  border:2px solid var(--line);
+  border-radius:16px;
   display:flex;
   flex-direction:column;
   overflow:hidden;
 }
 .panel-head{
   flex-shrink:0;
-  padding:12px 18px;
-  border-bottom:1px solid var(--line);
+  padding:14px 20px;
+  background:var(--surf-60);
+  border-bottom:2px solid var(--line);
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:10px;
+  gap:12px;
 }
 .panel-title{
   font-family:var(--mono);
-  font-size:13px;
+  font-size:15.5px;
   font-weight:700;
-  letter-spacing:.07em;
+  letter-spacing:.06em;
   text-transform:uppercase;
   color:var(--accent-10);
 }
 .panel-meta{
   font-family:var(--mono);
-  font-size:12px;
+  font-size:14px;
+  font-weight:700;
   color:var(--muted);
 }
 .scroll{
   flex:1;
   min-height:0;
   overflow-y:auto;
-  padding:14px 16px;
+  padding:16px 18px;
   display:flex;
   flex-direction:column;
-  gap:9px;
+  gap:12px;
 }
 
 /* ── SEMANTIC +GREEN / -RED MEMORY DIFF ROWS ────────────────────── */
 .op-row{
-  padding:12px 15px;
-  border-radius:10px;
+  padding:15px 18px;
+  border-radius:12px;
   display:flex;
   flex-direction:column;
-  gap:4px;
+  gap:6px;
   animation:fadeIn .22s ease;
 }
 .op-row.add{
   background:var(--add-bg);
-  border:1px solid var(--add-bd);
-  border-left:4px solid var(--add);
+  border:2px solid var(--add-bd);
+  border-left:6px solid var(--add);
 }
 .op-row.drop{
   background:var(--drop-bg);
-  border:1px solid var(--drop-bd);
-  border-left:4px solid var(--drop);
+  border:2px solid var(--drop-bd);
+  border-left:6px solid var(--drop);
 }
 @keyframes fadeIn{
   from{opacity:0;transform:translateY(-4px)}
@@ -280,12 +282,12 @@ html,body{
   display:flex;
   align-items:flex-start;
   justify-content:space-between;
-  gap:10px;
+  gap:12px;
 }
 .op-text{
-  font-size:16px;
-  font-weight:700;
-  line-height:1.35;
+  font-size:19px;
+  font-weight:800;
+  line-height:1.38;
   text-decoration:none;
 }
 .op-row.add .op-text{color:var(--add)}
@@ -293,13 +295,13 @@ html,body{
 .op-tag{
   flex-shrink:0;
   font-family:var(--mono);
-  font-size:11px;
+  font-size:13px;
   font-weight:700;
-  padding:3px 8px;
-  border-radius:5px;
+  padding:5px 11px;
+  border-radius:6px;
 }
-.op-row.add .op-tag{background:var(--add);color:#09130D}
-.op-row.drop .op-tag{background:var(--drop);color:#1A0909}
+.op-row.add .op-tag{background:var(--add);color:#FFFFFF}
+.op-row.drop .op-tag{background:var(--drop);color:#FFFFFF}
 .op-sub{
   font-family:var(--mono);
   font-size:12px;
@@ -420,41 +422,41 @@ html,body{
 .preset-row{
   display:flex;
   flex-wrap:wrap;
-  gap:8px;
+  gap:10px;
 }
 .preset-btn{
-  padding:7px 13px;
-  border-radius:8px;
-  border:1px solid var(--line);
+  padding:10px 16px;
+  border-radius:10px;
+  border:2px solid var(--line);
   background:var(--surf-60);
-  color:var(--muted);
+  color:var(--ink);
   font-family:var(--sans);
-  font-size:12.5px;
+  font-size:14.5px;
   font-weight:700;
   cursor:pointer;
   transition:all .14s;
   text-align:left;
 }
 .preset-btn:hover{
-  background:var(--surf-hi);
-  color:var(--ink);
-  border-color:var(--dim);
+  background:var(--accent-10);
+  color:#FFFFFF;
+  border-color:var(--accent-10);
 }
 
 .raw-dump{
   flex:1;
   overflow:auto;
-  padding:12px 14px;
-  background:#0D0E10;
-  color:#7A7E85;
+  padding:14px 16px;
+  background:#FAFAFB;
+  color:#3F444D;
   font-family:var(--mono);
-  font-size:11.5px;
-  line-height:1.45;
+  font-size:13px;
+  line-height:1.5;
   white-space:pre;
   word-break:break-all;
 }
-.raw-dump::-webkit-scrollbar{width:6px;height:6px}
-.raw-dump::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+.raw-dump::-webkit-scrollbar{width:8px;height:8px}
+.raw-dump::-webkit-scrollbar-thumb{background:#C5C9D1;border-radius:99px}
 </style>
 </head>
 <body>
@@ -824,7 +826,10 @@ const RAW_SIGNALS = {
 const LIVE_UPDATES = [
   '[2027-06-11T09:00:01Z] AI_SECTOR_LIVE (SUPERSEDES APR) | Open-weight reasoning models cut inference VRAM by 68% with Q4_0 KV cache; edge deployment surged +210%',
   '[2027-06-12T12:15:44Z] FINANCE_LIVE (SUPERSEDES MAY) | Treasury ARR crossed $3.95M; Enterprise tier revised to $6,900/mo; Q2 burn cut from $110K to $84K',
-  '[2027-06-14T18:40:19Z] SECURITY_LIVE | Zero-trust hardware keys enforced for all prod nodes; legacy SSH bastion decommissioned'
+  '[2027-06-14T18:40:19Z] SECURITY_LIVE | Zero-trust hardware keys enforced for all prod nodes; legacy SSH bastion decommissioned',
+  '[2027-06-18T11:05:12Z] AI_SECTOR_LIVE (SUPERSEDES JUN-11) | Local 4B quantization achieved 62 tok/s on laptop GPUs; batch API cost dropped to $0.02/1M tok',
+  '[2027-06-21T15:30:00Z] FINANCE_LIVE (SUPERSEDES JUN-12) | Q3 forward ARR reached $4.60M; gross margin hit 79%; Delaware treasury reserve topped $2.4M',
+  '[2027-06-25T20:10:48Z] MA_LIVE (SUPERSEDES JUN-03) | CoreCompute announced $65M Series B extension; integrated VectorMesh AI into core inference router'
 ];
 
 const UGLY_PATTERNS = [
@@ -855,17 +860,18 @@ function renderRawDatasetView() {
   const totalRows = rawDatasetLines.length;
   const mb = (rawDatasetFull.length / 1000000).toFixed(2);
   document.getElementById('hnFeedMeta').textContent = `${totalRows.toLocaleString()} RAW ROWS · ${mb}M CHARS`;
-  // Show a dense raw sample (first 160 ugly lines + buried signal slices + tail) so browser stays 60fps
-  const head = rawDatasetLines.slice(0, 140);
-  const mid = [
-    '',
-    `... [ ${(totalRows - 200).toLocaleString()} MORE RAW CORRUPTED / DUPLICATE / NOISY ROWS HIDDEN IN STREAM ] ...`,
-    '',
-    ...rawDatasetLines.slice(5417, 5424),
-    ...rawDatasetLines.slice(8110, 8115),
-    ...rawDatasetLines.slice(-45)
-  ];
-  document.getElementById('hnFeedList').textContent = head.concat(mid).join('\n');
+  // Show 1,000+ visible scrollable ugly raw lines right in the DATASET panel
+  const visible = rawDatasetLines.slice(0, 800).concat(
+    [
+      '',
+      `=== ... [ ${(totalRows - 1020).toLocaleString()} MORE RAW ROWS STREAMED IN MEMORY ] ... ===`,
+      '',
+      ...rawDatasetLines.slice(5415, 5428),
+      ...rawDatasetLines.slice(8108, 8118),
+      ...rawDatasetLines.slice(-200)
+    ]
+  );
+  document.getElementById('hnFeedList').textContent = visible.join('\n');
 }
 
 let hnRunning = false;
@@ -875,7 +881,7 @@ let hnTimer = null;
 function scheduleHn() {
   if (hnTimer) clearTimeout(hnTimer);
   if (!hnRunning) return;
-  hnTimer = setTimeout(() => { if (hnRunning && !hnBusy) runHnTick(); }, 6500);
+  hnTimer = setTimeout(() => { if (hnRunning && !hnBusy) runHnTick(); }, 2500);
 }
 
 async function safeJson(res) {
@@ -889,12 +895,17 @@ async function runHnTick() {
   const rule = document.getElementById('hnRule').value.trim();
   if (!rule) return;
   hnBusy = true;
-  document.getElementById('hnRunBtn').disabled = true;
+  document.getElementById('hnMeta').textContent = `● LOOP #${dsCycle + 1} · ${dsActiveFacts.length} + · ${dsDroppedFacts.length} −`;
   try {
     dsCycle += 1;
-    // On cycles > 1, inject a fresh conflicting live update row into the 10,240+ dataset so ADD/DROP updates live!
-    if (dsCycle > 1 && dsCycle - 2 < LIVE_UPDATES.length) {
-      rawDatasetLines.push(LIVE_UPDATES[dsCycle - 2]);
+    // Every cycle appends fresh noisy rows + rotating live update signal so continuous loop keeps finding ADD/DROP
+    if (dsCycle > 1) {
+      const upd = LIVE_UPDATES[(dsCycle - 2) % LIVE_UPDATES.length];
+      const base = rawDatasetLines.length;
+      for (let k = 1; k <= 25; k++) {
+        rawDatasetLines.push(UGLY_PATTERNS[(base + k) % UGLY_PATTERNS.length](base + k));
+      }
+      rawDatasetLines.push(`[CYCLE #${dsCycle}] ${upd}`);
       rawDatasetFull = rawDatasetLines.join('\n');
       renderRawDatasetView();
     }
@@ -925,8 +936,9 @@ async function runHnTick() {
       }
     }
 
+    const stateTag = hnRunning ? `● LOOP #${dsCycle}` : `PAUSED #${dsCycle}`;
     document.getElementById('hnMeta').textContent =
-      `${dsActiveFacts.length} + · ${dsDroppedFacts.length} − · ${d.compression_ratio}× · ${Math.round(d.latency_ms)}ms`;
+      `${stateTag} · ${dsActiveFacts.length} + · ${dsDroppedFacts.length} − · ${d.compression_ratio}× · ${Math.round(d.latency_ms)}ms`;
 
     let html = `<div class="answer-box">${esc(d.output.fold)}</div>`;
     html += dsActiveFacts.slice(0, 14).map(f => `
@@ -948,12 +960,9 @@ async function runHnTick() {
     document.getElementById('hnMemList').innerHTML = html;
   } catch (e) {
     document.getElementById('hnMemList').innerHTML = `<div class="op-row drop"><span class="op-text">− ${esc(e.message)}</span></div>`;
-    hnRunning = false;
-    document.getElementById('hnPauseBtn').textContent = I18N[lang].hnResume;
   } finally {
     hnBusy = false;
-    document.getElementById('hnRunBtn').disabled = false;
-    scheduleHn();
+    if (hnRunning) scheduleHn();
   }
 }
 
