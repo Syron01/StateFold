@@ -1,907 +1,737 @@
-"""StateFold Studio v2.1 — OpenRouter-inspired Full-Screen UI (Default Dark Palette)."""
+"""StateFold SaaS Console — Zero-AI-slop, Linear/Vercel-grade developer workbench."""
 
 STUDIO_HTML = r"""<!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StateFold — Context Folding &amp; Routing Engine</title>
+<title>StateFold — Context Folding &amp; State Engine</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111114'/%3E%3Cpath d='M7 11.5L16 7l9 4.5-9 4.5-9-4.5z' fill='%233b82f6'/%3E%3Cpath d='M7 16.5l9 4.5 9-4.5' fill='none' stroke='%23e4e4e7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M7 21.5l9 4.5 9-4.5' fill='none' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 :root{
-  --bg:#070708;
-  --bg-elev:#0c0c0e;
-  --bg-card:#111114;
-  --bg-hover:#17171b;
-  --bg-input:#09090b;
-  --border:#1f1f24;
-  --border-strong:#2b2b33;
-  --fg:#ffffff;
+  --bg:#09090b;
+  --bg-sidebar:#0c0c0f;
+  --bg-surface:#111114;
+  --bg-input:#0a0a0d;
+  --bg-hover:#18181c;
+  --border:#222227;
+  --border-strong:#34343c;
+  --fg:#f4f4f5;
   --fg2:#a1a1aa;
   --fg3:#71717a;
-  --accent:#2F71E3;
-  --accent-hover:#2560c7;
-  --accent-soft:rgba(47,113,227,0.14);
+  --accent:#3b82f6;
+  --accent-hover:#2563eb;
+  --accent-soft:rgba(59,130,246,0.12);
   --green:#22c55e;
-  --green-soft:rgba(34,197,94,0.12);
+  --green-soft:rgba(34,197,94,0.10);
+  --green-border:rgba(34,197,94,0.24);
+  --green-fg:#bbf7d0;
   --red:#ef4444;
-  --red-soft:rgba(239,68,68,0.12);
+  --red-soft:rgba(239,68,68,0.10);
+  --red-border:rgba(239,68,68,0.24);
+  --red-fg:#fecaca;
   --amber:#f59e0b;
   --amber-soft:rgba(245,158,11,0.12);
-  --radius:10px;
-  --radius-sm:7px;
-  --mono:'Cascadia Code','JetBrains Mono','Fira Code',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --mono:'Cascadia Code','JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',Roboto,sans-serif;
+}
+[data-theme="light"]{
+  --bg:#fafafa;
+  --bg-sidebar:#f4f4f5;
+  --bg-surface:#ffffff;
+  --bg-input:#ffffff;
+  --bg-hover:#e4e4e7;
+  --border:#e4e4e7;
+  --border-strong:#d4d4d8;
+  --fg:#09090b;
+  --fg2:#52525b;
+  --fg3:#71717a;
+  --accent:#2563eb;
+  --accent-hover:#1d4ed8;
+  --accent-soft:rgba(37,99,235,0.09);
+  --green:#16a34a;
+  --green-soft:rgba(22,163,74,0.08);
+  --green-border:rgba(22,163,74,0.22);
+  --green-fg:#14532d;
+  --red:#dc2626;
+  --red-soft:rgba(220,38,38,0.08);
+  --red-border:rgba(220,38,38,0.22);
+  --red-fg:#7f1d1d;
+  --amber:#d97706;
+  --amber-soft:rgba(217,119,6,0.10);
 }
 html,body{
   height:100%;
   background:var(--bg);
   color:var(--fg);
-  font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',Roboto,sans-serif;
+  font-family:var(--sans);
   font-size:13.5px;
   line-height:1.5;
   -webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums;
 }
 button,input,textarea,select{font-family:inherit;color:inherit}
+svg.ico{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 
-/* Full-screen shell */
-.app{
-  min-height:100vh;
-  width:100%;
+/* App Shell */
+.shell{display:grid;grid-template-columns:224px minmax(0,1fr);height:100vh;overflow:hidden}
+@media(max-width:920px){.shell{grid-template-columns:1fr;height:auto;min-height:100vh;overflow:visible}}
+
+/* Sidebar */
+.sidebar{
+  background:var(--bg-sidebar);
+  border-right:1px solid var(--border);
   display:flex;
   flex-direction:column;
+  justify-content:space-between;
+  padding:12px;
+  gap:16px;
 }
+@media(max-width:920px){.sidebar{border-right:none;border-bottom:1px solid var(--border);padding:10px 16px}}
+.brand-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:4px 6px 8px;
+}
+.brand-lockup{display:flex;align-items:center;gap:9px}
+.brand-name{font-weight:600;font-size:14.5px;letter-spacing:-0.02em}
+.brand-ver{
+  font-family:var(--mono);
+  font-size:11px;
+  color:var(--fg3);
+  padding:1px 6px;
+  border:1px solid var(--border);
+  border-radius:4px;
+}
+.nav{display:flex;flex-direction:column;gap:2px}
+@media(max-width:920px){.nav{flex-direction:row;flex-wrap:wrap}}
+.nav-item{
+  height:32px;
+  padding:0 10px;
+  border-radius:6px;
+  border:1px solid transparent;
+  background:transparent;
+  color:var(--fg2);
+  font-size:13px;
+  font-weight:500;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  cursor:pointer;
+  transition:background .12s,color .12s;
+  text-align:left;
+}
+.nav-item-left{display:flex;align-items:center;gap:8px}
+.nav-item:hover{background:var(--bg-hover);color:var(--fg)}
+.nav-item.active{background:var(--bg-surface);color:var(--fg);border-color:var(--border)}
+.nav-count{font-family:var(--mono);font-size:11px;color:var(--fg3)}
 
-/* Top Navbar */
+.sidebar-foot{
+  border-top:1px solid var(--border);
+  padding-top:12px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.sys-box{
+  padding:8px 10px;
+  border-radius:6px;
+  border:1px solid var(--border);
+  background:var(--bg-surface);
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.sys-row{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--fg2)}
+.sys-val{font-family:var(--mono);color:var(--fg);font-weight:500}
+.sys-ok{color:var(--green);font-weight:600}
+.foot-actions{display:flex;gap:6px}
+
+/* Main Column */
+.main{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+@media(max-width:920px){.main{overflow:visible}}
+
 .topbar{
-  height:52px;
-  width:100%;
-  padding:0 24px;
+  height:48px;
+  padding:0 20px;
   border-bottom:1px solid var(--border);
   background:var(--bg);
   display:flex;
   align-items:center;
   justify-content:space-between;
-  position:sticky;
-  top:0;
-  z-index:30;
+  gap:12px;
+  flex-shrink:0;
 }
-.brand{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  font-weight:600;
-  font-size:14px;
-}
-.brand-mark{
-  width:26px;height:26px;
-  border-radius:7px;
-  background:var(--accent-soft);
-  border:1px solid rgba(47,113,227,0.35);
-  color:var(--accent);
-  display:flex;align-items:center;justify-content:center;
-}
-.brand-sep{color:var(--fg3);font-weight:400}
-.brand-sub{color:var(--fg2);font-weight:500;font-size:13px}
-.status-dot{
-  width:7px;height:7px;border-radius:50%;
-  background:var(--green);
-  box-shadow:0 0 8px rgba(34,197,94,0.6);
-}
-.topbar-right{display:flex;align-items:center;gap:8px}
+.topbar-title{display:flex;align-items:center;gap:10px;min-width:0}
+.topbar-title h1{font-size:14px;font-weight:600;letter-spacing:-0.01em}
+.topbar-sub{font-size:12px;color:var(--fg3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
 
-/* Pills & Buttons */
-.btn-pill{
-  height:32px;
-  padding:0 12px;
-  border-radius:8px;
+/* Controls */
+.btn{
+  height:30px;
+  padding:0 10px;
+  border-radius:6px;
   border:1px solid var(--border);
-  background:var(--bg-elev);
+  background:var(--bg-surface);
   color:var(--fg2);
-  font-size:12.5px;
+  font-size:12px;
   font-weight:500;
   display:inline-flex;
   align-items:center;
   gap:6px;
   cursor:pointer;
-  transition:all .15s ease;
+  transition:background .12s,color .12s,border-color .12s;
 }
-.btn-pill:hover{border-color:var(--border-strong);color:var(--fg);background:var(--bg-hover)}
-.btn-pill.active{border-color:var(--accent);color:var(--fg);background:var(--accent-soft)}
-.btn-pill.session-on{border-color:rgba(34,197,94,0.45);color:var(--green);background:var(--green-soft)}
+.btn:hover{background:var(--bg-hover);color:var(--fg);border-color:var(--border-strong)}
+.btn.active{background:var(--accent-soft);color:var(--accent);border-color:rgba(59,130,246,0.35)}
+.btn.session-on{color:var(--green);border-color:var(--green-border);background:var(--green-soft)}
+.btn-sm{height:26px;padding:0 8px;font-size:11.5px}
 
 .btn-primary{
-  height:36px;
-  padding:0 18px;
-  border-radius:8px;
+  height:32px;
+  padding:0 14px;
+  border-radius:6px;
   border:none;
   background:var(--accent);
   color:#fff;
-  font-size:13px;
+  font-size:12.5px;
   font-weight:600;
   display:inline-flex;
   align-items:center;
-  gap:7px;
+  gap:6px;
   cursor:pointer;
-  transition:background .15s ease;
+  transition:background .12s;
 }
 .btn-primary:hover{background:var(--accent-hover)}
 .btn-primary:disabled{opacity:.55;cursor:wait}
-.spin{animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
 
-/* Page Container (Full-width responsive) */
-.page-wrap{
-  flex:1;
-  width:100%;
-  padding:20px 24px 28px;
-  display:flex;
-  flex-direction:column;
-  gap:18px;
-}
-
-/* Hero / Model Header (OpenRouter style) */
-.hero{
-  display:flex;
-  flex-direction:column;
-  gap:14px;
-  padding-bottom:18px;
-  border-bottom:1px solid var(--border);
-}
-.hero-top{
-  display:flex;
-  align-items:flex-start;
-  justify-content:space-between;
-  gap:16px;
-  flex-wrap:wrap;
-}
-.hero-title-row{
-  display:flex;
-  align-items:center;
-  gap:10px;
-}
-.hero-title{font-size:21px;font-weight:700;letter-spacing:-0.02em}
-.hero-slug{
-  font-family:var(--mono);
+.select-pill{
+  height:30px;
+  padding:0 8px;
+  border-radius:6px;
+  border:1px solid var(--border);
+  background:var(--bg-surface);
+  color:var(--fg);
   font-size:12px;
-  color:var(--fg3);
-  margin-top:2px;
-  display:flex;align-items:center;gap:8px;
-}
-.hero-desc{
-  color:var(--fg2);
-  font-size:13.5px;
-  max-width:860px;
-  line-height:1.55;
-}
-.stat-strip{
-  display:grid;
-  grid-template-columns:repeat(4,minmax(150px,1fr));
-  gap:10px;
-}
-@media(max-width:900px){.stat-strip{grid-template-columns:repeat(2,1fr)}}
-.stat-card{
-  background:var(--bg-elev);
-  border:1px solid var(--border);
-  border-radius:var(--radius);
-  padding:11px 14px;
-  display:flex;
-  flex-direction:column;
-  gap:4px;
-}
-.stat-label{font-size:11.5px;color:var(--fg3);display:flex;align-items:center;gap:6px}
-.stat-val{font-size:16px;font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums}
-
-/* Main Workspace: Left Sidebar + Right Content */
-.workspace{
-  flex:1;
-  display:grid;
-  grid-template-columns:200px minmax(0,1fr);
-  gap:20px;
-  align-items:start;
-}
-@media(max-width:960px){.workspace{grid-template-columns:1fr}}
-
-/* Left Sidebar Nav */
-.sidenav{
-  display:flex;
-  flex-direction:column;
-  gap:2px;
-  position:sticky;
-  top:70px;
-}
-.nav-item{
-  height:36px;
-  padding:0 12px;
-  border-radius:8px;
-  border:none;
-  background:transparent;
-  color:var(--fg2);
-  font-size:13px;
-  font-weight:500;
-  display:flex;
-  align-items:center;
-  gap:9px;
+  outline:none;
   cursor:pointer;
-  text-align:left;
-  transition:all .15s ease;
 }
-.nav-item:hover{background:var(--bg-hover);color:var(--fg)}
-.nav-item.active{
-  background:var(--accent-soft);
-  color:var(--accent);
-  border-left:2px solid var(--accent);
-}
-.nav-badge{
-  margin-left:auto;
-  font-size:11px;
-  padding:1px 6px;
-  border-radius:999px;
-  background:var(--bg-card);
-  border:1px solid var(--border);
-  color:var(--fg3);
-}
+.select-pill:focus{border-color:var(--accent)}
 
-/* Content Views */
-.view-pane{display:none;flex-direction:column;gap:14px;min-width:0}
-.view-pane.active{display:flex}
+/* Views */
+.view{display:none;flex:1;min-height:0;overflow:hidden}
+.view.active{display:flex;flex-direction:column}
+@media(max-width:920px){.view{overflow:visible}}
 
-.section-head{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
+/* Settings Bar */
+.config-bar{
+  display:none;
+  padding:12px 20px;
+  border-bottom:1px solid var(--border);
+  background:var(--bg-surface);
   gap:12px;
   flex-wrap:wrap;
+  align-items:flex-end;
 }
-.section-title{
-  display:flex;align-items:center;gap:8px;
-  font-size:15px;font-weight:600;
-}
-
-/* Scenario Tabs (OpenRouter style: small domain tag + title) */
-.scenario-bar{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  flex-wrap:wrap;
-}
-.scenario-tab{
+.config-bar.show{display:flex}
+.field{display:flex;flex-direction:column;gap:4px;min-width:160px;flex:1}
+.field-label{font-size:12px;color:var(--fg2);font-weight:500}
+.ctrl{
   height:32px;
-  padding:0 12px;
-  border-radius:8px;
-  border:1px solid var(--border);
-  background:var(--bg-elev);
-  color:var(--fg2);
-  font-size:12.5px;
-  display:inline-flex;
-  align-items:center;
-  gap:7px;
-  cursor:pointer;
-  transition:all .15s ease;
-}
-.scenario-tab:hover{border-color:var(--border-strong);color:var(--fg)}
-.scenario-tab.active{
-  border-color:var(--accent);
-  background:var(--accent-soft);
-  color:var(--fg);
-}
-.tag-mini{
-  font-family:var(--mono);
-  font-size:10.5px;
-  padding:1px 5px;
-  border-radius:4px;
-  background:var(--bg-card);
-  border:1px solid var(--border);
-  color:var(--fg3);
-}
-.scenario-tab.active .tag-mini{
-  border-color:rgba(47,113,227,0.4);
-  color:var(--accent);
-}
-
-/* Settings Drawer */
-.settings-drawer{
-  display:none;
-  background:var(--bg-elev);
-  border:1px solid var(--border);
-  border-radius:var(--radius);
-  padding:14px 16px;
-  gap:14px;
-  flex-wrap:wrap;
-}
-.settings-drawer.show{display:flex}
-.field-col{display:flex;flex-direction:column;gap:5px;min-width:180px;flex:1}
-.field-label{font-size:11.5px;color:var(--fg3);font-weight:500}
-.field-ctrl{
-  height:34px;
   padding:0 10px;
-  border-radius:7px;
+  border-radius:6px;
   border:1px solid var(--border);
   background:var(--bg-input);
   color:var(--fg);
-  font-size:13px;
+  font-size:12.5px;
   outline:none;
 }
-.field-ctrl:focus{border-color:var(--accent)}
+.ctrl:focus{border-color:var(--accent)}
 
-/* Playground Split Card */
-.playground-card{
-  background:var(--bg-elev);
-  border:1px solid var(--border);
-  border-radius:12px;
+/* Split Workbench */
+.workbench{
+  flex:1;
   display:grid;
-  grid-template-columns:minmax(0,1.15fr) minmax(0,0.85fr);
-  overflow:hidden;
+  grid-template-columns:minmax(0,1.05fr) minmax(0,0.95fr);
+  min-height:0;
 }
-@media(max-width:1100px){.playground-card{grid-template-columns:1fr}}
+@media(max-width:960px){.workbench{grid-template-columns:1fr}}
 
-.pg-col{
-  padding:16px 18px;
+.pane{
+  padding:16px 20px;
   display:flex;
   flex-direction:column;
   gap:12px;
   min-width:0;
+  min-height:0;
+  overflow-y:auto;
 }
-.pg-col.left{border-right:1px solid var(--border)}
-@media(max-width:1100px){.pg-col.left{border-right:none;border-bottom:1px solid var(--border)}}
+.pane-left{border-right:1px solid var(--border)}
+@media(max-width:960px){.pane-left{border-right:none;border-bottom:1px solid var(--border)}}
 
-.seg-bar{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.presets{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.preset{
+  height:26px;
+  padding:0 9px;
+  border-radius:5px;
+  border:1px solid var(--border);
+  background:transparent;
+  color:var(--fg2);
+  font-size:12px;
+  font-weight:500;
+  cursor:pointer;
+  transition:all .12s;
 }
-.seg-group{
+.preset:hover{color:var(--fg);border-color:var(--border-strong);background:var(--bg-hover)}
+.preset.active{color:var(--fg);background:var(--bg-surface);border-color:var(--fg3)}
+.preset-stress{color:var(--amber);border-color:rgba(245,158,11,0.3)}
+.preset-stress:hover{background:var(--amber-soft);color:var(--amber);border-color:var(--amber)}
+
+.seg{
   display:inline-flex;
   background:var(--bg-input);
   border:1px solid var(--border);
-  border-radius:8px;
+  border-radius:6px;
   padding:2px;
 }
 .seg-btn{
-  height:26px;
-  padding:0 10px;
+  height:22px;
+  padding:0 9px;
   border:none;
-  border-radius:6px;
+  border-radius:4px;
   background:transparent;
   color:var(--fg3);
-  font-size:12px;
+  font-size:11.5px;
   font-weight:500;
-  display:inline-flex;align-items:center;gap:5px;
   cursor:pointer;
 }
-.seg-btn.active{background:var(--bg-card);color:var(--fg);border:1px solid var(--border-strong)}
+.seg-btn.active{background:var(--bg-hover);color:var(--fg)}
 
-.pg-textarea{
+.textarea{
   width:100%;
-  min-height:170px;
+  flex:1;
+  min-height:220px;
   padding:12px;
   border-radius:8px;
   border:1px solid var(--border);
   background:var(--bg-input);
   color:var(--fg);
-  font-size:13.5px;
+  font-size:13px;
   line-height:1.55;
   resize:vertical;
   outline:none;
 }
-.pg-textarea:focus{border-color:var(--accent)}
-.pg-input{
+.textarea:focus{border-color:var(--accent)}
+
+.input{
   width:100%;
-  height:40px;
+  height:36px;
   padding:0 12px;
   border-radius:8px;
   border:1px solid var(--border);
   background:var(--bg-input);
   color:var(--fg);
-  font-size:13.5px;
+  font-size:13px;
   outline:none;
 }
-.pg-input:focus{border-color:var(--accent)}
+.input:focus{border-color:var(--accent)}
 
-.pg-footer{
+.pane-footer{
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:10px;
-  margin-top:auto;
-  padding-top:4px;
 }
-.status-text{font-size:12px;color:var(--fg3);display:flex;align-items:center;gap:6px}
+.meta-mono{font-size:12px;color:var(--fg3);font-family:var(--mono)}
+.error-banner{
+  display:none;
+  padding:10px 12px;
+  border-radius:6px;
+  border:1px solid var(--red-border);
+  background:var(--red-soft);
+  color:var(--red-fg);
+  font-size:12.5px;
+}
+.error-banner.show{display:block}
 
-/* Right Output Pane */
-.out-meta{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  font-size:12px;
-  color:var(--fg3);
-  font-family:var(--mono);
-}
-.route-box{
-  background:var(--bg-input);
-  border:1px solid var(--border);
-  border-radius:9px;
-  padding:12px 14px;
+/* Empty State */
+.empty-state{
+  margin:auto;
+  max-width:340px;
+  text-align:center;
   display:flex;
   flex-direction:column;
-  gap:8px;
+  align-items:center;
+  gap:10px;
+  padding:24px 12px;
 }
-.route-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.route-name{font-size:15px;font-weight:700;display:flex;align-items:center;gap:7px}
+.empty-title{font-size:14px;font-weight:600;color:var(--fg)}
+.empty-desc{font-size:12.5px;color:var(--fg2);line-height:1.5}
+
+/* Output Hierarchy */
+.result-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 14px;
+  border-radius:8px;
+  border:1px solid var(--border);
+  background:var(--bg-surface);
+}
+.route-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .badge{
-  font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;
+  font-family:var(--mono);
+  font-size:11.5px;
+  font-weight:600;
+  padding:2px 8px;
+  border-radius:4px;
 }
 .badge-big_llm{background:var(--accent-soft);color:var(--accent)}
 .badge-local_action{background:var(--green-soft);color:var(--green)}
 .badge-abort{background:var(--red-soft);color:var(--red)}
+.tool-code{font-family:var(--mono);font-size:12px;color:var(--fg2)}
+.metric-strip{display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:12px;color:var(--fg2)}
+.metric-strong{color:var(--fg);font-weight:600}
 
-.conf-bar-bg{
-  width:100%;height:6px;border-radius:999px;background:var(--bg-hover);overflow:hidden;
+.section-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:12px;
+  font-weight:600;
+  color:var(--fg2);
 }
-.conf-bar-fill{
-  height:100%;border-radius:999px;background:var(--accent);transition:width .35s ease;
-}
-
-.sub-block{display:flex;flex-direction:column;gap:6px}
-.sub-label{
-  font-size:11.5px;font-weight:600;color:var(--fg3);
-  text-transform:uppercase;letter-spacing:.04em;
-  display:flex;align-items:center;justify-content:space-between;
-}
-.fold-box{
-  background:var(--bg-input);
-  border:1px solid var(--border);
+.fold-card{
+  padding:14px;
   border-radius:8px;
-  padding:11px 13px;
+  border:1px solid var(--border-strong);
+  background:var(--bg-surface);
   font-size:13.5px;
   line-height:1.6;
-  color:var(--fg2);
+  color:var(--fg);
   white-space:pre-wrap;
   word-break:break-word;
-  overflow-wrap:anywhere;
 }
-.ops-list{display:flex;flex-direction:column;gap:5px}
-.op-row{
-  display:flex;align-items:flex-start;gap:8px;
+.ops{display:flex;flex-direction:column;gap:6px}
+.op{
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
   padding:7px 10px;
-  border-radius:7px;
+  border-radius:6px;
   font-size:12.5px;
   line-height:1.45;
   word-break:break-word;
-  overflow-wrap:anywhere;
 }
-.op-row.add{background:var(--green-soft);color:#dcfce7;border:1px solid rgba(34,197,94,0.2)}
-.op-row.drop{background:var(--red-soft);color:#fee2e2;border:1px solid rgba(239,68,68,0.2)}
-.op-tag{
-  font-family:var(--mono);font-size:10.5px;font-weight:700;
-  padding:1px 6px;border-radius:4px;flex-shrink:0;margin-top:1px;
-}
-.op-row.add .op-tag{background:rgba(34,197,94,0.25);color:var(--green)}
-.op-row.drop .op-tag{background:rgba(239,68,68,0.25);color:var(--red)}
+.op.add{background:var(--green-soft);color:var(--green-fg);border:1px solid var(--green-border)}
+.op.drop{background:var(--red-soft);color:var(--red-fg);border:1px solid var(--red-border)}
+.op-tag{font-family:var(--mono);font-size:10.5px;font-weight:700;flex-shrink:0;margin-top:1px}
+.op.add .op-tag{color:var(--green)}
+.op.drop .op-tag{color:var(--red)}
 
-/* JSON Code Block — STRICT WORD WRAP (NO HORIZONTAL OVERFLOW) */
-.json-pre{
-  background:var(--bg-input);
-  border:1px solid var(--border);
-  border-radius:8px;
+.code-block{
   padding:12px 14px;
+  border-radius:8px;
+  border:1px solid var(--border);
+  background:var(--bg-input);
   font-family:var(--mono);
   font-size:12px;
-  line-height:1.6;
+  line-height:1.55;
   color:var(--fg2);
   white-space:pre-wrap;
   word-break:break-word;
-  overflow-wrap:anywhere;
-  max-height:460px;
-  overflow-y:auto;
+  overflow:auto;
 }
-.json-key{color:#7dd3fc}
-.json-str{color:#86efac}
+.json-key{color:#38bdf8}
+.json-str{color:#4ade80}
 .json-num{color:#fbbf24}
 .json-bool{color:#c084fc}
 .json-null{color:#f87171}
 
-/* Session / Secondary Cards */
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:900px){.two-col{grid-template-columns:1fr}}
-.card{
-  background:var(--bg-elev);
+/* Sessions & API Views */
+.page-pad{padding:20px;display:flex;flex-direction:column;gap:16px;overflow-y:auto;flex:1}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:960px){.grid-3{grid-template-columns:1fr}}
+.panel{
+  padding:14px;
+  border-radius:8px;
   border:1px solid var(--border);
-  border-radius:var(--radius);
-  padding:14px 16px;
-  display:flex;flex-direction:column;gap:10px;
-  min-width:0;
+  background:var(--bg-surface);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
 }
-.empty-msg{font-size:12.5px;color:var(--fg3);padding:14px 0;text-align:center}
-
-/* Table (Providers / Benchmark comparison) */
-.data-table{
-  width:100%;border-collapse:collapse;font-size:13px;
+.kbd{
+  font-family:var(--mono);
+  font-size:11px;
+  padding:1px 5px;
+  border-radius:4px;
+  border:1px solid var(--border);
+  color:var(--fg3);
 }
-.data-table th{
-  text-align:left;padding:10px 12px;
-  border-bottom:1px solid var(--border);
-  color:var(--fg3);font-weight:500;font-size:12px;
-}
-.data-table td{
-  padding:10px 12px;border-bottom:1px solid var(--border);color:var(--fg2);
-}
-.data-table tr:last-child td{border-bottom:none}
-.icon-svg{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 </style>
 </head>
 <body>
-<div class="app">
-  <!-- Top Navbar -->
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-mark" id="logoIcon"></div>
-      <span>StateFold</span>
-      <span class="brand-sep">/</span>
-      <span class="brand-sub">Studio v0.2</span>
-      <span class="status-dot" title="Online"></span>
-    </div>
-    <div class="topbar-right">
-      <button class="btn-pill" id="sessionIndicator" onclick="toggleSessionInfo()">
-        <span class="icon-svg" id="icoLink"></span>
-        <span id="sessionText">Oturum yok</span>
-      </button>
-      <button class="btn-pill" onclick="startNewSession()">
-        <span class="icon-svg" id="icoPlus"></span>
-        <span data-tr="Yeni Oturum" data-en="New Session">Yeni Oturum</span>
-      </button>
-      <button class="btn-pill" id="langBtn" onclick="toggleLang()">
-        <span class="icon-svg" id="icoGlobe"></span>
-        <span id="langLabel">TR</span>
-      </button>
-      <button class="btn-pill" id="settingsBtn" onclick="toggleSettings()">
-        <span class="icon-svg" id="icoSettings"></span>
-        <span data-tr="Ayarlar" data-en="Settings">Ayarlar</span>
-      </button>
-    </div>
-  </header>
-
-  <main class="page-wrap">
-    <!-- Hero Header -->
-    <section class="hero">
-      <div class="hero-top">
-        <div>
-          <div class="hero-title-row">
-            <h1 class="hero-title">StateFold: Context Folding &amp; Routing Engine</h1>
-          </div>
-          <div class="hero-slug">
-            <span>statefold/dripfore-turboX</span>
-            <span>·</span>
-            <span data-tr="Tek geçişte durum takibi, çelişki çözümü ve yönlendirme" data-en="Single-pass state tracking, contradiction resolution & routing">Tek geçişte durum takibi, çelişki çözümü ve yönlendirme</span>
-          </div>
+<div class="shell">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="brand-row">
+        <div class="brand-lockup">
+          <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="7" fill="var(--bg-surface)" stroke="var(--border-strong)"/>
+            <path d="M7 11.5L16 7l9 4.5-9 4.5-9-4.5z" fill="var(--accent)"/>
+            <path d="M7 16.5l9 4.5 9-4.5" fill="none" stroke="var(--fg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M7 21.5l9 4.5 9-4.5" fill="none" stroke="var(--fg3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="brand-name">StateFold</span>
         </div>
+        <span class="brand-ver">v1.0</span>
       </div>
-      <p class="hero-desc" data-tr="Ham bağlamı okur, eskimiş/çelişen bilgileri DROP edip yenilerini ADD yapar, çelişkisiz bir özet (fold) üretir ve sonraki adımı (local_action / big_llm / abort) belirler." data-en="Reads raw context, DROPs outdated/conflicting facts, ADDs current state, folds into a contradiction-free summary, and routes the next step (local_action / big_llm / abort).">
-        Ham bağlamı okur, eskimiş/çelişen bilgileri DROP edip yenilerini ADD yapar, çelişkisiz bir özet (fold) üretir ve sonraki adımı (local_action / big_llm / abort) belirler.
-      </p>
-      <div class="stat-strip">
-        <div class="stat-card">
-          <div class="stat-label"><span class="icon-svg" id="icoCpu"></span> <span data-tr="Aktif Backend" data-en="Active Backend">Aktif Backend</span></div>
-          <div class="stat-val" id="statBackend">dripfore-turboX</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label"><span class="icon-svg" id="icoZap"></span> <span data-tr="Sıkıştırma" data-en="Compression">Sıkıştırma</span></div>
-          <div class="stat-val" id="statComp">-</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label"><span class="icon-svg" id="icoClock"></span> <span data-tr="Son Gecikme" data-en="Last Latency">Son Gecikme</span></div>
-          <div class="stat-val" id="statLat">-</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label"><span class="icon-svg" id="icoLayers"></span> <span data-tr="Oturum Durumu" data-en="Session State">Oturum Durumu</span></div>
-          <div class="stat-val" id="statFacts">0 fact / 0 tur</div>
-        </div>
-      </div>
-    </section>
 
-    <!-- Workspace: Sidebar + View -->
-    <div class="workspace">
-      <nav class="sidenav">
-        <button class="nav-item active" data-view="playground" onclick="switchView('playground', this)">
-          <span class="icon-svg" id="navPlay"></span>
-          <span>Playground</span>
+      <nav class="nav" aria-label="Primary">
+        <button class="nav-item active" id="navWorkbench" onclick="switchView('workbench')">
+          <span class="nav-item-left">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18"/></svg>
+            <span data-tr="Çalışma Alanı" data-en="Workbench">Çalışma Alanı</span>
+          </span>
         </button>
-        <button class="nav-item" data-view="memory" onclick="switchView('memory', this)">
-          <span class="icon-svg" id="navMem"></span>
-          <span data-tr="Hafıza &amp; Turlar" data-en="Memory &amp; Turns">Hafıza &amp; Turlar</span>
-          <span class="nav-badge" id="navMemCount">0</span>
+        <button class="nav-item" id="navSessions" onclick="switchView('sessions')">
+          <span class="nav-item-left">
+            <svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span data-tr="Oturum Hafızası" data-en="Session Memory">Oturum Hafızası</span>
+          </span>
+          <span class="nav-count" id="navMemCount">0</span>
         </button>
-        <button class="nav-item" data-view="compare" onclick="switchView('compare', this)">
-          <span class="icon-svg" id="navComp"></span>
-          <span data-tr="RAG Farkı" data-en="vs RAG">RAG Farkı</span>
-        </button>
-        <button class="nav-item" data-view="api" onclick="switchView('api', this)">
-          <span class="icon-svg" id="navApi"></span>
-          <span>API &amp; Schema</span>
+        <button class="nav-item" id="navApi" onclick="switchView('api')">
+          <span class="nav-item-left">
+            <svg class="ico" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            <span data-tr="API ve MCP" data-en="API & MCP">API ve MCP</span>
+          </span>
         </button>
       </nav>
+    </div>
 
-      <!-- VIEW 1: Playground -->
-      <div class="view-pane active" id="view-playground">
-        <div class="section-head">
-          <div class="section-title">
-            <span class="icon-svg" id="secPlayIcon"></span>
-            <span>Playground</span>
-          </div>
-          <div class="scenario-bar" id="examples"></div>
+    <div class="sidebar-foot">
+      <div class="sys-box">
+        <div class="sys-row"><span data-tr="Durum" data-en="Status">Durum</span><span class="sys-ok" id="sysStatus">Online</span></div>
+        <div class="sys-row"><span>VRAM</span><span class="sys-val" id="sysVram">0 MB</span></div>
+        <div class="sys-row"><span data-tr="Kapasite" data-en="Limit">Kapasite</span><span class="sys-val">2M chars</span></div>
+      </div>
+      <div class="foot-actions">
+        <button class="btn" style="flex:1;justify-content:center" onclick="toggleTheme()" aria-label="Toggle theme">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <span id="themeLabel" data-tr="Açık" data-en="Light">Açık</span>
+        </button>
+        <button class="btn" style="flex:1;justify-content:center" onclick="toggleLang()" aria-label="Toggle language">
+          <span id="langLabel">TR</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1 id="pageTitle" data-tr="Çalışma Alanı" data-en="Workbench">Çalışma Alanı</h1>
+        <span class="topbar-sub" id="headerMeta">Instant · 0 MB VRAM</span>
+      </div>
+      <div class="topbar-right">
+        <select class="select-pill" id="engineSelect" onchange="onEngineChange()" aria-label="Engine mode">
+          <option value="instant">Instant · 0 MB VRAM (&lt;20ms)</option>
+          <option value="deep">Deep LLM · Pre-folded</option>
+        </select>
+        <button class="btn" id="sessionBtn" onclick="toggleSession()">
+          <span id="sessionText" data-tr="Yeni Oturum" data-en="New Session">Yeni Oturum</span>
+        </button>
+        <button class="btn" id="settingsBtn" onclick="toggleSettings()">
+          <svg class="ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+          <span data-tr="Parametreler" data-en="Parameters">Parametreler</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- View 1: Workbench -->
+    <div class="view active" id="viewWorkbench">
+      <div class="config-bar" id="settingsBar">
+        <div class="field">
+          <label class="field-label" data-tr="Alan (Domain)" data-en="Domain">Alan (Domain)</label>
+          <select class="ctrl" id="domainSelect">
+            <option value="general">general</option>
+            <option value="support">support</option>
+            <option value="code">code</option>
+            <option value="security">security</option>
+            <option value="finance">finance</option>
+            <option value="roleplay">roleplay</option>
+            <option value="chat">chat</option>
+            <option value="devops_infra">devops_infra</option>
+            <option value="erp_crm_hr">erp_crm_hr</option>
+            <option value="document">document</option>
+          </select>
         </div>
-
-        <!-- Settings Drawer -->
-        <div class="settings-drawer" id="settingsPanel">
-          <div class="field-col">
-            <label class="field-label" data-tr="Alan (Domain)" data-en="Domain">Alan (Domain)</label>
-            <select class="field-ctrl" id="domainSelect">
-              <option value="general">general</option>
-              <option value="support">support</option>
-              <option value="code">code</option>
-              <option value="security">security</option>
-              <option value="finance">finance</option>
-              <option value="roleplay">roleplay</option>
-              <option value="chat">chat</option>
-              <option value="math_logic">math_logic</option>
-              <option value="devops_infra">devops_infra</option>
-              <option value="erp_crm_hr">erp_crm_hr</option>
-              <option value="edge_iot">edge_iot</option>
-              <option value="document">document</option>
-            </select>
-          </div>
-          <div class="field-col" style="flex:2">
-            <label class="field-label" data-tr="Araçlar (virgülle ayır)" data-en="Tools (comma-separated)">Araçlar (virgülle ayır)</label>
-            <input class="field-ctrl" type="text" id="toolsInput" placeholder="update_email, refund_payment">
-          </div>
+        <div class="field" style="flex:2">
+          <label class="field-label" data-tr="Araçlar (virgülle ayır)" data-en="Tools (comma-separated)">Araçlar (virgülle ayır)</label>
+          <input class="ctrl" type="text" id="toolsInput" placeholder="update_email, refund_payment, block_ip">
         </div>
+      </div>
 
-        <!-- Split Playground Card -->
-        <div class="playground-card">
-          <!-- Left: Input -->
-          <div class="pg-col left">
-            <div class="seg-bar">
-              <div class="seg-group">
-                <button class="seg-btn active" id="inModeForm" onclick="setInputMode('form')">Form</button>
-                <button class="seg-btn" id="inModeJson" onclick="setInputMode('json')">{ } JSON</button>
-              </div>
-              <span style="font-size:12px;color:var(--fg3)" id="inputHint">raw_context + query</span>
+      <main class="workbench">
+        <!-- Left Input -->
+        <section class="pane pane-left">
+          <div class="toolbar">
+            <div class="presets" id="examples"></div>
+            <div class="seg">
+              <button class="seg-btn active" id="inModeForm" onclick="setInputMode('form')">Form</button>
+              <button class="seg-btn" id="inModeJson" onclick="setInputMode('json')">JSON</button>
             </div>
+          </div>
 
-            <div id="formInputWrap" style="display:flex;flex-direction:column;gap:10px;flex:1">
-              <div style="display:flex;flex-direction:column;gap:5px">
-                <label class="field-label" data-tr="Bağlam (State / Context)" data-en="Context (State)">Bağlam (State / Context)</label>
-                <textarea class="pg-textarea" id="contextArea" placeholder="Ham bağlamı veya konuşma logunu buraya yaz..."></textarea>
-              </div>
-              <div style="display:flex;flex-direction:column;gap:5px">
-                <label class="field-label" data-tr="Soru (Query)" data-en="Query">Soru (Query)</label>
-                <input class="pg-input" id="queryInput" type="text" placeholder="Bu bağlamla ilgili ne yapılsın?">
-              </div>
-            </div>
+          <div id="formInputWrap" style="display:flex;flex-direction:column;gap:10px;flex:1;min-height:0">
+            <textarea class="textarea" id="contextArea" oninput="updateInputStats()" placeholder="Ham bağlamı, sohbet geçmişini veya 100K+ karakterlik log dosyasını yapıştır..."></textarea>
+            <input class="input" id="queryInput" type="text" placeholder="Soru (Query)">
+          </div>
 
-            <div id="jsonInputWrap" style="display:none;flex:1">
-              <textarea class="pg-textarea" id="rawPayloadArea" style="height:245px;font-family:var(--mono);font-size:12px"></textarea>
-            </div>
+          <div id="jsonInputWrap" style="display:none;flex:1;min-height:0">
+            <textarea class="textarea" id="rawPayloadArea" style="font-family:var(--mono);font-size:12px"></textarea>
+          </div>
 
-            <div class="pg-footer">
-              <div class="status-text" id="statusBar">
-                <span data-tr="Hazır" data-en="Ready">Hazır</span>
-              </div>
+          <div class="error-banner" id="errorBanner" role="alert"></div>
+
+          <div class="pane-footer">
+            <span class="meta-mono" id="inputStats">0 chars · ~0 tok</span>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="kbd">Ctrl+Enter</span>
               <button class="btn-primary" id="runBtn" onclick="runStateFold()">
-                <span class="icon-svg" id="runBtnIcon"></span>
-                <span data-tr="Çalıştır" data-en="Run StateFold">Çalıştır</span>
+                <svg class="ico" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span id="runBtnText" data-tr="Çalıştır" data-en="Run">Çalıştır</span>
               </button>
             </div>
           </div>
+        </section>
 
-          <!-- Right: Answer / Preview & JSON -->
-          <div class="pg-col right">
-            <div class="seg-bar">
-              <div class="out-meta" id="outMeta">
-                <span>-- ms</span>
-                <span>·</span>
-                <span>-- tok</span>
-              </div>
-              <div class="seg-group">
+        <!-- Right Output -->
+        <section class="pane">
+          <div class="toolbar">
+            <span class="meta-mono" id="outMeta" data-tr="Hazır" data-en="Ready">Hazır</span>
+            <div style="display:flex;align-items:center;gap:6px">
+              <button class="btn btn-sm" id="copyBtn" style="display:none" onclick="copyJson()">
+                <svg class="ico" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span id="copyBtnText" data-tr="Kopyala" data-en="Copy">Kopyala</span>
+              </button>
+              <div class="seg">
                 <button class="seg-btn active" id="outModePreview" onclick="setOutputMode('preview')">Preview</button>
-                <button class="seg-btn" id="outModeJson" onclick="setOutputMode('json')">{ } JSON</button>
+                <button class="seg-btn" id="outModeJson" onclick="setOutputMode('json')">JSON</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="outEmpty" class="empty-state">
+            <svg class="ico" style="width:28px;height:28px;color:var(--fg3)" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <div class="empty-title" data-tr="Bağlamı katlamaya hazır" data-en="Ready to fold context">Bağlamı katlamaya hazır</div>
+            <div class="empty-desc" data-tr="Soldan bir senaryo seç veya kendi uzun verini yapıştırıp Çalıştır'a bas. Çelişkiler anında çözülür, 0 MB VRAM harcanır." data-en="Pick a scenario or paste any long log on the left and press Run. Contradictions resolve instantly with 0 MB VRAM.">Soldan bir senaryo seç veya kendi uzun verini yapıştırıp Çalıştır'a bas. Çelişkiler anında çözülür, 0 MB VRAM harcanır.</div>
+          </div>
+
+          <div id="outPreview" style="display:none;flex-direction:column;gap:14px">
+            <div class="result-head">
+              <div class="route-group">
+                <span class="badge" id="routeBadge">-</span>
+                <span class="tool-code" id="toolInfo"></span>
+              </div>
+              <div class="metric-strip">
+                <span id="latencyText" class="metric-strong">0ms</span>
+                <span id="ratioText">1x</span>
+                <span id="confText">0%</span>
               </div>
             </div>
 
-            <div id="outEmpty" class="empty-msg" style="margin:auto 0" data-tr="Çıktıyı görmek için soldan bir senaryo seçip Çalıştır'a bas." data-en="Select a scenario on the left and press Run.">
-              Çıktıyı görmek için soldan bir senaryo seçip Çalıştır'a bas.
-            </div>
-
-            <div id="outPreview" style="display:none;flex-direction:column;gap:12px">
-              <!-- Route & Confidence -->
-              <div class="route-box">
-                <div class="route-top">
-                  <div class="route-name">
-                    <span style="color:var(--fg3);font-weight:500;font-size:12px" data-tr="Karar:" data-en="Route:">Karar:</span>
-                    <span id="routeText">-</span>
-                  </div>
-                  <span class="badge" id="routeBadge">-</span>
-                </div>
-                <div class="conf-bar-bg"><div class="conf-bar-fill" id="confFill" style="width:0%"></div></div>
-                <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--fg3)">
-                  <span id="toolInfo">tool: none</span>
-                  <span id="confText">Confidence 0%</span>
-                </div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <div class="section-head">
+                <span data-tr="Katlanmış Özet (Fold)" data-en="Folded Summary">Katlanmış Özet (Fold)</span>
+                <span class="meta-mono" id="tokDelta"></span>
               </div>
+              <div class="fold-card" id="foldContent"></div>
+            </div>
 
-              <!-- State Ops -->
-              <div class="sub-block">
-                <div class="sub-label">
-                  <span data-tr="Hafıza Güncellemesi (ADD / DROP)" data-en="State Operations (ADD / DROP)">Hafıza Güncellemesi (ADD / DROP)</span>
-                  <span id="opsCount">0</span>
-                </div>
-                <div class="ops-list" id="stateOps"></div>
+            <div style="display:flex;flex-direction:column;gap:6px" id="opsWrap">
+              <div class="section-head">
+                <span data-tr="Durum Değişiklikleri (DROP / ADD)" data-en="State Delta (DROP / ADD)">Durum Değişiklikleri (DROP / ADD)</span>
+                <span class="meta-mono" id="opsCount">0</span>
               </div>
+              <div class="ops" id="stateOps"></div>
+            </div>
+          </div>
 
-              <!-- Fold -->
-              <div class="sub-block">
-                <div class="sub-label" data-tr="Çelişkisiz Özet (Fold)" data-en="Contradiction-Free Fold">Çelişkisiz Özet (Fold)</div>
-                <div class="fold-box" id="foldContent"></div>
-              </div>
-            </div>
+          <pre class="code-block" id="outJson" style="display:none;flex:1"></pre>
+        </section>
+      </main>
+    </div>
 
-            <div id="outJson" style="display:none;flex-direction:column;gap:8px">
-              <div class="sub-label">
-                <span>Response JSON</span>
-                <button class="btn-pill" style="height:24px;padding:0 9px;font-size:11px" onclick="copyJson()">
-                  <span class="icon-svg" id="icoCopy"></span>
-                  <span data-tr="Kopyala" data-en="Copy">Kopyala</span>
-                </button>
-              </div>
-              <pre class="json-pre" id="jsonBody"></pre>
-            </div>
+    <!-- View 2: Sessions -->
+    <div class="view" id="viewSessions">
+      <div class="page-pad">
+        <div class="toolbar">
+          <div>
+            <div style="font-weight:600;font-size:14px" data-tr="Çok Turlu Oturum Hafızası" data-en="Multi-Turn Session Memory">Çok Turlu Oturum Hafızası</div>
+            <div style="font-size:12.5px;color:var(--fg2)" data-tr="Oturum açıkken turlar arası çelişen bilgiler otomatik düşürülür (DROP) ve güncel gerçekler biriktirilir (ADD)." data-en="When a session is active, superseded facts are dropped and current truth accumulates across turns.">Oturum açıkken turlar arası çelişen bilgiler otomatik düşürülür (DROP) ve güncel gerçekler biriktirilir (ADD).</div>
           </div>
+          <button class="btn" onclick="toggleSession()" data-tr="Oturumu Başlat / Sıfırla" data-en="Start / Reset Session">Oturumu Başlat / Sıfırla</button>
         </div>
-      </div>
-
-      <!-- VIEW 2: Memory & Turns -->
-      <div class="view-pane" id="view-memory">
-        <div class="section-head">
-          <div class="section-title">
-            <span class="icon-svg" id="secMemIcon"></span>
-            <span data-tr="Multi-Turn Oturum Hafızası" data-en="Multi-Turn Session Memory">Multi-Turn Oturum Hafızası</span>
+        <div class="grid-3">
+          <div class="panel">
+            <div class="section-head"><span data-tr="Aktif Gerçekler" data-en="Active Facts">Aktif Gerçekler</span><span class="meta-mono" id="activeCount">0</span></div>
+            <div class="ops" id="activeFacts"><span class="meta-mono">Empty</span></div>
           </div>
-          <button class="btn-pill" onclick="startNewSession()">
-            <span data-tr="Oturumu Sıfırla / Yeni Başlat" data-en="Reset / Start New Session">Oturumu Sıfırla / Yeni Başlat</span>
-          </button>
-        </div>
-        <div class="two-col">
-          <div class="card">
-            <div class="sub-label">
-              <span data-tr="Aktif Durum (Active Facts)" data-en="Active Facts">Aktif Durum (Active Facts)</span>
-              <span id="activeCount">0</span>
-            </div>
-            <div class="ops-list" id="activeFacts">
-              <div class="empty-msg" data-tr="Henüz aktif bilgi yok." data-en="No active facts yet.">Henüz aktif bilgi yok.</div>
-            </div>
+          <div class="panel">
+            <div class="section-head"><span data-tr="Düşürülenler (DROP)" data-en="Dropped Facts">Düşürülenler (DROP)</span><span class="meta-mono" id="droppedCount">0</span></div>
+            <div class="ops" id="droppedFacts"><span class="meta-mono">Empty</span></div>
           </div>
-          <div class="card">
-            <div class="sub-label">
-              <span data-tr="Düşürülenler (Dropped Facts)" data-en="Dropped Facts">Düşürülenler (Dropped Facts)</span>
-              <span id="droppedCount">0</span>
-            </div>
-            <div class="ops-list" id="droppedFacts">
-              <div class="empty-msg" data-tr="Düşürülen bilgi yok." data-en="No dropped facts.">Düşürülen bilgi yok.</div>
-            </div>
+          <div class="panel">
+            <div class="section-head"><span data-tr="Tur Geçmişi" data-en="Turn History">Tur Geçmişi</span><span class="meta-mono" id="turnCount">0</span></div>
+            <div class="ops" id="turnHistory"><span class="meta-mono">Empty</span></div>
           </div>
-        </div>
-        <div class="card">
-          <div class="sub-label">
-            <span data-tr="Tur Geçmişi" data-en="Turn History">Tur Geçmişi</span>
-            <span id="turnCount">0</span>
-          </div>
-          <div class="ops-list" id="turnHistory">
-            <div class="empty-msg" data-tr="Henüz tur çalıştırılmadı." data-en="No turns run yet.">Henüz tur çalıştırılmadı.</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- VIEW 3: vs RAG Comparison -->
-      <div class="view-pane" id="view-compare">
-        <div class="section-head">
-          <div class="section-title">
-            <span class="icon-svg" id="secCompIcon"></span>
-            <span data-tr="StateFold vs Klasik RAG Pipeline" data-en="StateFold vs Classic RAG Pipeline">StateFold vs Klasik RAG Pipeline</span>
-          </div>
-        </div>
-        <div class="card" style="padding:0;overflow:hidden">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th data-tr="Özellik" data-en="Capability">Özellik</th>
-                <th>RAG (Embed + VectorDB + Rerank)</th>
-                <th>StateFold</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td data-tr="Servis Sayısı" data-en="Services Required">Servis Sayısı</td>
-                <td>4 ayrı servis + orchestration</td>
-                <td style="color:var(--green);font-weight:600">Tek endpoint (/v1/statefold)</td>
-              </tr>
-              <tr>
-                <td data-tr="Çelişki Çözümü" data-en="Contradiction Resolution">Çelişki Çözümü</td>
-                <td style="color:var(--red)">Yok — eski ve yeni bilgiyi aynı anda getirir</td>
-                <td style="color:var(--green);font-weight:600">DROP / ADD ile eskiyi eler, yeniyi tutar</td>
-              </tr>
-              <tr>
-                <td data-tr="Multi-Turn Hafıza" data-en="Multi-Turn State">Multi-Turn Hafıza</td>
-                <td>Her turda sıfırdan benzerlik araması</td>
-                <td style="color:var(--green);font-weight:600">Kümülatif session state</td>
-              </tr>
-              <tr>
-                <td data-tr="Yönlendirme" data-en="Routing">Yönlendirme</td>
-                <td>Yok — her şeyi büyük LLM'e atar</td>
-                <td style="color:var(--green);font-weight:600">local_action / big_llm / abort</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- VIEW 4: API & Schema -->
-      <div class="view-pane" id="view-api">
-        <div class="section-head">
-          <div class="section-title">
-            <span class="icon-svg" id="secApiIcon"></span>
-            <span>API &amp; OpenAI Proxy</span>
-          </div>
-        </div>
-        <div class="card">
-          <div class="sub-label">POST /v1/statefold</div>
-          <pre class="json-pre">curl -X POST http://127.0.0.1:7870/v1/statefold \
-  -H "Content-Type: application/json" \
-  -d '{
-    "raw_context": "...",
-    "query": "...",
-    "domain": "support",
-    "session_id": "new"
-  }'</pre>
         </div>
       </div>
     </div>
-  </main>
+
+    <!-- View 3: API & MCP -->
+    <div class="view" id="viewApi">
+      <div class="page-pad">
+        <div class="panel">
+          <div class="section-head"><span>REST API — POST /v1/statefold</span><span class="meta-mono">http://127.0.0.1:7870</span></div>
+          <pre class="code-block">curl -X POST http://127.0.0.1:7870/v1/statefold \
+  -H "Content-Type: application/json" \
+  -d '{
+    "raw_context": "Old email: a@old.com\nCustomer: Changed email to a@new.com",
+    "query": "What is the current email?",
+    "domain": "support",
+    "tools": ["update_email"],
+    "engine": "instant"
+  }'</pre>
+        </div>
+        <div class="panel">
+          <div class="section-head"><span>MCP Server — statefold/mcp/tool.py</span><span class="meta-mono">FastMCP</span></div>
+          <pre class="code-block">{
+  "mcpServers": {
+    "statefold": {
+      "command": "python",
+      "args": ["statefold/mcp/tool.py"]
+    }
+  }
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
-// ── Crisp Lucide-style SVG Icon Registry (zero emojis) ──
-const ICONS = {
-  layers: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
-  link: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
-  plus: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
-  globe: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
-  settings: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
-  cpu: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>',
-  zap: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
-  clock: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
-  play: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>',
-  db: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
-  gitCompare: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M11 18H8a2 2 0 0 1-2-2V9"/></svg>',
-  code: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
-  copy: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
-  loader: '<svg class="spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/></svg>'
-};
-
-function mountIcons() {
-  const map = {
-    logoIcon: 'layers', icoLink: 'link', icoPlus: 'plus', icoGlobe: 'globe',
-    icoSettings: 'settings', icoCpu: 'cpu', icoZap: 'zap', icoClock: 'clock',
-    icoLayers: 'layers', navPlay: 'play', navMem: 'db', navComp: 'gitCompare',
-    navApi: 'code', secPlayIcon: 'play', secMemIcon: 'db', secCompIcon: 'gitCompare',
-    secApiIcon: 'code', runBtnIcon: 'play', icoCopy: 'copy'
-  };
-  Object.entries(map).forEach(([id, key]) => {
-    const el = document.getElementById(id);
-    if (el) el.innerHTML = ICONS[key];
-  });
-}
-
-// ── State ──
 let currentLang = 'tr';
 let sessionId = null;
 let activeFacts = [];
@@ -912,31 +742,81 @@ let inputMode = 'form';
 let outputMode = 'preview';
 let selectedExIdx = 0;
 
+function buildStressLog() {
+  const lines = [];
+  for (let i = 1; i <= 600; i++) {
+    lines.push(`[08:${String(i%60).padStart(2,'0')}:${String((i*7)%60).padStart(2,'0')}] [INFO] service=gateway heartbeat status=200 ok req_id=hb-${i} latency=3ms`);
+  }
+  lines.push('[09:00:12] [INFO] IAM Policy v1: User "deploy-bot" has role: admin (full access)');
+  lines.push('[09:02:45] [INFO] Customer email record: ali@eskifirma.com');
+  for (let i = 601; i <= 1100; i++) {
+    lines.push(`[09:${String(i%60).padStart(2,'0')}:00] [DEBUG] metrics flushed batch=${i} queue=0`);
+  }
+  lines.push('[09:14:03] [ALERT] SSH brute-force: 847 failed attempts from 103.45.67.89');
+  lines.push('[09:15:20] [AUDIT] Security Audit: deploy-bot downgraded to role: deployer (read + deploy only)');
+  lines.push('[09:16:05] [CUSTOMER] E-postamı değiştirdim, artık ali@eskifirma.com değil ali@yenifirma.com');
+  return lines.join('\n');
+}
+
 const EXAMPLES = {
   tr: [
-    {tag:'support', label:'Müşteri Desteği', ctx:'[09:12] Müşteri: Geçen ay faturamda 2 kez 149$ kesilmiş (#INV-8821).\n[09:14] Müşteri: Hesap e-postam artık ali@eskifirma.com değil, ali@yenifirma.com.', q:'E-postayı güncelle ve çift ücret iadesini yönlendir.', domain:'support', tools:'update_email, refund_payment'},
-    {tag:'code', label:'Kod Hatası', ctx:'File: api/routes.py:142\nTypeError: NoneType has no attribute "id"\nStack: get_user() -> db.query(User).filter_by(email=req.email).first()\nReq: POST /api/users/profile {"email":"test@x.com"}', q:'Hatayı analiz et ve düzeltme öner.', domain:'code', tools:''},
-    {tag:'security', label:'Güvenlik', ctx:'[ALERT] SSH brute-force: 847 failed attempts from 103.45.67.89\n[INFO] Last login: admin@192.168.1.5 (2 hours ago)\n[WARN] User "deploy-bot" has stale API key (183 days)', q:'Acil güvenlik aksiyonlarını belirle.', domain:'security', tools:'block_ip, rotate_key'},
-    {tag:'conflict', label:'Çelişki Çözümü', ctx:'README.md: Python >= 3.8 gerekli\npyproject.toml: requires-python = ">=3.11"\nCI pipeline: Python 3.11.7 kullanılıyor\nFAQ (eski): Minimum Python 3.8', q:'Bu proje hangi Python versiyonunu gerektiriyor?', domain:'code', tools:''},
-    {tag:'rp', label:'RP Hafıza', ctx:'[Turn 1] Elara: Benim adım Elara, bir büyücüyüm.\n[Turn 5] Elara: Aslında büyücü değilim, o bir yalandı. Ben bir hırsızım.\n[Turn 8] Yardımcı: Elara bir büyücü olarak devam etti.', q:"Elara'nın gerçek mesleği ne?", domain:'roleplay', tools:''}
+    {label:'Destek', ctx:'[09:12] Müşteri: Geçen ay faturamda 2 kez 149$ kesilmiş (#INV-8821).\n[09:14] Müşteri: Hesap e-postam artık ali@eskifirma.com değil, ali@yenifirma.com.', q:'E-postayı güncelle ve çift ücret iadesini yönlendir.', domain:'support', tools:'update_email, refund_payment'},
+    {label:'Kod Hatası', ctx:'File: api/routes.py:142\nTypeError: NoneType has no attribute "id"\nStack: get_user() -> db.query(User).filter_by(email=req.email).first()\nReq: POST /api/users/profile {"email":"test@x.com"}', q:'Hatayı analiz et ve düzeltme öner.', domain:'code', tools:''},
+    {label:'Güvenlik', ctx:'[ALERT] SSH brute-force: 847 failed attempts from 103.45.67.89\n[INFO] Last login: admin@192.168.1.5 (2 hours ago)\n[WARN] User "deploy-bot" has stale API key (183 days)', q:'Acil güvenlik aksiyonlarını belirle.', domain:'security', tools:'block_ip, rotate_key'},
+    {label:'Çelişki', ctx:'README.md: Python >= 3.8 gerekli\npyproject.toml: requires-python = ">=3.11"\nCI pipeline: Python 3.11.7 kullanılıyor\nFAQ (eski): Minimum Python 3.8', q:'Bu proje hangi Python versiyonunu gerektiriyor?', domain:'code', tools:''},
+    {label:'RP Hafıza', ctx:'[Turn 1] Elara: Benim adım Elara, bir büyücüyüm.\n[Turn 5] Elara: Aslında büyücü değilim, o bir yalandı. Ben bir hırsızım.\n[Turn 8] Yardımcı: Elara bir büyücü olarak devam etti.', q:"Elara'nın gerçek mesleği ne?", domain:'roleplay', tools:''},
+    {label:'100K Log Stres', stress:true, q:'Saldırgan IP, güncel rol ve güncel e-posta nedir?', domain:'security', tools:'block_ip, update_email'}
   ],
   en: [
-    {tag:'support', label:'Support Routing', ctx:'[09:12] Customer: Charged twice $149 last month (#INV-8821).\n[09:14] Customer: My email is no longer ali@oldco.com, it is ali@newco.com.', q:'Update email and route the double charge refund.', domain:'support', tools:'update_email, refund_payment'},
-    {tag:'code', label:'Code Triage', ctx:'File: api/routes.py:142\nTypeError: NoneType has no attribute "id"\nStack: get_user() -> db.query(User).filter_by(email=req.email).first()', q:'Analyze the bug and suggest a fix.', domain:'code', tools:''},
-    {tag:'security', label:'Security Log', ctx:'[ALERT] SSH brute-force: 847 failed attempts from 103.45.67.89\n[WARN] deploy-bot has stale API key (183 days)', q:'Identify urgent security actions.', domain:'security', tools:'block_ip, rotate_key'},
-    {tag:'conflict', label:'Contradiction', ctx:'README.md: Python >= 3.8 required\npyproject.toml: requires-python = ">=3.11"\nCI: Python 3.11.7\nFAQ (outdated): Minimum Python 3.8', q:'Which Python version does this project require?', domain:'code', tools:''},
-    {tag:'rp', label:'RP Memory', ctx:'[Turn 1] Elara: I am a mage.\n[Turn 5] Elara: Actually I lied, I am a thief.\n[Turn 8] Assistant: Elara continued as a mage.', q:"What is Elara's real profession?", domain:'roleplay', tools:''}
+    {label:'Support', ctx:'[09:12] Customer: Charged twice $149 last month (#INV-8821).\n[09:14] Customer: My email is no longer ali@oldco.com, it is ali@newco.com.', q:'Update email and route the double charge refund.', domain:'support', tools:'update_email, refund_payment'},
+    {label:'Code Triage', ctx:'File: api/routes.py:142\nTypeError: NoneType has no attribute "id"\nStack: get_user() -> db.query(User).filter_by(email=req.email).first()', q:'Analyze the bug and suggest a fix.', domain:'code', tools:''},
+    {label:'Security', ctx:'[ALERT] SSH brute-force: 847 failed attempts from 103.45.67.89\n[WARN] deploy-bot has stale API key (183 days)', q:'Identify urgent security actions.', domain:'security', tools:'block_ip, rotate_key'},
+    {label:'Contradiction', ctx:'README.md: Python >= 3.8 required\npyproject.toml: requires-python = ">=3.11"\nCI: Python 3.11.7\nFAQ (outdated): Minimum Python 3.8', q:'Which Python version does this project require?', domain:'code', tools:''},
+    {label:'RP Memory', ctx:'[Turn 1] Elara: I am a mage.\n[Turn 5] Elara: Actually I lied, I am a thief.\n[Turn 8] Assistant: Elara continued as a mage.', q:"What is Elara's real profession?", domain:'roleplay', tools:''},
+    {label:'100K Log Stress', stress:true, q:'What is the attacker IP, active role, and updated email?', domain:'security', tools:'block_ip, update_email'}
   ]
 };
+
+function switchView(name) {
+  ['workbench','sessions','api'].forEach(v => {
+    const cap = v.charAt(0).toUpperCase() + v.slice(1);
+    document.getElementById('view' + cap).classList.toggle('active', v === name);
+    document.getElementById('nav' + cap).classList.toggle('active', v === name);
+  });
+  const titles = {
+    workbench: currentLang === 'tr' ? 'Çalışma Alanı' : 'Workbench',
+    sessions: currentLang === 'tr' ? 'Oturum Hafızası' : 'Session Memory',
+    api: currentLang === 'tr' ? 'API ve MCP' : 'API & MCP'
+  };
+  document.getElementById('pageTitle').textContent = titles[name];
+}
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  document.getElementById('themeLabel').textContent = next === 'dark'
+    ? (currentLang === 'tr' ? 'Açık' : 'Light')
+    : (currentLang === 'tr' ? 'Koyu' : 'Dark');
+}
+
+function toggleSettings() {
+  const open = document.getElementById('settingsBar').classList.toggle('show');
+  document.getElementById('settingsBtn').classList.toggle('active', open);
+}
+
+function onEngineChange() {
+  const eng = document.getElementById('engineSelect').value;
+  document.getElementById('headerMeta').textContent = eng === 'instant' ? 'Instant · 0 MB VRAM' : 'Deep LLM · Safe Pre-fold';
+}
 
 function renderExamples() {
   const c = document.getElementById('examples');
   c.innerHTML = '';
-  const list = EXAMPLES[currentLang] || EXAMPLES.tr;
-  list.forEach((ex, idx) => {
+  (EXAMPLES[currentLang] || EXAMPLES.tr).forEach((ex, idx) => {
     const btn = document.createElement('button');
-    btn.className = 'scenario-tab' + (idx === selectedExIdx ? ' active' : '');
-    btn.innerHTML = `<span class="tag-mini">${ex.tag}</span><span>${ex.label}</span>`;
+    btn.className = 'preset' + (ex.stress ? ' preset-stress' : '') + (idx === selectedExIdx ? ' active' : '');
+    btn.textContent = ex.label;
     btn.onclick = () => selectExample(idx);
     c.appendChild(btn);
   });
@@ -946,23 +826,30 @@ function selectExample(idx) {
   selectedExIdx = idx;
   const ex = (EXAMPLES[currentLang] || EXAMPLES.tr)[idx];
   if (!ex) return;
-  document.getElementById('contextArea').value = ex.ctx;
+  document.getElementById('contextArea').value = ex.stress ? buildStressLog() : ex.ctx;
   document.getElementById('queryInput').value = ex.q;
   document.getElementById('domainSelect').value = ex.domain;
   document.getElementById('toolsInput').value = ex.tools || '';
+  updateInputStats();
   syncRawPayload();
   renderExamples();
 }
 
+function updateInputStats() {
+  const len = document.getElementById('contextArea').value.length;
+  const tok = Math.max(0, Math.round(len / 3.4));
+  document.getElementById('inputStats').textContent = `${len.toLocaleString()} chars · ~${tok.toLocaleString()} tok`;
+}
+
 function syncRawPayload() {
-  const payload = {
+  document.getElementById('rawPayloadArea').value = JSON.stringify({
     raw_context: document.getElementById('contextArea').value,
     query: document.getElementById('queryInput').value,
     domain: document.getElementById('domainSelect').value,
     tools: document.getElementById('toolsInput').value.split(',').map(s=>s.trim()).filter(Boolean),
-    session_id: sessionId
-  };
-  document.getElementById('rawPayloadArea').value = JSON.stringify(payload, null, 2);
+    session_id: sessionId,
+    engine: document.getElementById('engineSelect').value
+  }, null, 2);
 }
 
 function setInputMode(mode) {
@@ -978,16 +865,10 @@ function setOutputMode(mode) {
   outputMode = mode;
   document.getElementById('outModePreview').classList.toggle('active', mode === 'preview');
   document.getElementById('outModeJson').classList.toggle('active', mode === 'json');
+  document.getElementById('copyBtn').style.display = lastRawJson ? 'inline-flex' : 'none';
   if (!lastRawJson) return;
   document.getElementById('outPreview').style.display = mode === 'preview' ? 'flex' : 'none';
-  document.getElementById('outJson').style.display = mode === 'json' ? 'flex' : 'none';
-}
-
-function switchView(name, btn) {
-  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  document.querySelectorAll('.view-pane').forEach(p => p.classList.remove('active'));
-  document.getElementById('view-' + name).classList.add('active');
+  document.getElementById('outJson').style.display = mode === 'json' ? 'block' : 'none';
 }
 
 function toggleLang() {
@@ -1000,96 +881,87 @@ function toggleLang() {
   updateSessionUI();
 }
 
-function toggleSettings() {
-  const p = document.getElementById('settingsPanel');
-  p.classList.toggle('show');
-  document.getElementById('settingsBtn').classList.toggle('active');
-}
-
-function startNewSession() {
-  sessionId = 'new';
-  activeFacts = [];
-  droppedFacts = [];
-  turnResults = [];
+function toggleSession() {
+  if (sessionId && sessionId !== 'new') {
+    fetch('/v1/sessions/' + sessionId, {method:'DELETE'}).catch(()=>{});
+    sessionId = null;
+    activeFacts = [];
+    droppedFacts = [];
+    turnResults = [];
+  } else {
+    sessionId = 'new';
+    activeFacts = [];
+    droppedFacts = [];
+    turnResults = [];
+  }
   updateSessionUI();
   updateStatePanel();
-  document.getElementById('statusBar').textContent = currentLang === 'tr' ? 'Yeni oturum hazır.' : 'New session ready.';
-}
-
-function toggleSessionInfo() {
-  if (sessionId && sessionId !== 'new') {
-    if (confirm(currentLang === 'tr' ? 'Mevcut oturumu sonlandır?' : 'End current session?')) {
-      fetch('/v1/sessions/' + sessionId, {method:'DELETE'}).catch(()=>{});
-      sessionId = null;
-      activeFacts = [];
-      droppedFacts = [];
-      turnResults = [];
-      updateSessionUI();
-      updateStatePanel();
-    }
-  }
 }
 
 function updateSessionUI() {
-  const el = document.getElementById('sessionIndicator');
+  const btn = document.getElementById('sessionBtn');
   const txt = document.getElementById('sessionText');
-  el.classList.remove('session-on');
+  btn.classList.remove('session-on');
   if (sessionId && sessionId !== 'new') {
-    txt.textContent = sessionId.slice(0, 8) + ' (T' + turnResults.length + ')';
-    el.classList.add('session-on');
+    txt.textContent = (currentLang === 'tr' ? 'Oturumu Bitir' : 'End Session') + ` (T${turnResults.length})`;
+    btn.classList.add('session-on');
   } else if (sessionId === 'new') {
-    txt.textContent = currentLang === 'tr' ? 'Yeni oturum' : 'New session';
-    el.classList.add('session-on');
+    txt.textContent = currentLang === 'tr' ? 'Oturum Aktif' : 'Session Active';
+    btn.classList.add('session-on');
   } else {
-    txt.textContent = currentLang === 'tr' ? 'Oturum yok' : 'No session';
+    txt.textContent = currentLang === 'tr' ? 'Yeni Oturum' : 'New Session';
   }
-  document.getElementById('statFacts').textContent = `${activeFacts.length} fact / ${turnResults.length} tur`;
   document.getElementById('navMemCount').textContent = activeFacts.length;
 }
 
 function updateStatePanel() {
-  const aList = document.getElementById('activeFacts');
-  const dList = document.getElementById('droppedFacts');
-  const tList = document.getElementById('turnHistory');
   document.getElementById('activeCount').textContent = activeFacts.length;
   document.getElementById('droppedCount').textContent = droppedFacts.length;
   document.getElementById('turnCount').textContent = turnResults.length;
+  document.getElementById('activeFacts').innerHTML = activeFacts.length
+    ? activeFacts.map(f => `<div class="op add"><span class="op-tag">ADD</span><span>${esc(f)}</span></div>`).join('')
+    : '<span class="meta-mono">—</span>';
+  document.getElementById('droppedFacts').innerHTML = droppedFacts.length
+    ? droppedFacts.map(f => `<div class="op drop"><span class="op-tag">DROP</span><span style="text-decoration:line-through;opacity:.75">${esc(f)}</span></div>`).join('')
+    : '<span class="meta-mono">—</span>';
+  document.getElementById('turnHistory').innerHTML = turnResults.length
+    ? turnResults.map((t, i) => `<div class="op" style="border:1px solid var(--border)"><span class="op-tag">#${i+1}</span><span style="flex:1">${esc(t.query)}</span><span class="badge badge-${t.decision.route}">${t.decision.route}</span></div>`).join('')
+    : '<span class="meta-mono">—</span>';
+}
 
-  aList.innerHTML = activeFacts.length
-    ? activeFacts.map(f => `<div class="op-row add"><span class="op-tag">ACT</span><span>${esc(f)}</span></div>`).join('')
-    : `<div class="empty-msg">${currentLang==='tr'?'Henüz aktif bilgi yok.':'No active facts yet.'}</div>`;
-
-  dList.innerHTML = droppedFacts.length
-    ? droppedFacts.map(f => `<div class="op-row drop"><span class="op-tag">DRP</span><span style="text-decoration:line-through;opacity:.75">${esc(f)}</span></div>`).join('')
-    : `<div class="empty-msg">${currentLang==='tr'?'Düşürülen bilgi yok.':'No dropped facts.'}</div>`;
-
-  tList.innerHTML = turnResults.length
-    ? turnResults.map((t, i) => `<div class="op-row" style="background:var(--bg-input);border:1px solid var(--border)"><span class="op-tag" style="background:var(--accent-soft);color:var(--accent)">#${i+1}</span><span style="flex:1">${esc(t.query)}</span><span class="badge badge-${t.decision.route}">${t.decision.route}</span></div>`).join('')
-    : `<div class="empty-msg">${currentLang==='tr'?'Henüz tur çalıştırılmadı.':'No turns run yet.'}</div>`;
+function showError(msg) {
+  const el = document.getElementById('errorBanner');
+  if (!msg) { el.classList.remove('show'); el.textContent = ''; return; }
+  el.textContent = msg;
+  el.classList.add('show');
 }
 
 async function runStateFold() {
+  showError('');
   let body;
   if (inputMode === 'json') {
     try { body = JSON.parse(document.getElementById('rawPayloadArea').value); }
-    catch (e) { alert('JSON Hatası: ' + e.message); return; }
+    catch (e) { showError('Geçersiz JSON: ' + e.message); return; }
   } else {
     const ctx = document.getElementById('contextArea').value.trim();
     const q = document.getElementById('queryInput').value.trim();
-    if (!ctx || !q) return;
+    if (!ctx || !q) {
+      showError(currentLang === 'tr' ? 'Bağlam ve soru alanları boş olamaz.' : 'Context and query are required.');
+      return;
+    }
     body = {
       raw_context: ctx,
       query: q,
       domain: document.getElementById('domainSelect').value,
       tools: document.getElementById('toolsInput').value.split(',').map(s=>s.trim()).filter(Boolean),
-      session_id: sessionId
+      session_id: sessionId,
+      engine: document.getElementById('engineSelect').value
     };
   }
 
   const btn = document.getElementById('runBtn');
   btn.disabled = true;
-  document.getElementById('runBtnIcon').innerHTML = ICONS.loader;
-  document.getElementById('statusBar').textContent = currentLang === 'tr' ? 'Model çalışıyor...' : 'Running inference...';
+  document.getElementById('outMeta').textContent = currentLang === 'tr' ? 'İşleniyor…' : 'Folding…';
 
   try {
     const resp = await fetch('/v1/statefold', {
@@ -1111,12 +983,11 @@ async function runStateFold() {
     renderResult(data);
     updateSessionUI();
     updateStatePanel();
-    document.getElementById('statusBar').textContent = `${data.raw_tokens} -> ${data.fold_tokens} tok (${data.compression_ratio}x) · ${data.latency_ms.toFixed(0)}ms`;
   } catch (e) {
-    document.getElementById('statusBar').textContent = 'Error: ' + e.message;
+    showError(e.message || 'Sunucu hatası');
+    document.getElementById('outMeta').textContent = 'Error';
   } finally {
     btn.disabled = false;
-    document.getElementById('runBtnIcon').innerHTML = ICONS.play;
   }
 }
 
@@ -1126,33 +997,43 @@ function renderResult(data) {
 
   const out = data.output;
   const dec = out.decision;
-  const confPct = (dec.confidence * 100).toFixed(1) + '%';
 
-  document.getElementById('outMeta').innerHTML =
-    `<span>${data.latency_ms.toFixed(0)}ms</span><span>·</span><span>${data.raw_tokens} -> ${data.fold_tokens} tok</span>`;
-  document.getElementById('statComp').textContent = data.compression_ratio + 'x';
-  document.getElementById('statLat').textContent = (data.latency_ms / 1000).toFixed(2) + 's';
+  document.getElementById('outMeta').textContent = `${data.engine} · ${data.latency_ms.toFixed(1)}ms`;
+  document.getElementById('headerMeta').textContent = `${data.engine === 'instant' ? 'Instant · 0 MB VRAM' : 'Deep LLM'} · ${data.latency_ms.toFixed(1)}ms · ${data.compression_ratio}x`;
 
-  document.getElementById('routeText').textContent = dec.route;
   const badge = document.getElementById('routeBadge');
   badge.textContent = dec.route;
   badge.className = 'badge badge-' + dec.route;
-  document.getElementById('confFill').style.width = (dec.confidence * 100) + '%';
-  document.getElementById('confText').textContent = 'Confidence ' + confPct;
-  document.getElementById('toolInfo').textContent = dec.tool ? `tool: ${dec.tool}` : 'tool: none';
 
+  const toolStr = dec.tool ? (Object.keys(dec.args || {}).length ? `${dec.tool}(${JSON.stringify(dec.args)})` : dec.tool) : '';
+  document.getElementById('toolInfo').textContent = toolStr;
+  document.getElementById('latencyText').textContent = `${data.latency_ms.toFixed(1)}ms`;
+  document.getElementById('ratioText').textContent = `${data.compression_ratio}x`;
+  document.getElementById('confText').textContent = (dec.confidence * 100).toFixed(0) + '%';
+  document.getElementById('tokDelta').textContent = `${data.raw_tokens.toLocaleString()} → ${data.fold_tokens.toLocaleString()} tok`;
+
+  const opsWrap = document.getElementById('opsWrap');
   const opsDiv = document.getElementById('stateOps');
   document.getElementById('opsCount').textContent = out.state.length;
-  opsDiv.innerHTML = out.state.length
-    ? out.state.map(op => `<div class="op-row ${op.op.toLowerCase()}"><span class="op-tag">${op.op}</span><span>${esc(op.fact)}</span></div>`).join('')
-    : `<div class="empty-msg" style="padding:8px 0">${currentLang==='tr'?'Durum değişikliği yok':'No state changes'}</div>`;
+  if (out.state.length) {
+    opsWrap.style.display = 'flex';
+    opsDiv.innerHTML = out.state.map(op => `<div class="op ${op.op.toLowerCase()}"><span class="op-tag">${op.op}</span><span>${esc(op.fact)}</span></div>`).join('');
+  } else {
+    opsWrap.style.display = 'none';
+    opsDiv.innerHTML = '';
+  }
 
   document.getElementById('foldContent').textContent = out.fold;
-  document.getElementById('jsonBody').innerHTML = syntaxHighlight(JSON.stringify(data, null, 2));
+  document.getElementById('outJson').innerHTML = syntaxHighlight(JSON.stringify(data, null, 2));
 }
 
 function copyJson() {
-  if (lastRawJson) navigator.clipboard.writeText(JSON.stringify(lastRawJson, null, 2));
+  if (!lastRawJson) return;
+  navigator.clipboard.writeText(JSON.stringify(lastRawJson, null, 2));
+  const t = document.getElementById('copyBtnText');
+  const prev = t.textContent;
+  t.textContent = currentLang === 'tr' ? 'Kopyalandı' : 'Copied';
+  setTimeout(() => { t.textContent = prev; }, 1200);
 }
 
 function esc(s) {
@@ -1170,8 +1051,16 @@ function syntaxHighlight(json) {
     .replace(/:\s*(null)/g,': <span class="json-null">$1</span>');
 }
 
-// Init
-mountIcons();
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    runStateFold();
+  } else if (e.key === 'Escape') {
+    document.getElementById('settingsBar').classList.remove('show');
+    document.getElementById('settingsBtn').classList.remove('active');
+  }
+});
+
 renderExamples();
 selectExample(0);
 updateSessionUI();

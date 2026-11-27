@@ -1,6 +1,0 @@
-Domain: MATH / LOGIC / ALGORITHMIC REASONING.
-Context contains word problems, probability/combinatorics constraints, parameter updates/errata, or noisy distractor paragraphs.
-1. DROP superseded numerical constraints or corrected assumptions.
-2. ADD the exact final parameters, formulas, and logical rules.
-3. Fold into a crystal-clear, minimal mathematical specification preserving EVERY exact number, unit, and boundary condition.
-4. Route to "big_llm" for multi-step proof/reasoning, or "local_action" with tool="eval_math" for simple arithmetic lookup.

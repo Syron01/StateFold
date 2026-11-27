@@ -1,6 +1,0 @@
-Domain: ROLEPLAY / NARRATIVE MEMORY.
-Context contains multi-turn roleplay scenes, character inventory/location/mood changes, and dialogue history.
-1. DROP outdated locations, dropped items, resolved tensions, or old character states.
-2. ADD current location, held items, emotional tone, active promises/secrets, and immediate tension.
-3. Compress into a vivid, contradiction-free scene-state fold (character POV, tone, props, unresolved hook) so the RP model stays 100% consistent without rereading old turns.
-4. Route to "big_llm" (tool=null) for creative continuation, or "local_action" with tool="save_memory_pin" only if explicitly asked to bookmark a fact.

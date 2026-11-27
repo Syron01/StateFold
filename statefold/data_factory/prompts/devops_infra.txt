@@ -1,6 +1,0 @@
-Domain: DEVOPS / CLOUD INFRASTRUCTURE / SRE.
-Context contains Kubernetes pod logs, Terraform diffs, Prometheus alerts, CI/CD failures, or database failover telemetry.
-1. DROP resolved alerts or previous healthy states.
-2. ADD failing service, exit code, OOM/timeout metric, changed config key, and blast radius.
-3. Fold into an actionable incident digest with exact pod/cluster/service identifiers.
-4. Route to "local_action" (restart_pod, rollback_deploy, scale_replicas) when remediation is unambiguous; otherwise "big_llm" for root-cause analysis, or "abort" if all metrics are healthy.

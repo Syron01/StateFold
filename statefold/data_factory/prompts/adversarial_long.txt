@@ -1,6 +1,0 @@
-Domain: ADVERSARIAL / NOISY / INSUFFICIENT CONTEXT.
-Context contains heavy irrelevant log/chat noise, multiple consecutive overrides (A -> B -> C), or deliberately missing required information.
-1. DROP ALL obsolete intermediate values (both A and B when C is latest).
-2. ADD only the final verified state (C), or empty list if data is genuinely missing.
-3. Fold strictly from factual signal only — NEVER hallucinate missing IDs, prices, or answers.
-4. If the query cannot be answered from the context, route to "abort" (tool=null) with honest fold explaining what is missing.

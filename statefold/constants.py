@@ -1,103 +1,44 @@
-"""StateFold sabit değerleri ve mimari yapılandırması."""
+"""StateFold runtime constants and low-VRAM configuration."""
+import os
 from pathlib import Path
 
-# ── Dizinler ─────────────────────────────────────────────────────
+# ── Paths ────────────────────────────────────────────────────────
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = PROJECT_ROOT / "data"
-MODELS_DIR = PROJECT_ROOT / "models"
-REPORTS_DIR = PROJECT_ROOT / "reports"
-RUNTIME_DIR = PROJECT_ROOT / "chat_app" / "runtime"
+RUNTIME_DIR = PROJECT_ROOT / "runtime"
+RUNTIME_BIN = RUNTIME_DIR / "bin"
 RUNTIME_MODELS = RUNTIME_DIR / "models"
-LLAMA_SERVER = RUNTIME_DIR / "bin" / "llama-server.exe"
-LLAMA_QUANTIZE = RUNTIME_DIR / "bin" / "llama-quantize.exe"
-LLAMA_BENCH = RUNTIME_DIR / "bin" / "llama-bench.exe"
-CONVERT_HF_TO_GGUF = RUNTIME_DIR / "convert_hf_to_gguf.py"
+LLAMA_SERVER = RUNTIME_BIN / "llama-server.exe"
+MODEL_GGUF = RUNTIME_MODELS / "dripfore-turboX-q3km.gguf"
+MODEL_NAME = "dripfore-turboX-q3km"
 
-# ── Model Hedefleri ──────────────────────────────────────────────
-TARGET_VRAM_MB = 300
-TARGET_TPS = 1000
-MAX_FOLD_TOKENS = 1500
-MAX_INPUT_TOKENS = 50_000
+# ── Network ──────────────────────────────────────────────────────
+SERVER_HOST = os.environ.get("STATEFOLD_HOST", "127.0.0.1")
+SERVER_PORT = int(os.environ.get("STATEFOLD_PORT", "7870"))
+LLAMA_HOST = "127.0.0.1"
+LLAMA_PORT = int(os.environ.get("STATEFOLD_LLAMA_PORT", "7861"))
 
-# ── Öğretmen Model (Dripfore-TurboX) ────────────────────────────
-TEACHER_GGUF = RUNTIME_MODELS / "dripfore-turboX.gguf"
-TEACHER_HOST = "127.0.0.1"
-TEACHER_PORT = 7861
-
-# ── Öğrenci Model (Gemma-4 E4B Budanmış Nano ~270M) ─────────────
-BASE_MODEL_DIR = MODELS_DIR / "gemma4-e4b-bf16"
-TOKENIZER_16K_DIR = PROJECT_ROOT / "statefold" / "tokenizer" / "statefold_16k"
-STUDENT_RAW_DIR = MODELS_DIR / "statefold-student-raw"
-STUDENT_SFT_DIR = MODELS_DIR / "statefold-v1-fp16"
-STUDENT_GRPO_DIR = MODELS_DIR / "statefold-v1-grpo"
-STUDENT_QUANT_DIR = MODELS_DIR / "statefold-v1-q6"
-STUDENT_F16_GGUF = MODELS_DIR / "statefold-v1-f16.gguf"
-STUDENT_Q8_GGUF = RUNTIME_MODELS / "statefold-v1-q8_0.gguf"
-STUDENT_Q5_GGUF = RUNTIME_MODELS / "statefold-v1-q5_k_m.gguf"
-STUDENT_GGUF = STUDENT_Q5_GGUF
-
-# ── Mimari Hedef (Gemma-4 Yapısı Korunur: Gemma4ForCausalLM) ────
-PRUNE_TARGET_LAYERS = 12          # 42 → 12 (10 sliding + 2 full)
-PRUNE_HIDDEN_SIZE = 1280          # 2560 → 1280
-PRUNE_INTERMEDIATE_SIZE = 3584    # 10240 → 3584
-PRUNE_NUM_HEADS = 4               # 8 → 4 (head_dim=256 korunur)
-PRUNE_NUM_KV_HEADS = 2            # 2 → 2
-PRUNE_PLE_SIZE = 128              # 256 → 128
-PRUNE_SLERP_T = 0.35
-VOCAB_TARGET = 16_384             # 262,144 → 16,384
-
-# ── Eğitim ───────────────────────────────────────────────────────
-SFT_EPOCHS = 5
-SFT_LR = 3e-4
-SFT_MAX_LENGTH = 2048
-SFT_LORA_R = 32
-SFT_LORA_ALPHA = 64
-GRPO_STEPS = 30
-GRPO_LR = 5e-6
-
-# ── Veri (Evrensel 12 Kategori) ──────────────────────────────────
-RAW_FILE = DATA_DIR / "statefold_raw.jsonl"
-TRAIN_FILE = DATA_DIR / "statefold_train.jsonl"
-EVAL_FILE = DATA_DIR / "statefold_eval.jsonl"
-EVAL_RATIO = 0.15
-
-DOMAINS = [
-    "code",
-    "support",
-    "security",
-    "finance",
-    "document",
-    "roleplay",
-    "chat",
-    "math_logic",
-    "devops_infra",
-    "erp_crm_hr",
-    "edge_iot",
-    "adversarial_long",
-]
-SAMPLES_PER_DOMAIN = 60  # 12 × 60 = 720 ham + noise augmentation = ~1100+ örnek
-
-# ── Tokenizer Özel Semboller ─────────────────────────────────────
-SPECIAL_TOKENS = [
-    "DROP", "ADD", "ROUTE", "local_action", "big_llm", "abort",
-    "state", "fold", "decision", "confidence", "tool", "args",
-    "op", "fact", "route", "domain", "query",
-]
+# ── Low-VRAM Engine Defaults ─────────────────────────────────────
+# Modes:
+#   zero -> 0 MB VRAM (pure CPU, -dev none -ngl 0) [default]
+#   low  -> ~400-500 MB VRAM (hybrid -ngl 8 + PLE/embd on CPU + Q4_0 KV)
+#   gpu  -> ~2.2 GB VRAM (GPU -ngl 99 + PLE on CPU + Q4_0 KV)
+VRAM_MODE = os.environ.get("STATEFOLD_VRAM_MODE", "zero").lower()
+LLAMA_CTX_SIZE = int(os.environ.get("STATEFOLD_CTX_SIZE", "4096"))
+LLAMA_THREADS = int(
+    os.environ.get("STATEFOLD_THREADS", str(min(12, max(4, (os.cpu_count() or 8) // 2))))
+)
 
 # ── System Prompt ────────────────────────────────────────────────
 STATEFOLD_SYSTEM_PROMPT = (
-    "You are StateFold, an ultra-fast single-pass context folding, state tracking, and routing engine. "
-    "You operate across ALL domains (code, roleplay memory, chat, math/logic, finance, legal, security, DevOps, ERP, IoT, documents).\n"
-    "Given raw context and a query, output ONLY one valid JSON object with exactly three keys:\n"
-    '1. "state": array of {"op": "DROP"|"ADD", "fact": "..."} operations.\n'
-    "   - DROP: outdated, superseded, or contradicted facts.\n"
-    "   - ADD: current, newly established, or corrected facts.\n"
-    '2. "fold": dense, contradiction-free summary (<=1500 tokens, usually 30-250 words) in the primary language of the context/query.\n'
-    "   - Preserve ALL exact numbers, entities, symbols, file paths, line numbers, constraints, and active state.\n"
-    "   - Resolve every contradiction so a downstream LLM reading ONLY this fold reaches the exact same answer.\n"
+    "You are StateFold, a single-pass context folding, state tracking, and routing engine.\n"
+    "Given raw_context and query, output ONLY one compact raw JSON object with 3 keys:\n"
+    '1. "state": minimal array of {"op": "DROP"|"ADD", "fact": "..."} (1 concise fact per change, no redundant narration).\n'
+    "   - DROP: outdated/contradicted facts.\n"
+    "   - ADD: current/corrected canonical facts.\n"
+    '2. "fold": ultra-concise, contradiction-free summary (1-3 short sentences, <=60 words, ALWAYS shorter than raw_context) in the EXACT language of context/query. Keep exact numbers, IDs, paths, and resolved truth.\n'
     '3. "decision": {"route": "local_action"|"big_llm"|"abort", "tool": string|null, "args": object, "confidence": float 0..1}.\n'
-    "   - local_action: deterministic tool call resolves it immediately with zero LLM cost (must set non-empty tool).\n"
-    "   - big_llm: open-ended reasoning, coding, math proof, creative writing, RP, or complex analysis.\n"
-    "   - abort: insufficient/missing context, unanswerable query, or benign heartbeat needing no action.\n"
-    "Output ONLY raw JSON. No markdown fences, no commentary."
+    "   - local_action: ONLY when a provided tool in Tools directly resolves it (must set non-empty tool).\n"
+    "   - big_llm: reasoning, coding, RP, math, or no matching tool.\n"
+    "   - abort: missing/unanswerable context or no-op.\n"
+    "Output ONLY raw JSON. No markdown, no commentary."
 )

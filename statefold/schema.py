@@ -48,8 +48,8 @@ class StateFoldOutput(BaseModel):
 
 class StateFoldInput(BaseModel):
     """StateFold'a gönderilen istek (herhangi bir alan/kategori)."""
-    raw_context: str = Field(min_length=1, max_length=250_000)
-    query: str = Field(min_length=1, max_length=4000)
+    raw_context: str = Field(min_length=1, max_length=2_000_000)
+    query: str = Field(min_length=1, max_length=8000)
     current_state: list[str] = Field(default_factory=list)
     tools: list[str] = Field(default_factory=list)
     domain: str = Field(default="general", min_length=1, max_length=64)
@@ -101,6 +101,8 @@ def normalize_statefold_dict(data: dict) -> dict:
         return data
     dec = data.get("decision")
     if isinstance(dec, dict):
+        if dec.get("route") == "local_action" and not dec.get("tool"):
+            dec["route"] = "big_llm"
         conf = dec.get("confidence", 0.5)
         if isinstance(conf, (int, float)):
             if conf > 1.0:
