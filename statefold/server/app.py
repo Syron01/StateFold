@@ -1,19 +1,24 @@
 """
 StateFold FastAPI Runtime Server (Port 7870).
 100% Real AI Backend (dripfore-turboX-q3km) with:
-- Low-VRAM hybrid offload (~700 MB VRAM vs 3.4 GB before) + KV-cache prompt caching + ngram speculation
-- Lossless log deduplication & query-aware windowing for 2M+ char payloads (never crashes on -c 4096)
-- Multi-turn session engine, manual memory injection, SSE streaming, OpenAI-compatible proxy, Midnight RAG/Memory UI.
+- Low-VRAM full-GPU transformer offload (PLE + token_embd on CPU, Q4_0 KV, ngram speculation)
+- Precision query-aware + contradiction-preserving context distillation for 2M+ char payloads
+- Multi-turn session engine, exact-input LRU cache, SSE streaming, OpenAI-compatible proxy
+- Autonomous Delaware LLC ("Hands Off") treasury & human-hands ledger API
 """
 import atexit
+import hashlib
 import json
+import math
 import os
 import re
 import subprocess
 import sys
 import time
+from collections import Counter, OrderedDict
 from contextlib import asynccontextmanager
 from pathlib import Path
+from threading import Lock
 from typing import Optional
 
 import httpx
@@ -48,11 +53,28 @@ from statefold.schema import (
 from statefold.server.sessions import store as session_store
 
 LLAMA_BACKEND_URL = f"http://{LLAMA_HOST}:{LLAMA_PORT}"
-MAX_SINGLE_PASS_CHARS = 8500
+MAX_SINGLE_PASS_CHARS = 1800
 _http_client: httpx.AsyncClient | None = None
 _llama_proc: subprocess.Popen | None = None
 
+_cache_lock = Lock()
+_result_cache: OrderedDict[str, dict] = OrderedDict()
+_CACHE_MAX = 128
+
 RE_WORD = re.compile(r"[A-Za-zÇĞİÖŞÜçğıöşü0-9_@.#/-]{2,}")
+STOP_WORDS = {
+    "the", "and", "for", "with", "that", "this", "from", "what", "when", "where",
+    "which", "who", "how", "are", "was", "were", "did", "does", "have", "has",
+    "had", "its", "their", "about", "into", "after", "before", "current", "details",
+}
+SIGNAL_KEYWORDS = (
+    "alert", "error", "warn", "audit", "changed", "updated", "override", "overridden",
+    "superseded", "revoked", "rotated", "leaked", "breach", "failed", "resolved",
+    "root cause", "hotfix", "refund", "approved", "hired", "fired", "terminated",
+    "contract", "notary", "invoice", "budget", "launch", "pricing", "runway",
+    "p99", "latency", "downgraded", "upgraded", "exception", "typeerror", "blocked",
+    "final", "actually", "instead", "new", "not", "->", "=>",
+)
 
 
 def _get_vram_mode() -> str:
@@ -73,7 +95,7 @@ def _build_llama_cmd(vram_mode: str) -> list[str]:
         "--host", LLAMA_HOST,
         "--port", str(LLAMA_PORT),
         "-c", str(LLAMA_CTX_SIZE),
-        "-b", "512",
+        "-b", "1024",
         "-ub", "512",
         "-np", "1",
         "-t", str(LLAMA_THREADS),
@@ -91,10 +113,10 @@ def _build_llama_cmd(vram_mode: str) -> list[str]:
             "-ctk", "q4_0",
             "-ctv", "q4_0",
         ]
-    # Default "low": ~700 MB VRAM (PLE + token_embd on CPU, 14 layers on Vulkan, Q4_0 KV cache)
+    # Default "low": all transformer layers on GPU, huge PLE + token_embd on CPU, Q4_0 KV cache
     return base + [
         "-dev", "Vulkan0",
-        "-ngl", "14",
+        "-ngl", "99",
         "-ot", "per_layer_token_embd.weight=CPU",
         "-ot", "token_embd.weight=CPU",
         "-fa", "on",
@@ -153,38 +175,36 @@ def _ensure_llama_running():
     global _llama_proc
     if _is_llama_healthy():
         return
-    if not LLAMA_SERVER.exists():
-        raise FileNotFoundError(f"llama-server not found: {LLAMA_SERVER}")
-    if not MODEL_GGUF.exists():
-        raise FileNotFoundError(f"Model not found: {MODEL_GGUF}")
-
-    vram_mode = _get_vram_mode()
-    cmd = _build_llama_cmd(vram_mode)
-    print(f"[StateFold] Starting AI engine ({MODEL_NAME}, vram={vram_mode}) on :{LLAMA_PORT}...", flush=True)
+    if not LLAMA_SERVER.exists() or not MODEL_GGUF.exists():
+        print(f"[StateFold] Missing runtime files: {LLAMA_SERVER} / {MODEL_GGUF}")
+        return
+    mode = _get_vram_mode()
+    cmd = _build_llama_cmd(mode)
+    print(f"[StateFold] Starting real AI backend ({MODEL_NAME}, vram={mode}) on {LLAMA_BACKEND_URL}...")
+    creationflags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
     _llama_proc = subprocess.Popen(
         cmd,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
-        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        creationflags=creationflags,
     )
-
-    deadline = time.perf_counter() + 45.0
-    while time.perf_counter() < deadline:
-        if _llama_proc.poll() is not None:
-            _stop_llama()
-            raise RuntimeError("llama-server exited unexpectedly")
+    deadline = time.time() + 45.0
+    while time.time() < deadline:
         if _is_llama_healthy():
             _warmup_llama()
-            print(f"[StateFold] AI engine ready & warm on {LLAMA_BACKEND_URL}", flush=True)
+            print(f"[StateFold] AI backend ready & warmed up ({mode} VRAM mode).")
             return
-        time.sleep(0.3)
-
-    _stop_llama()
-    raise RuntimeError("Timed out waiting for llama-server")
+        time.sleep(0.35)
+    print("[StateFold] Warning: llama-server startup timed out.")
 
 
 def _fit_context_for_llm(raw_context: str, query: str, budget_chars: int = MAX_SINGLE_PASS_CHARS) -> str:
-    """Safely fit arbitrarily huge payloads (up to 2M+ chars) into -c 4096 without crashing."""
+    """
+    Precision context distiller for huge (up to 2M chars) payloads:
+    1) Deduplicates repetitive telemetry/heartbeat noise (keeping latest occurrence).
+    2) Scores lines using rare-term IDF query overlap + substring/entity hits + state-change signals + recency.
+    3) Restores strict chronological order so the AI sees OLD -> NEW transitions clearly.
+    """
     if len(raw_context) <= budget_chars:
         return raw_context
 
@@ -192,10 +212,11 @@ def _fit_context_for_llm(raw_context: str, query: str, budget_chars: int = MAX_S
     if not lines:
         return raw_context[:budget_chars]
 
+    # Step 1: Collapse repetitive noise templates, preserving latest occurrence
     seen: dict[str, int] = {}
     unique_lines: list[str] = []
     for ln in lines:
-        key = re.sub(r"\b\d+\b", "#", ln.lower())[:120]
+        key = re.sub(r"\b\d+\b", "#", ln.lower())[:110]
         if key in seen:
             unique_lines[seen[key]] = ln
         else:
@@ -206,33 +227,230 @@ def _fit_context_for_llm(raw_context: str, query: str, budget_chars: int = MAX_S
     if len(joined) <= budget_chars:
         return joined
 
-    q_terms = {w.lower() for w in RE_WORD.findall(query) if len(w) >= 2}
+    # Step 2: IDF-weighted query & contradiction scoring
+    q_terms = {w.lower() for w in RE_WORD.findall(query) if len(w) >= 2 and w.lower() not in STOP_WORDS}
     n = len(unique_lines)
+    df: Counter[str] = Counter()
+    line_terms_list: list[set[str]] = []
+    for ln in unique_lines:
+        tset = {w.lower() for w in RE_WORD.findall(ln)}
+        line_terms_list.append(tset)
+        for t in (tset & q_terms):
+            df[t] += 1
+
     scored: list[tuple[float, int, str]] = []
     for idx, ln in enumerate(unique_lines):
         ln_l = ln.lower()
-        terms = {w.lower() for w in RE_WORD.findall(ln)}
-        score = len(q_terms & terms) * 4.0 + (idx / max(1, n)) * 1.5
-        if idx < 3 or idx >= n - 5:
-            score += 6.0
-        if any(k in ln_l for k in ("alert", "error", "warn", "audit", "changed", "updated", "değil", "yeni", "güncel", "downgraded", "exception", "typeerror")):
-            score += 5.0
+        terms = line_terms_list[idx]
+        score = 0.0
+        for qt in q_terms:
+            if qt in terms:
+                idf = math.log((n + 1) / (df[qt] + 1)) + 1.0
+                score += 6.0 * idf
+            elif len(qt) >= 4 and qt in ln_l:
+                score += 3.5
+
+        if any(k in ln_l for k in SIGNAL_KEYWORDS):
+            score += 4.5
+        if idx < 2 or idx >= n - 4:
+            score += 4.0
+        score += (idx / max(1, n)) * 1.5
         scored.append((score, idx, ln))
 
     scored.sort(key=lambda x: x[0], reverse=True)
     picked: list[tuple[int, str]] = []
     total = 0
     for _, idx, ln in scored:
-        piece = ln[:500]
+        piece = ln[:420]
         if total + len(piece) + 1 > budget_chars:
             continue
         picked.append((idx, piece))
         total += len(piece) + 1
-        if total >= budget_chars - 80:
+        if total >= budget_chars - 60:
             break
 
     picked.sort(key=lambda x: x[0])
     return "\n".join(p for _, p in picked)
+
+
+# ── Autonomous Delaware LLC ("Hands Off") Ledger ─────────────────
+class CompanyStore:
+    """Tracks StateFold LLC's $0-start treasury, earned revenue, and hired/fired human hands."""
+
+    def __init__(self):
+        self._lock = Lock()
+        self.reset()
+
+    def reset(self):
+        with self._lock:
+            self.company_name = "StateFold LLC"
+            self.jurisdiction = "Delaware, USA (Est. 2027)"
+            self.starting_capital_usd = 0.0
+            self.earned_usd = 0.0
+            self.spent_usd = 0.0
+            self.jobs_completed = 0
+            self.tokens_saved = 0
+            self.human_hands: list[dict] = [
+                {
+                    "id": "hand-01",
+                    "name": "Marcus Vance",
+                    "role": "External DevOps Contractor",
+                    "task": "Legacy CI/CD key custody",
+                    "pay_usd": 0.0,
+                    "status": "ONBOARDED",
+                    "updated_at": time.time(),
+                }
+            ]
+            self.events: list[dict] = [
+                {
+                    "ts": time.time(),
+                    "type": "INIT",
+                    "amount_usd": 0.0,
+                    "title": "StateFold LLC registered in Delaware ($0.00 capital)",
+                    "detail": "Human owner signed incorporation papers and stepped back. AI CEO is now in full control.",
+                }
+            ]
+
+    @property
+    def treasury_usd(self) -> float:
+        return round(self.earned_usd - self.spent_usd, 2)
+
+    def snapshot(self) -> dict:
+        with self._lock:
+            hired = sum(1 for h in self.human_hands if h["status"] == "HIRED")
+            fired = sum(1 for h in self.human_hands if h["status"] == "FIRED")
+            return {
+                "company_name": self.company_name,
+                "jurisdiction": self.jurisdiction,
+                "starting_capital_usd": self.starting_capital_usd,
+                "treasury_usd": round(self.earned_usd - self.spent_usd, 2),
+                "earned_usd": round(self.earned_usd, 2),
+                "spent_usd": round(self.spent_usd, 2),
+                "jobs_completed": self.jobs_completed,
+                "tokens_saved": self.tokens_saved,
+                "hands_hired": hired,
+                "hands_fired": fired,
+                "human_hands": list(self.human_hands),
+                "events": list(self.events[:40]),
+            }
+
+    def record_job(
+        self,
+        raw_tokens: int,
+        fold_tokens: int,
+        client_label: str,
+        tool_called: str | None,
+        fold_summary: str,
+    ) -> dict:
+        with self._lock:
+            saved = max(0, raw_tokens - fold_tokens)
+            # Enterprise API billing: $14 base + $0.35 per 1K tokens folded (saves client ~90% vs raw LLM)
+            revenue = round(min(65.0, max(12.0, 14.0 + (raw_tokens / 1000.0) * 0.35)), 2)
+            self.earned_usd = round(self.earned_usd + revenue, 2)
+            self.jobs_completed += 1
+            self.tokens_saved += saved
+            self.events.insert(
+                0,
+                {
+                    "ts": time.time(),
+                    "type": "REVENUE",
+                    "amount_usd": revenue,
+                    "title": f"Billed {client_label} (+${revenue:.2f})",
+                    "detail": f"Folded {raw_tokens:,} -> {fold_tokens:,} tok. AI handled autonomously.",
+                },
+            )
+
+            action_taken = {"kind": "AUTONOMOUS", "label": "AI handled solo ($0 human cost)", "cost_usd": 0.0}
+            tool_l = (tool_called or "").lower()
+            fold_l = fold_summary.lower()
+
+            if "fire" in tool_l or "revoke" in tool_l or "block_ip" in tool_l or "leaked" in fold_l or "breach" in fold_l:
+                for h in self.human_hands:
+                    if h["id"] == "hand-01" and h["status"] != "FIRED":
+                        h["status"] = "FIRED"
+                        h["updated_at"] = time.time()
+                        self.events.insert(
+                            0,
+                            {
+                                "ts": time.time(),
+                                "type": "FIRE",
+                                "amount_usd": 0.0,
+                                "title": "FIRED human contractor: Marcus Vance",
+                                "detail": "AI CEO revoked access after security/key-leak detection in 280K SOC log.",
+                            },
+                        )
+                        action_taken = {
+                            "kind": "FIRED",
+                            "label": "AI CEO FIRED contractor Marcus Vance ($0 severance)",
+                            "cost_usd": 0.0,
+                        }
+                        break
+
+            elif "hire" in tool_l or "notary" in fold_l or "courier" in fold_l or "sign" in tool_l or "on-call" in fold_l or "sre" in fold_l or "csm" in fold_l:
+                bounty = 18.0
+                if "sre" in fold_l or "hotfix" in fold_l or "outage" in fold_l:
+                    name, role, task, bounty = "Sarah Chen", "On-Call Human SRE (Hand)", "Physical cluster / pager verification", 20.0
+                elif "notary" in fold_l or "delaware" in fold_l or "launch" in fold_l or "board" in fold_l:
+                    name, role, task, bounty = "Elena Brooks", "Delaware Notary & Filing Agent (Hand)", "Wet-ink LLC filing & bank signature", 18.0
+                else:
+                    name, role, task, bounty = "Jordan Park", "VIP Human Support Hand", "Live phone escalation with enterprise client", 15.0
+
+                bal = round(self.earned_usd - self.spent_usd, 2)
+                if bal >= bounty:
+                    if not any(h["name"] == name and h["status"] == "HIRED" for h in self.human_hands):
+                        self.spent_usd = round(self.spent_usd + bounty, 2)
+                        self.human_hands.insert(
+                            0,
+                            {
+                                "id": f"hand-{len(self.human_hands)+1:02d}",
+                                "name": name,
+                                "role": role,
+                                "task": task,
+                                "pay_usd": bounty,
+                                "status": "HIRED",
+                                "updated_at": time.time(),
+                            },
+                        )
+                        self.events.insert(
+                            0,
+                            {
+                                "ts": time.time(),
+                                "type": "HIRE",
+                                "amount_usd": -bounty,
+                                "title": f"HIRED human hand: {name} (-${bounty:.2f})",
+                                "detail": f"{role} — {task} (paid strictly from earned treasury).",
+                            },
+                        )
+                        action_taken = {
+                            "kind": "HIRED",
+                            "label": f"AI CEO HIRED {name} (-${bounty:.2f} from earned treasury)",
+                            "cost_usd": bounty,
+                        }
+                else:
+                    self.events.insert(
+                        0,
+                        {
+                            "ts": time.time(),
+                            "type": "BLOCKED",
+                            "amount_usd": 0.0,
+                            "title": f"Blocked ${bounty:.2f} hire ($0 rule: earn first)",
+                            "detail": f"Treasury ${bal:.2f} < ${bounty:.2f}. AI refuses to spend unearned money.",
+                        },
+                    )
+                    action_taken = {
+                        "kind": "BLOCKED",
+                        "label": f"Hire blocked (${bal:.2f} < ${bounty:.2f}) — $0 rule enforced",
+                        "cost_usd": 0.0,
+                    }
+
+            return {
+                "revenue_usd": revenue,
+                "action": action_taken,
+                "treasury_usd": round(self.earned_usd - self.spent_usd, 2),
+            }
+
+
+company_store = CompanyStore()
 
 
 @asynccontextmanager
@@ -244,7 +462,7 @@ async def lifespan(app: FastAPI):
     _stop_llama()
 
 
-app = FastAPI(title="StateFold AI Engine", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="StateFold AI Engine", version="2.0.0", lifespan=lifespan)
 
 
 class StateFoldResponse(BaseModel):
@@ -253,10 +471,12 @@ class StateFoldResponse(BaseModel):
     fold_tokens: int
     compression_ratio: float
     latency_ms: float
+    cached: bool = False
     session_id: Optional[str] = None
     turn_number: Optional[int] = None
     active_facts: Optional[list] = None
     dropped_facts: Optional[list] = None
+    company_event: Optional[dict] = None
 
 
 class MultiTurnRequest(BaseModel):
@@ -266,11 +486,41 @@ class MultiTurnRequest(BaseModel):
     tools: list[str] = []
     current_state: list[str] = []
     session_id: Optional[str] = None
+    client_label: str = "Enterprise API Client"
+
+
+def _cache_key(inp: StateFoldInput) -> str:
+    h = hashlib.sha256()
+    h.update(inp.raw_context.encode("utf-8", errors="ignore"))
+    h.update(b"\x00")
+    h.update(inp.query.encode("utf-8", errors="ignore"))
+    h.update(b"\x00")
+    h.update(inp.domain.encode("utf-8"))
+    h.update(b"\x00")
+    h.update(",".join(inp.tools).encode("utf-8"))
+    h.update(b"\x00")
+    h.update("|".join(inp.current_state).encode("utf-8"))
+    return h.hexdigest()
 
 
 async def run_statefold(inp: StateFoldInput) -> dict:
     t0 = time.perf_counter()
     raw_tok = estimate_tokens(inp.raw_context)
+
+    ckey = _cache_key(inp)
+    with _cache_lock:
+        cached_val = _result_cache.get(ckey)
+        if cached_val is not None:
+            _result_cache.move_to_end(ckey)
+            latency = round((time.perf_counter() - t0) * 1000, 2)
+            return {
+                "output": cached_val["output"],
+                "raw_tokens": raw_tok,
+                "fold_tokens": cached_val["fold_tokens"],
+                "compression_ratio": cached_val["compression_ratio"],
+                "latency_ms": latency,
+                "cached": True,
+            }
 
     fitted_ctx = _fit_context_for_llm(inp.raw_context, inp.query)
     llm_inp = StateFoldInput(
@@ -286,19 +536,19 @@ async def run_statefold(inp: StateFoldInput) -> dict:
     out = None
     client = _get_client()
 
-    for attempt, temp in enumerate((0.1, 0.0)):
+    for attempt in (0, 1):
         payload = {
             "messages": [
                 {"role": "system", "content": STATEFOLD_SYSTEM_PROMPT},
                 {"role": "user", "content": user_msg},
             ],
-            "max_tokens": 384,
-            "temperature": temp,
+            "max_tokens": 200,
+            "temperature": 0.0,
             "reasoning_budget": 0,
             "chat_template_kwargs": {"enable_thinking": False},
             "cache_prompt": True,
         }
-        if attempt > 0:
+        if attempt == 1:
             payload["response_format"] = {
                 "type": "json_schema",
                 "json_schema": {"name": "statefold", "strict": True, "schema": schema},
@@ -323,33 +573,81 @@ async def run_statefold(inp: StateFoldInput) -> dict:
     ratio = round(raw_tok / max(1, fold_tok), 2)
     latency = round((time.perf_counter() - t0) * 1000, 2)
 
+    with _cache_lock:
+        _result_cache[ckey] = {
+            "output": out,
+            "fold_tokens": fold_tok,
+            "compression_ratio": ratio,
+        }
+        if len(_result_cache) > _CACHE_MAX:
+            _result_cache.popitem(last=False)
+
     return {
         "output": out,
         "raw_tokens": raw_tok,
         "fold_tokens": fold_tok,
         "compression_ratio": ratio,
         "latency_ms": latency,
+        "cached": False,
     }
 
 
 @app.get("/", response_class=HTMLResponse)
-async def studio_ui():
+async def root():
     from statefold.server.ui import STUDIO_HTML
-    return STUDIO_HTML
+    return HTMLResponse(STUDIO_HTML)
 
 
 @app.get("/health")
 async def health():
     return {
-        "status": "ok",
+        "status": "ok" if _is_llama_healthy() else "starting",
         "model": MODEL_NAME,
         "vram_mode": _get_vram_mode(),
         "backend": LLAMA_BACKEND_URL,
-        "version": "1.0.0",
+        "version": "2.0.0",
         "max_context_chars": 2_000_000,
-        "features": ["real-ai", "low-vram", "long-context-windowing", "multi-turn", "rag-memory"],
+        "features": ["real-ai", "low-vram-gpu", "precision-distillation", "multi-turn", "hands-off-llc"],
         "active_sessions": len(session_store.list_sessions()),
+        "treasury_usd": company_store.treasury_usd,
     }
+
+
+@app.get("/v1/company")
+async def get_company():
+    return company_store.snapshot()
+
+
+@app.post("/v1/company/reset")
+async def reset_company():
+    company_store.reset()
+    return company_store.snapshot()
+
+
+@app.post("/v1/sessions")
+async def create_session():
+    s = session_store.create()
+    return s.to_dict()
+
+
+@app.get("/v1/sessions")
+async def list_sessions():
+    return {"sessions": session_store.list_sessions()}
+
+
+@app.get("/v1/sessions/{sid}")
+async def get_session(sid: str):
+    s = session_store.get(sid)
+    if not s:
+        raise HTTPException(status_code=404, detail=f"Session {sid} not found")
+    return s.to_dict()
+
+
+@app.delete("/v1/sessions/{sid}")
+async def delete_session(sid: str):
+    if not session_store.delete(sid):
+        raise HTTPException(status_code=404, detail=f"Session {sid} not found")
+    return {"deleted": sid}
 
 
 @app.post("/v1/statefold", response_model=StateFoldResponse)
@@ -360,18 +658,10 @@ async def statefold_endpoint(req: MultiTurnRequest):
 
         if req.session_id == "new":
             session = session_store.create()
-            for f in current_state:
-                if f not in session.active_facts:
-                    session.active_facts.append(f)
-        elif req.session_id and req.session_id != "new":
+        elif req.session_id:
             session = session_store.get(req.session_id)
-            if session is None:
-                raise HTTPException(status_code=404, detail=f"Session '{req.session_id}' not found")
-            merged = list(session.active_facts)
-            for f in current_state:
-                if f not in merged:
-                    merged.append(f)
-            current_state = merged
+            if session:
+                current_state = list(dict.fromkeys(list(session.active_facts) + current_state))
 
         inp = StateFoldInput(
             raw_context=req.raw_context,
@@ -380,11 +670,18 @@ async def statefold_endpoint(req: MultiTurnRequest):
             tools=req.tools,
             current_state=current_state,
         )
-
         result = await run_statefold(inp)
         out = result["output"]
 
-        sid = turn_num = active = dropped = None
+        comp_evt = company_store.record_job(
+            raw_tokens=result["raw_tokens"],
+            fold_tokens=result["fold_tokens"],
+            client_label=req.client_label,
+            tool_called=out.decision.tool,
+            fold_summary=out.fold,
+        )
+
+        sid = active = dropped = turn_num = None
         if session is not None:
             state_ops_raw = [{"op": op.op, "fact": op.fact} for op in out.state]
             dec_raw = out.decision.model_dump()
@@ -411,35 +708,15 @@ async def statefold_endpoint(req: MultiTurnRequest):
             fold_tokens=result["fold_tokens"],
             compression_ratio=result["compression_ratio"],
             latency_ms=result["latency_ms"],
+            cached=result["cached"],
             session_id=sid,
             turn_number=turn_num,
             active_facts=active,
             dropped_facts=dropped,
+            company_event=comp_evt,
         )
-    except HTTPException:
-        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
-
-
-@app.get("/v1/sessions")
-async def list_sessions():
-    return {"sessions": session_store.list_sessions()}
-
-
-@app.get("/v1/sessions/{session_id}")
-async def get_session(session_id: str):
-    s = session_store.get(session_id)
-    if s is None:
-        raise HTTPException(status_code=404, detail="Session not found")
-    return s.to_dict()
-
-
-@app.delete("/v1/sessions/{session_id}")
-async def delete_session(session_id: str):
-    if session_store.delete(session_id):
-        return {"status": "deleted"}
-    raise HTTPException(status_code=404, detail="Session not found")
 
 
 @app.post("/v1/statefold/stream")
@@ -465,6 +742,14 @@ async def statefold_stream(req: MultiTurnRequest):
             )
             result = await run_statefold(inp)
             out = result["output"]
+
+            comp_evt = company_store.record_job(
+                raw_tokens=result["raw_tokens"],
+                fold_tokens=result["fold_tokens"],
+                client_label=req.client_label,
+                tool_called=out.decision.tool,
+                fold_summary=out.fold,
+            )
 
             sid = active = dropped = turn_num = None
             if session is not None:
@@ -494,10 +779,12 @@ async def statefold_stream(req: MultiTurnRequest):
                 "fold_tokens": result["fold_tokens"],
                 "compression_ratio": result["compression_ratio"],
                 "latency_ms": result["latency_ms"],
+                "cached": result["cached"],
                 "session_id": sid,
                 "turn_number": turn_num,
                 "active_facts": active,
                 "dropped_facts": dropped,
+                "company_event": comp_evt,
             }
             yield f"event: result\ndata: {json.dumps(result_data, ensure_ascii=False)}\n\n"
             yield f"event: done\ndata: {json.dumps({'msg': 'done'})}\n\n"

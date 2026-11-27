@@ -1,950 +1,1129 @@
-"""StateFold UI — Bold Editorial Testing Playground (English, Midnight Dock)."""
+"""
+StateFold LLC — Autonomous AI-Run Company ("Hands Off" Delaware LLC)
+Bold Editorial Paper + Midnight Dock · Full-Screen 100vw x 100vh · 100% English
+"""
 
 STUDIO_HTML = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>StateFold.</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230D1424'/%3E%3Cpath d='M8 10h16M8 16h11M8 22h7' stroke='%23F1F5FF' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StateFold LLC — Autonomous AI Context Company</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230B1220'/%3E%3Ctext x='14' y='47' font-family='Impact,Arial Black,sans-serif' font-size='40' font-weight='900' fill='%23F2F5FA'%3ES%3C/text%3E%3Crect x='43' y='37' width='10' height='10' fill='%239B233C'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-
 :root{
   --paper:#E0E3E9;
   --paper-hi:#ECEFF4;
   --ink:#111726;
-  --ink-2:#323B4E;
-  --ink-3:#5E687D;
-  --rule:#1E273B;
-  --rule-soft:rgba(17,23,38,0.16);
+  --ink-2:#2E374A;
+  --ink-3:#586278;
+  --rule:#1B2438;
 
-  /* Midnight Accent Palette (replacing yellow/ochre) */
-  --midnight-0:#0A101E;
-  --midnight-1:#111B30;
+  --midnight-0:#090F1D;
+  --midnight-1:#101A2F;
   --midnight-2:#1A2847;
   --midnight-ink:#F2F6FF;
   --ice:#7CC4FF;
   --crimson:#9B233C;
-
-  /* Semantic ADD / DROP diff tones */
-  --add-bg:rgba(18,107,60,0.13);
-  --add-ink:#0F5C33;
-  --drop-bg:rgba(155,35,60,0.13);
-  --drop-ink:#9B233C;
+  --green:#136A44;
+  --green-bg:#DAF3E6;
+  --red:#9B233C;
+  --red-bg:#F8DFE5;
+  --amber:#8A5600;
+  --amber-bg:#FCECC9;
 
   --display:'Archivo Black',Impact,sans-serif;
   --sans:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,sans-serif;
   --mono:'Space Mono',ui-monospace,monospace;
 }
 
+*{box-sizing:border-box;margin:0;padding:0}
 html,body{
-  height:100%;
-  width:100%;
+  width:100vw;
+  height:100vh;
   overflow:hidden;
-  background-color:var(--paper);
-  background-image:
-    radial-gradient(rgba(17,23,38,0.04) 1px, transparent 0),
-    linear-gradient(180deg, #E7EAF0 0%, #D9DDE5 100%);
-  background-size:16px 16px, 100% 100%;
+  background:var(--paper);
   color:var(--ink);
   font-family:var(--sans);
-  font-size:15px;
   font-weight:700;
-  line-height:1.48;
+  font-size:14px;
+  line-height:1.45;
   -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  background:
+    radial-gradient(circle at 12% 0%,rgba(255,255,255,.55),transparent 42%),
+    radial-gradient(circle at 88% 100%,rgba(16,26,47,.07),transparent 46%);
 }
 
 .page{
+  position:relative;
+  z-index:1;
+  width:100vw;
   height:100vh;
-  width:100%;
   display:flex;
   flex-direction:column;
   overflow:hidden;
 }
 
-/* 1. Bold Clean Hero Header (no mascot, crisp logo) */
+/* ── HEADER ─────────────────────────────────────────────────────── */
 .hero{
   flex-shrink:0;
-  padding:14px 26px 12px;
+  padding:14px 24px 10px;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:20px;
+  gap:16px;
+}
+.brand-block{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  min-width:0;
+}
+.brand-row{
+  display:flex;
+  align-items:baseline;
+  gap:12px;
+  flex-wrap:wrap;
 }
 .hero-title{
   display:inline-flex;
   align-items:baseline;
   font-family:var(--display);
   font-size:clamp(34px,3.6vw,50px);
-  line-height:0.95;
-  letter-spacing:-0.04em;
+  line-height:.92;
+  letter-spacing:-.045em;
   color:var(--ink);
   user-select:none;
 }
 .hero-dot{
   display:inline-block;
-  width:0.22em;
-  height:0.22em;
-  background:var(--midnight-2);
-  margin-left:0.06em;
-  border-radius:3px;
+  width:.22em;
+  height:.22em;
+  background:var(--crimson);
+  margin-left:.05em;
+  transform:translateY(.01em);
+}
+.llc-pill{
+  font-family:var(--mono);
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  padding:3px 9px;
+  border-radius:4px;
+  background:var(--midnight-1);
+  color:var(--ice);
+  white-space:nowrap;
+}
+.eli5{
+  font-size:12px;
+  font-weight:800;
+  color:var(--ink-2);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:680px;
 }
 
-.hero-right{
+.hud{
   display:flex;
   align-items:center;
-  gap:12px;
-}
-.tok-readout{
-  display:flex;
-  align-items:baseline;
   gap:8px;
-  font-family:var(--display);
-  font-size:clamp(20px,2.1vw,29px);
-  letter-spacing:-0.025em;
-  line-height:1;
+  flex-wrap:wrap;
+  justify-content:flex-end;
 }
-.tok-old{color:var(--ink-3)}
-.tok-arr{color:var(--midnight-2);font-family:var(--mono);font-size:0.78em}
-.tok-new{color:var(--ink)}
-
-.tag{
+.hud-box{
   display:inline-flex;
   align-items:center;
-  height:30px;
-  padding:0 12px;
-  border-radius:6px;
-  background:var(--midnight-1);
-  color:var(--midnight-ink);
+  gap:7px;
+  padding:7px 11px;
+  border:2px solid var(--rule);
+  border-radius:8px;
+  background:var(--paper-hi);
   font-family:var(--mono);
   font-size:11.5px;
   font-weight:700;
-  letter-spacing:0.04em;
-  text-transform:uppercase;
+  white-space:nowrap;
 }
-.tag.add{background:var(--add-ink);color:#FFF}
-.tag.crimson{background:var(--crimson);color:#FFF}
-.tag.btn-tag{cursor:pointer;border:none;transition:background .12s, transform .1s}
-.tag.btn-tag:hover{background:var(--midnight-2)}
-.tag.btn-tag:active{transform:scale(0.97)}
+.hud-box.treasury{
+  background:var(--midnight-0);
+  color:var(--midnight-ink);
+  border-color:var(--midnight-2);
+}
+.hud-box.treasury .val{color:#5CE8A0;font-size:13px}
+.hud-lbl{font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;opacity:.72}
+.hud-ratio{
+  padding:2px 7px;
+  border-radius:4px;
+  background:var(--midnight-1);
+  color:var(--midnight-ink);
+  font-size:11px;
+}
+.hud-ms{color:var(--ink-3);font-size:11px}
+.reset-btn{
+  border:2px solid var(--rule);
+  background:transparent;
+  color:var(--ink);
+  border-radius:8px;
+  padding:7px 10px;
+  font-family:var(--mono);
+  font-size:10.5px;
+  font-weight:700;
+  cursor:pointer;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+}
+.reset-btn:hover{background:var(--crimson);color:#fff;border-color:var(--crimson)}
 
-/* 2. Twin Editorial Workspace Cards (1.618fr : 1fr) */
+/* ── MAIN EDITORIAL CARDS (1.618 : 1) ───────────────────────────── */
 .cards{
   flex:1;
   min-height:0;
-  padding:0 26px 14px;
+  padding:0 24px 12px;
   display:grid;
   grid-template-columns:1.618fr 1fr;
-  gap:16px;
+  gap:14px;
 }
 .card{
-  border:1.75px solid var(--rule);
-  border-radius:14px;
-  background:rgba(255,255,255,0.34);
-  box-shadow:0 3px 0 rgba(17,23,38,0.12);
-  padding:15px 18px;
+  min-height:0;
   display:flex;
   flex-direction:column;
-  gap:11px;
-  min-height:0;
-  overflow:hidden;
-}
-
-/* Query Composer */
-.composer{
-  flex-shrink:0;
-  display:flex;
-  align-items:center;
-  gap:8px;
-  padding:5px 5px 5px 14px;
-  border:1.75px solid var(--rule);
-  border-radius:10px;
+  border:2px solid var(--rule);
+  border-radius:12px;
   background:var(--paper-hi);
+  overflow:hidden;
+  box-shadow:0 1px 0 rgba(17,23,38,.08);
 }
-.composer input{
-  flex:1;
-  min-width:0;
-  border:none;
-  outline:none;
-  background:transparent;
-  color:var(--ink);
-  font-family:var(--sans);
-  font-size:15.5px;
-  font-weight:700;
-}
-.composer input::placeholder{color:var(--ink-3);font-weight:700}
-.run-btn{
-  height:40px;
-  padding:0 22px;
-  border:none;
-  border-radius:7px;
-  background:var(--midnight-0);
-  color:var(--midnight-ink);
-  font-family:var(--display);
-  font-size:13px;
-  letter-spacing:0.03em;
-  cursor:pointer;
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  white-space:nowrap;
-  transition:background .12s, transform .1s;
-}
-.run-btn:hover:not(:disabled){background:var(--midnight-2)}
-.run-btn:active{transform:scale(0.98)}
-.run-btn:disabled{opacity:.5;cursor:not-allowed}
-.run-dot{width:7px;height:7px;border-radius:2px;background:var(--ice);display:inline-block}
 
-/* Tab Strip */
-.tab-bar{
+.card-head{
   flex-shrink:0;
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:8px;
-  border-bottom:1.5px solid var(--rule-soft);
-  padding-bottom:8px;
+  padding:10px 14px;
+  border-bottom:2px solid rgba(27,36,56,.18);
+  background:rgba(255,255,255,.42);
 }
-.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs{display:flex;gap:5px;flex-wrap:wrap}
 .tab{
-  height:30px;
-  padding:0 12px;
-  border-radius:6px;
-  border:none;
+  border:1.5px solid rgba(27,36,56,.28);
   background:transparent;
   color:var(--ink-2);
+  border-radius:6px;
+  padding:5px 10px;
   font-family:var(--mono);
-  font-size:11.5px;
+  font-size:10.5px;
   font-weight:700;
+  letter-spacing:.05em;
   text-transform:uppercase;
   cursor:pointer;
+  transition:background .12s,color .12s,border-color .12s;
 }
-.tab:hover{background:rgba(17,23,38,0.08);color:var(--ink)}
-.tab.active{background:var(--midnight-1);color:var(--midnight-ink)}
-.tab-right{display:flex;align-items:center;gap:6px}
+.tab:hover{border-color:var(--ink);color:var(--ink)}
+.tab.active{background:var(--midnight-1);color:var(--midnight-ink);border-color:var(--midnight-1)}
 
-/* Content Panels */
-.panel{
+.badge{
+  font-family:var(--mono);
+  font-size:10.5px;
+  font-weight:700;
+  color:var(--ink-2);
+  padding:4px 8px;
+  border-radius:5px;
+  background:rgba(17,23,38,.09);
+  white-space:nowrap;
+}
+
+/* ── QUERY BAR ──────────────────────────────────────────────────── */
+.composer{
+  flex-shrink:0;
+  display:flex;
+  gap:8px;
+  padding:10px 14px;
+  border-bottom:1.5px solid rgba(27,36,56,.15);
+  background:rgba(255,255,255,.32);
+}
+.q-input{
+  flex:1;
+  min-width:0;
+  height:42px;
+  padding:0 13px;
+  border:2px solid var(--rule);
+  border-radius:8px;
+  background:#fff;
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:14px;
+  font-weight:800;
+  outline:none;
+}
+.q-input:focus{border-color:var(--midnight-2);box-shadow:0 0 0 3px rgba(17,27,48,.14)}
+.run-btn{
+  flex-shrink:0;
+  height:42px;
+  padding:0 20px;
+  border:2px solid var(--midnight-0);
+  border-radius:8px;
+  background:var(--midnight-0);
+  color:var(--midnight-ink);
+  font-family:var(--display);
+  font-size:13px;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  transition:transform .08s,background .12s;
+}
+.run-btn:hover{background:var(--midnight-2)}
+.run-btn:active{transform:scale(.98)}
+.run-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* ── BODY PANES ─────────────────────────────────────────────────── */
+.card-body{
   flex:1;
   min-height:0;
   display:flex;
   flex-direction:column;
-  gap:10px;
-  overflow:auto;
+  overflow:hidden;
 }
-.panel.hidden{display:none}
-.answer-txt{
-  font-size:17px;
-  line-height:1.62;
+.pane{
+  display:none;
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  padding:14px 16px;
+}
+.pane.active{display:flex;flex-direction:column;gap:12px}
+
+.action-banner{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:9px 12px;
+  border-radius:8px;
+  border:1.5px solid var(--rule);
+  background:#fff;
+  font-family:var(--mono);
+  font-size:11.5px;
   font-weight:700;
+  flex-wrap:wrap;
+}
+.action-banner.rev{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+.action-banner.fire{background:var(--red-bg);border-color:var(--red);color:var(--red)}
+.action-banner.block{background:var(--amber-bg);border-color:var(--amber);color:var(--amber)}
+
+.answer-text{
+  font-size:16px;
+  font-weight:800;
+  line-height:1.52;
   color:var(--ink);
+  white-space:pre-wrap;
+}
+.meta-row{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  padding-top:10px;
+  border-top:1.5px solid rgba(27,36,56,.14);
+  font-family:var(--mono);
+  font-size:11px;
+  font-weight:700;
+}
+.meta-tag{
+  padding:4px 9px;
+  border-radius:5px;
+  background:var(--midnight-1);
+  color:var(--midnight-ink);
+}
+.meta-tag.alt{background:rgba(17,23,38,.1);color:var(--ink)}
+
+/* ── SAMPLE QUESTIONS (16) ──────────────────────────────────────── */
+.q-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:7px;
+}
+.q-item{
+  text-align:left;
+  padding:9px 11px;
+  border:1.5px solid rgba(27,36,56,.24);
+  border-radius:8px;
+  background:#fff;
+  color:var(--ink);
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  transition:border-color .12s,background .12s;
+}
+.q-item:hover{border-color:var(--midnight-1);background:#F5F8FD}
+.q-item.active{border-color:var(--midnight-0);background:var(--midnight-0);color:var(--midnight-ink)}
+.q-cat{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--crimson)}
+.q-item.active .q-cat{color:var(--ice)}
+.q-txt{font-size:12px;font-weight:800;line-height:1.3}
+
+/* ── HUMAN HANDS & AI VS HUMAN ──────────────────────────────────── */
+.hands-list{display:flex;flex-direction:column;gap:7px}
+.hand-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:10px 12px;
+  border:1.5px solid rgba(27,36,56,.22);
+  border-radius:8px;
+  background:#fff;
+}
+.hand-row.fired{background:var(--red-bg);border-color:var(--red);opacity:.88}
+.hand-row.hired{background:var(--green-bg);border-color:var(--green)}
+.hand-name{font-size:13.5px;font-weight:800}
+.hand-row.fired .hand-name{text-decoration:line-through}
+.hand-sub{font-size:11.5px;color:var(--ink-2);font-weight:700}
+.hand-status{
+  font-family:var(--mono);
+  font-size:10.5px;
+  font-weight:700;
+  padding:4px 8px;
+  border-radius:5px;
+  background:var(--midnight-1);
+  color:#fff;
+  white-space:nowrap;
+}
+.hand-row.fired .hand-status{background:var(--red)}
+.hand-row.hired .hand-status{background:var(--green)}
+
+.split-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-top:4px;
+}
+.split-box{
+  padding:10px 12px;
+  border:1.5px solid rgba(27,36,56,.22);
+  border-radius:8px;
+  background:rgba(255,255,255,.72);
+  font-size:12px;
+  font-weight:700;
+}
+.split-title{
+  font-family:var(--mono);
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:var(--crimson);
+  margin-bottom:5px;
+}
+
+/* ── RAW DATA / JSON ────────────────────────────────────────────── */
+.raw-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  font-family:var(--mono);
+  font-size:11px;
+  font-weight:700;
+}
+.upload-btn{
+  border:1.5px solid var(--rule);
+  background:#fff;
+  color:var(--ink);
+  border-radius:6px;
+  padding:5px 10px;
+  font-family:var(--mono);
+  font-size:10.5px;
+  font-weight:700;
+  cursor:pointer;
+}
+.raw-editor{
+  flex:1;
+  min-height:200px;
+  width:100%;
+  resize:none;
+  padding:11px;
+  border:1.5px solid var(--rule);
+  border-radius:8px;
+  background:#fff;
+  color:var(--ink);
+  font-family:var(--mono);
+  font-size:11.5px;
+  font-weight:700;
+  line-height:1.45;
+  outline:none;
+}
+.json-box{
+  flex:1;
+  padding:12px;
+  border:1.5px solid var(--rule);
+  border-radius:8px;
+  background:var(--midnight-0);
+  color:#E6EEFF;
+  font-family:var(--mono);
+  font-size:11.5px;
+  line-height:1.48;
   white-space:pre-wrap;
   overflow:auto;
 }
 
-/* 16 Interactive Sample Questions Grid */
-.samples-grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:8px;
-  overflow-y:auto;
-  padding-right:2px;
-}
-.sample-btn{
-  text-align:left;
-  border:1.5px solid var(--rule-soft);
-  border-radius:8px;
-  background:var(--paper-hi);
-  color:var(--ink);
-  padding:10px 12px;
-  cursor:pointer;
-  display:flex;
-  flex-direction:column;
-  gap:4px;
-  transition:border-color .12s, background .12s;
-}
-.sample-btn:hover{border-color:var(--rule);background:#FFF}
-.sample-meta{
-  font-family:var(--mono);
-  font-size:10px;
-  font-weight:700;
-  color:var(--ink-3);
-  text-transform:uppercase;
-}
-.sample-q{
-  font-size:13px;
-  font-weight:700;
-  line-height:1.35;
-  color:var(--ink);
-}
-
-.data-area{
-  flex:1;
-  width:100%;
-  min-height:140px;
-  resize:none;
-  border:1.5px solid var(--rule-soft);
-  border-radius:8px;
-  background:var(--paper-hi);
-  color:var(--ink);
-  padding:12px;
-  font-family:var(--mono);
-  font-size:12px;
-  font-weight:700;
-  line-height:1.5;
-  outline:none;
-}
-.json-pre{
-  flex:1;
-  min-height:0;
-  overflow:auto;
-  border-radius:8px;
-  background:var(--midnight-0);
-  color:#E6EEFF;
-  padding:14px;
-  font-family:var(--mono);
-  font-size:12px;
-  font-weight:700;
-  line-height:1.5;
-}
-.tools-grid{display:flex;flex-wrap:wrap;gap:7px}
-.tool-badge{
-  height:32px;
-  padding:0 12px;
-  border-radius:6px;
-  background:var(--midnight-1);
-  color:var(--midnight-ink);
-  font-family:var(--mono);
-  font-size:11.5px;
-  font-weight:700;
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  cursor:pointer;
-}
-.tool-badge.off{opacity:.42;text-decoration:line-through}
-.tool-badge button{border:none;background:transparent;color:inherit;cursor:pointer;font-size:14px;font-weight:700}
-
-.inline-row{flex-shrink:0;display:flex;gap:6px}
-.small-in{
-  flex:1;
-  min-width:0;
-  height:38px;
-  padding:0 12px;
-  border:1.5px solid var(--rule-soft);
-  border-radius:8px;
-  background:var(--paper-hi);
-  color:var(--ink);
-  font-family:var(--sans);
-  font-size:13.5px;
-  font-weight:700;
-  outline:none;
-}
-.small-in:focus{border-color:var(--rule)}
-.small-btn{
-  height:38px;
-  padding:0 14px;
-  border:1.5px solid var(--rule);
-  border-radius:8px;
-  background:transparent;
-  color:var(--ink);
-  font-family:var(--mono);
-  font-size:11.5px;
-  font-weight:700;
-  text-transform:uppercase;
-  cursor:pointer;
-}
-.small-btn:hover{background:var(--midnight-0);color:#FFF}
-
-/* Right Card: Memory State Ledger */
-.ledger-head{
-  flex-shrink:0;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-}
-.ledger-title{
-  font-family:var(--mono);
-  font-size:12.5px;
-  font-weight:700;
-  letter-spacing:0.06em;
-  text-transform:uppercase;
-}
-.diff-list{
+/* ── RIGHT CARD: MEMORY & LLC LEDGER ────────────────────────────── */
+.mem-list,.ledger-list{
   flex:1;
   min-height:0;
   overflow-y:auto;
+  padding:12px 14px;
   display:flex;
   flex-direction:column;
   gap:7px;
 }
-.diff-row{
-  flex-shrink:0;
-  border-radius:8px;
-  padding:10px 12px;
+.op-row{
   display:flex;
   align-items:flex-start;
   gap:8px;
-  font-size:13.5px;
-  font-weight:700;
-  line-height:1.4;
-  transition:max-height .42s cubic-bezier(.22,1,.36,1),
-             opacity .3s ease,
-             padding .36s ease,
-             margin .36s ease,
-             transform .36s ease;
-  max-height:140px;
-  overflow:hidden;
-  transform-origin:top center;
+  padding:8px 10px;
+  border-radius:7px;
+  font-size:12.5px;
+  font-weight:800;
+  line-height:1.35;
+  border:1.5px solid transparent;
+  transition:max-height .3s ease,opacity .25s ease,padding .25s ease;
 }
-.diff-sign{font-family:var(--mono);font-weight:700;flex-shrink:0}
-.diff-row.is-add{background:var(--add-bg);color:var(--add-ink)}
-.diff-row.is-keep{background:rgba(17,23,38,0.07);color:var(--ink)}
-.diff-row.is-drop{background:var(--drop-bg);color:var(--drop-ink)}
-.diff-row.is-drop .diff-t{text-decoration:line-through}
-.diff-row.is-drop.folded{
-  max-height:0;
-  opacity:0;
-  padding-top:0;
-  padding-bottom:0;
-  margin-top:-7px;
-  transform:scaleY(0.7);
+.op-row.add{background:var(--green-bg);color:var(--green);border-color:rgba(19,106,68,.28)}
+.op-row.drop{background:var(--red-bg);color:var(--red);border-color:rgba(155,35,60,.28);text-decoration:line-through}
+.op-row.folded{max-height:0;opacity:0;padding-top:0;padding-bottom:0;margin:0;overflow:hidden;border-width:0}
+.op-sign{font-family:var(--mono);font-size:13px;font-weight:700;flex-shrink:0}
+.fold-toggle{
+  align-self:flex-start;
+  border:1.5px solid rgba(155,35,60,.38);
+  background:var(--red-bg);
+  color:var(--red);
+  border-radius:6px;
+  padding:4px 9px;
+  font-family:var(--mono);
+  font-size:10px;
+  font-weight:700;
+  cursor:pointer;
+}
+.evt-row{
+  padding:8px 10px;
+  border-radius:7px;
+  border:1.5px solid rgba(27,36,56,.18);
+  background:#fff;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.evt-row.REVENUE{border-left:4px solid var(--green)}
+.evt-row.HIRE{border-left:4px solid var(--midnight-2)}
+.evt-row.FIRE{border-left:4px solid var(--red);background:var(--red-bg)}
+.evt-row.BLOCKED{border-left:4px solid var(--amber);background:var(--amber-bg)}
+.evt-top{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800}
+.evt-det{font-size:11px;color:var(--ink-2);font-weight:700}
+
+.add-fact-bar{
+  flex-shrink:0;
+  display:flex;
+  gap:6px;
+  padding:10px 14px;
+  border-top:1.5px solid rgba(27,36,56,.16);
+  background:rgba(255,255,255,.4);
+}
+.fact-input{
+  flex:1;
+  min-width:0;
+  height:36px;
+  padding:0 10px;
+  border:1.5px solid var(--rule);
+  border-radius:7px;
+  background:#fff;
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:12.5px;
+  font-weight:700;
+  outline:none;
+}
+.fact-btn{
+  height:36px;
+  padding:0 12px;
+  border:1.5px solid var(--midnight-0);
+  border-radius:7px;
+  background:var(--midnight-0);
+  color:#fff;
+  font-family:var(--mono);
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer;
 }
 
+/* ── MIDNIGHT BOTTOM DOCK ───────────────────────────────────────── */
+.midnight-dock{
+  flex-shrink:0;
+  background:linear-gradient(90deg,var(--midnight-0) 0%,var(--midnight-1) 50%,var(--midnight-0) 100%);
+  border-top:2px solid var(--midnight-2);
+  padding:11px 24px;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+}
+.ds-btn{
+  text-align:left;
+  padding:9px 13px;
+  border:1.5px solid rgba(124,196,255,.22);
+  border-radius:9px;
+  background:rgba(255,255,255,.04);
+  color:var(--midnight-ink);
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  transition:border-color .14s,background .14s,transform .08s;
+}
+.ds-btn:hover{border-color:var(--ice);background:rgba(124,196,255,.1)}
+.ds-btn.active{background:var(--midnight-2);border-color:var(--ice);box-shadow:0 0 0 1px var(--ice)}
+.ds-name{font-family:var(--display);font-size:13px;letter-spacing:.03em;text-transform:uppercase}
+.ds-size{font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--ice);white-space:nowrap}
+
 .err-box{
-  display:none;
-  padding:8px 12px;
-  border-radius:7px;
-  background:var(--drop-bg);
-  color:var(--drop-ink);
+  padding:10px 12px;
+  border-radius:8px;
+  background:var(--red-bg);
+  border:1.5px solid var(--red);
+  color:var(--red);
   font-family:var(--mono);
   font-size:12px;
   font-weight:700;
-}
-.err-box.show{display:block}
-
-/* 3. Deep Midnight Bottom Dock (replacing yellow ochre band) */
-.midnight-dock{
-  flex-shrink:0;
-  background:linear-gradient(90deg, var(--midnight-0) 0%, var(--midnight-1) 50%, var(--midnight-0) 100%);
-  border-top:2px solid var(--midnight-2);
-  padding:12px 26px;
-}
-.dock-grid{
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:12px;
-}
-.ds-col{
-  text-align:left;
-  border:none;
-  background:rgba(255,255,255,0.04);
-  color:var(--midnight-ink);
-  cursor:pointer;
-  padding:11px 14px;
-  border-radius:9px;
-  transition:background .14s, transform .12s;
-  display:flex;
-  align-items:baseline;
-  justify-content:space-between;
-  gap:8px;
-}
-.ds-col:hover{background:rgba(255,255,255,0.1);transform:translateY(-1px)}
-.ds-col.active{background:var(--midnight-2)}
-.ds-name{font-weight:800;font-size:14.5px;letter-spacing:-0.01em}
-.ds-size{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--ice)}
-
-::-webkit-scrollbar{width:6px;height:6px}
-::-webkit-scrollbar-thumb{background:rgba(17,23,38,0.28);border-radius:6px}
-
-@media (max-width:1020px){
-  html,body,.page{height:auto;overflow:auto}
-  .cards{grid-template-columns:1fr}
-  .samples-grid{grid-template-columns:1fr}
-  .dock-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
 </head>
 <body>
 <div class="page">
+
+  <!-- HEADER -->
   <header class="hero">
-    <div class="hero-title" aria-label="StateFold">
-      <span>StateFold</span><span class="hero-dot"></span>
+    <div class="brand-block">
+      <div class="brand-row">
+        <div class="hero-title" aria-label="StateFold"><span>StateFold</span><span class="hero-dot"></span></div>
+        <span class="llc-pill">DELAWARE LLC · AI-RUN · $0 START</span>
+      </div>
+      <div class="eli5">AI company that folds 250K-char client logs 1,000x for paying API clients, earns per fold, and hires/fires humans only for real-world hands.</div>
     </div>
 
-    <div class="hero-right">
-      <div class="tok-readout">
-        <span class="tok-old" id="tokRaw">68.5K</span>
-        <span class="tok-arr">→</span>
-        <span class="tok-new" id="tokFold">24 TOK</span>
+    <div class="hud">
+      <div class="hud-box treasury" title="Starts at $0.00. Spends only what it earns.">
+        <span class="hud-lbl">TREASURY</span>
+        <span class="val" id="hudTreasury">$0.00</span>
       </div>
-      <span class="tag add" id="tagSave">−99.9%</span>
-      <button class="tag btn-tag" onclick="resetSession()">RESET</button>
+      <div class="hud-box">
+        <span class="hud-lbl">HANDS</span>
+        <span id="hudHands">0 HIRED · 0 FIRED</span>
+      </div>
+      <div class="hud-box">
+        <span id="hudTok">0 → 0 tok</span>
+        <span class="hud-ratio" id="hudRatio">—</span>
+        <span class="hud-ms" id="hudMs">—</span>
+      </div>
+      <button class="reset-btn" id="resetBtn" title="Reset LLC treasury back to $0.00 for stage demo">RESET $0</button>
     </div>
   </header>
 
+  <!-- TWO EDITORIAL CARDS -->
   <main class="cards">
-    <!-- Left Card: Query + Output / 16 Sample Questions / Massive Data / Tools / JSON -->
+
+    <!-- LEFT: LIVE AI CEO + PRODUCT IN ACTION -->
     <section class="card">
+      <div class="card-head">
+        <div class="tabs" id="leftTabs">
+          <button class="tab active" data-pane="paneDecision">AI DECISION</button>
+          <button class="tab" data-pane="paneQuestions">QUESTIONS (16)</button>
+          <button class="tab" data-pane="paneHands">HUMAN HANDS</button>
+          <button class="tab" data-pane="paneRaw">RAW DATA</button>
+          <button class="tab" data-pane="paneJson">JSON</button>
+        </div>
+        <span class="badge" id="charBadge">0 chars</span>
+      </div>
+
       <div class="composer">
-        <input id="queryInput" placeholder="Ask anything about the 240K+ archive..." onkeydown="if(event.key==='Enter')runFold()">
-        <button class="run-btn" id="runBtn" onclick="runFold()"><span class="run-dot"></span>RUN</button>
+        <input id="queryInput" class="q-input" type="text" placeholder="Ask anything across the 250K archive (any language)..." />
+        <button id="runBtn" class="run-btn">RUN AI CEO</button>
       </div>
 
-      <div class="err-box" id="errBox"></div>
-
-      <div class="tab-bar">
-        <div class="tabs">
-          <button class="tab active" id="tAnswer" onclick="setTab('answer')">OUTPUT</button>
-          <button class="tab" id="tSamples" onclick="setTab('samples')">QUESTIONS (16)</button>
-          <button class="tab" id="tData" onclick="setTab('data')">DATA <span id="dataBadge"></span></button>
-          <button class="tab" id="tTools" onclick="setTab('tools')">TOOLS</button>
-          <button class="tab" id="tJson" onclick="setTab('json')">JSON</button>
+      <div class="card-body">
+        <!-- PANE 1: AI DECISION -->
+        <div id="paneDecision" class="pane active">
+          <div id="actionBanner" class="action-banner rev">
+            <span>READY · StateFold LLC starts at $0.00 — click RUN AI CEO to fold a live client archive &amp; earn revenue</span>
+            <span id="actionRev">+$0.00</span>
+          </div>
+          <div id="answerBox" class="answer-text">Select any of the 16 live questions or write your own query above and click RUN AI CEO.</div>
+          <div class="meta-row" id="metaRow">
+            <span class="meta-tag" id="metaRoute">ROUTE: —</span>
+            <span class="meta-tag alt" id="metaTool">TOOL: —</span>
+            <span class="meta-tag alt" id="metaConf">CONF: —</span>
+            <span class="meta-tag alt" id="metaEngine">ENGINE: REAL AI (LOW VRAM)</span>
+          </div>
         </div>
-        <div class="tab-right">
-          <span class="tag" id="mLatency" style="display:none"></span>
-          <button class="tag btn-tag" onclick="document.getElementById('fileInput').click()">+ FILE</button>
-          <input type="file" id="fileInput" hidden multiple accept=".txt,.md,.json,.log,.py,.js,.ts,.csv,.yaml,.yml" onchange="handleFiles(this.files)">
+
+        <!-- PANE 2: 16 SAMPLE QUESTIONS -->
+        <div id="paneQuestions" class="pane">
+          <div class="q-grid" id="qGrid"></div>
         </div>
-      </div>
 
-      <div class="panel" id="pAnswer">
-        <div class="answer-txt" id="foldText"></div>
-      </div>
-
-      <div class="panel hidden" id="pSamples">
-        <div class="samples-grid" id="samplesGrid"></div>
-      </div>
-
-      <div class="panel hidden" id="pData">
-        <textarea class="data-area" id="rawDataInput" oninput="syncDataStats()"></textarea>
-      </div>
-
-      <div class="panel hidden" id="pTools">
-        <div class="tools-grid" id="toolsGrid"></div>
-        <div class="inline-row">
-          <input class="small-in" id="newToolInput" placeholder="add_tool_name" onkeydown="if(event.key==='Enter')addTool()">
-          <button class="small-btn" onclick="addTool()">ADD</button>
+        <!-- PANE 3: HUMAN HANDS (AI DECIDES VS HUMANS DO) -->
+        <div id="paneHands" class="pane">
+          <div class="split-grid">
+            <div class="split-box">
+              <div class="split-title">WHAT THE AI DECIDES (100% AUTONOMOUS)</div>
+              Compresses 250K+ client logs, resolves stale contradictions, bills paying API clients, approves refunds, blocks attackers, and decides when to hire or fire humans using only earned revenue.
+            </div>
+            <div class="split-box">
+              <div class="split-title">WHAT HUMANS DO FOR IT ("HANDS")</div>
+              Wet-ink Delaware filings &amp; bank signatures (notary hand), physical server/pager checks (on-call SRE hand), and VIP phone calls — paid strictly per micro-bounty out of earned treasury.
+            </div>
+          </div>
+          <div class="hands-list" id="handsList"></div>
         </div>
-      </div>
 
-      <div class="panel hidden" id="pJson">
-        <pre class="json-pre" id="jsonPre">{}</pre>
+        <!-- PANE 4: RAW DATA -->
+        <div id="paneRaw" class="pane">
+          <div class="raw-bar">
+            <span id="rawStats">Archive loaded</span>
+            <label class="upload-btn">+ UPLOAD FILE<input type="file" id="fileInput" style="display:none" accept=".txt,.log,.md,.json,.csv" /></label>
+          </div>
+          <textarea id="rawInput" class="raw-editor" spellcheck="false"></textarea>
+        </div>
+
+        <!-- PANE 5: RAW JSON -->
+        <div id="paneJson" class="pane">
+          <pre id="jsonBox" class="json-box">{}</pre>
+        </div>
       </div>
     </section>
 
-    <!-- Right Card: Live Memory State Ledger -->
-    <aside class="card">
-      <div class="ledger-head">
-        <span class="ledger-title">MEMORY</span>
-        <button class="tag crimson btn-tag" id="foldBtn" style="display:none" onclick="toggleDrops()"></button>
+    <!-- RIGHT: AUTONOMOUS MEMORY & LLC LEDGER -->
+    <section class="card">
+      <div class="card-head">
+        <div class="tabs" id="rightTabs">
+          <button class="tab active" data-rpane="rMemory">MEMORY (ADD/DROP)</button>
+          <button class="tab" data-rpane="rLedger">LLC LEDGER ($0→+$)</button>
+        </div>
+        <span class="badge" id="memBadge">0 facts</span>
       </div>
-      <div class="diff-list" id="diffList"></div>
-      <div class="inline-row">
-        <input class="small-in" id="manualFact" placeholder="+ Add memory fact" onkeydown="if(event.key==='Enter')addFact()">
-        <button class="small-btn" onclick="addFact()">ADD</button>
+
+      <div id="rMemory" class="mem-list"></div>
+      <div id="rLedger" class="ledger-list" style="display:none"></div>
+
+      <div class="add-fact-bar">
+        <input id="factInput" class="fact-input" type="text" placeholder="+ Inject manual memory fact..." />
+        <button id="factBtn" class="fact-btn">ADD</button>
       </div>
-    </aside>
+    </section>
+
   </main>
 
-  <!-- Midnight Bottom Dock: 4 Massive English Archives (220K–280K+ chars) -->
-  <footer class="midnight-dock">
-    <div class="dock-grid" id="dockGrid"></div>
+  <!-- MIDNIGHT BOTTOM DOCK -->
+  <footer class="midnight-dock" id="dsDock">
+    <button class="ds-btn active" data-ds="support">
+      <span class="ds-name">CLIENT OPS</span>
+      <span class="ds-size">240K CHARS</span>
+    </button>
+    <button class="ds-btn" data-ds="security">
+      <span class="ds-name">SEC BREACH</span>
+      <span class="ds-size">280K CHARS</span>
+    </button>
+    <button class="ds-btn" data-ds="board">
+      <span class="ds-name">DELAWARE LLC</span>
+      <span class="ds-size">220K CHARS</span>
+    </button>
+    <button class="ds-btn" data-ds="incident">
+      <span class="ds-name">INCIDENT SRE</span>
+      <span class="ds-size">250K CHARS</span>
+    </button>
   </footer>
+
 </div>
 
 <script>
-function buildSupportArchive() {
-  const parts = [];
-  for (let i = 1; i <= 1850; i++) {
-    parts.push(`[2026-10-${String((i % 28) + 1).padStart(2, '0')} 09:${String(i % 60).padStart(2, '0')}] TICKET #${10000 + i} | status=closed | tier=starter | region=US-EAST | note=routine invoice receipt delivered automatically.`);
-    if (i === 420) parts.push(`[2026-11-02 11:14] TICKET #4821 | customer=Alex Mercer | old_email=alex@oldcorp.io | plan=Pro | monthly_fee=$149 | seats=12`);
-    if (i === 910) parts.push(`[2026-11-18 14:32] TICKET #4821 UPDATE | customer=Alex Mercer | new_email=alex@newcorp.ai | old_email=alex@oldcorp.io revoked | plan=Enterprise | monthly_fee=$490 | seats=40`);
-    if (i === 1310) parts.push(`[2026-11-24 16:45] REFUND #9904 | customer=Maya Lin | amount=$285 | reason=duplicate_charge | approval=finance_approved | refund_status=pending_payout`);
-    if (i === 1640) parts.push(`[2026-11-26 10:05] SLA ESCALATION #7712 | account=Helios Robotics | sla_tier=Platinum | response_target=15min | assigned_csm=Daniel Cho`);
-  }
-  return parts.join('\n');
-}
-
-function buildSecurityArchive() {
-  const parts = [];
-  for (let i = 1; i <= 2300; i++) {
-    parts.push(`[2026-11-27 ${String(i % 24).padStart(2, '0')}:${String(i % 60).padStart(2, '0')}:12] INFO svc=edge-gw-${(i % 6) + 1} req=${50000 + i} latency=${11 + (i % 9)}ms status=200 ok`);
-    if (i === 520) parts.push(`[2026-11-27 09:10:04] ALERT svc=ssh-bastion src_ip=103.45.67.89 event=ssh_brute_force failed_attempts=847 target_user=root recommended_tool=block_ip`);
-    if (i === 1120) parts.push(`[2026-11-27 09:15:22] AUDIT svc=iam user=deploy-bot old_role=admin new_role=deployer reason=least_privilege_policy`);
-    if (i === 1680) parts.push(`[2026-11-27 09:42:18] ALERT svc=vault leaked_key_id=key_live_9918a status=rotated_to_key_live_4402z affected_service=billing-worker`);
-    if (i === 2090) parts.push(`[2026-11-27 10:08:51] WARN svc=waf anomaly=credential_stuffing origin_asn=AS49505 blocked_requests=14200 endpoint=/v1/auth/login`);
-  }
-  return parts.join('\n');
-}
-
-function buildBoardArchive() {
-  const parts = [];
-  for (let i = 1; i <= 1700; i++) {
-    parts.push(`[Sprint-${(i % 36) + 1} Log #${i}] Engineering sync: API latency telemetry, routine QA regression passes, and release documentation review completed.`);
-    if (i === 380) parts.push(`[Board Decision - Oct] launch_date=May 15 | marketing_budget=$40,000 | pricing=$29/mo | product_lead=Marcus`);
-    if (i === 940) parts.push(`[Board Decision - Nov Revision] launch_date moved from May 15 to May 28 | marketing_budget raised to $65,000 | pricing updated to $39/mo | product_lead changed to Elena`);
-    if (i === 1340) parts.push(`[Fundraising Plan] seed_target=$1.5M | target_close=July 2026 | primary_market=US and EU B2B AI teams | lead_investor_shortlist=3 funds`);
-    if (i === 1580) parts.push(`[Hiring Plan] open_roles=2 systems engineers + 1 design engineer | q1_burn_cap=$48,000/mo | runway=22 months`);
-  }
-  return parts.join('\n');
-}
-
-function buildIncidentArchive() {
-  const parts = [];
-  for (let i = 1; i <= 2050; i++) {
-    parts.push(`[2026-11-26 22:${String(i % 60).padStart(2, '0')}] worker-${(i % 12) + 1} queue_depth=${i % 40} cpu=${22 + (i % 15)}% mem=1.4GB heartbeat=ok`);
-    if (i === 640) parts.push(`[2026-11-26 23:04:11] ERROR svc=checkout-api commit=a94f21c exception=TimeoutError root_cause=db_pool_exhausted max_conn=20 p99_latency=14800ms`);
-    if (i === 1280) parts.push(`[2026-11-26 23:19:40] HOTFIX commit=d71e88b author=Sarah change=db_pool_max_conn_increased_20_to_120_idle_timeout_30s result=p99_dropped_to_140ms`);
-    if (i === 1690) parts.push(`[2026-11-26 23:35:00] POSTMORTEM_ACTION owner=infra-team deadline=2026-12-03 task=deploy_pgbouncer_and_circuit_breaker`);
-    if (i === 1940) parts.push(`[2026-11-26 23:50:12] IMPACT_SUMMARY duration=15min failed_checkouts=312 estimated_revenue_delay=$9,400 status=fully_recovered`);
-  }
-  return parts.join('\n');
-}
-
-const DATASETS = [
-  {
-    id: 'support',
-    name: 'Enterprise Support',
-    size: '240K',
-    domain: 'support',
-    tools: ['update_email', 'refund_payment', 'upgrade_plan'],
-    build: buildSupportArchive,
-    query: "What is Alex Mercer's current email, plan, and monthly fee?",
-    preview: {
-      raw_tokens: 68500,
-      fold_tokens: 24,
-      compression_ratio: 2854,
-      latency_ms: null,
-      output: {
-        state: [
-          { op: 'DROP', fact: 'Old email: alex@oldcorp.io' },
-          { op: 'DROP', fact: 'Old plan: Pro ($149/mo, 12 seats)' },
-          { op: 'ADD', fact: 'Current email: alex@newcorp.ai' },
-          { op: 'ADD', fact: 'Current plan: Enterprise ($490/mo, 40 seats)' },
-          { op: 'ADD', fact: 'Customer: Alex Mercer (#4821)' }
-        ],
-        fold: "Alex Mercer (#4821) updated his email to alex@newcorp.ai and upgraded to the Enterprise plan at $490/month for 40 seats. The previous email and Pro plan are superseded.",
-        decision: { route: 'local_action', tool: 'update_email', confidence: 0.96 }
-      }
+// ── MASSIVE 220K–280K+ ENTERPRISE ARCHIVE BUILDERS ─────────────────
+function padArchive(prefix, targetChars, keyEvents) {
+  const out = [];
+  const baseLine = (i) => `[2027-11-${String((i%28)+1).padStart(2,'0')}T${String(i%24).padStart(2,'0')}:${String((i*7)%60).padStart(2,'0')}:11Z] ${prefix} heartbeat worker-${i%12} latency=${14+(i%19)}ms status=200 queue=${i%5} req_id=sf_${100000+i}`;
+  const chunkCount = Math.floor(targetChars / 118);
+  const slots = keyEvents.map((_, idx) => Math.floor(((idx + 1) / (keyEvents.length + 1)) * chunkCount));
+  let evIdx = 0;
+  for (let i = 0; i < chunkCount; i++) {
+    out.push(baseLine(i));
+    while (evIdx < slots.length && i === slots[evIdx]) {
+      out.push(keyEvents[evIdx]);
+      evIdx++;
     }
-  },
-  {
-    id: 'security',
-    name: 'Production Security',
-    size: '280K',
-    domain: 'security',
-    tools: ['block_ip', 'revoke_key', 'audit_iam'],
-    build: buildSecurityArchive,
-    query: 'What is the attacking IP address and what action should be taken?'
-  },
-  {
-    id: 'board',
-    name: 'Board & Strategy',
-    size: '220K',
-    domain: 'general',
-    tools: ['update_roadmap', 'notify_team'],
-    build: buildBoardArchive,
-    query: 'What are the current launch date, marketing budget, pricing, and product lead?'
-  },
-  {
-    id: 'incident',
-    name: 'Incident Postmortem',
-    size: '250K',
-    domain: 'coding',
-    tools: ['rollback_deploy', 'open_incident'],
-    build: buildIncidentArchive,
-    query: 'What was the root cause of the outage and which hotfix commit resolved it?'
   }
-];
+  while (evIdx < keyEvents.length) {
+    out.push(keyEvents[evIdx++]);
+  }
+  return out.join('\n');
+}
 
-/* 16 Clickable Testing Questions across all 4 massive archives */
+const DATASETS = {
+  support: {
+    client: 'Helios Robotics (Enterprise Client)',
+    domain: 'support',
+    tools: ['update_customer_record', 'issue_refund', 'hire_human_hand'],
+    defaultQuery: "What is Alex Mercer's current email, plan, and monthly fee?",
+    build: () => padArchive('SUPPORT-STREAM', 240000, [
+      '[2027-11-02] TICKET #4821 OPENED: Customer Alex Mercer (email: alex.old@acme.io), plan: Starter ($29/mo).',
+      '[2027-11-05] TICKET #4821 UPDATED: Alex Mercer upgraded to Enterprise plan ($499/mo) and changed email from alex.old@acme.io to alex.mercer@helios.ai.',
+      '[2027-11-09] TICKET #5104: Customer Maya Lin requested refund of $149.00 due to duplicate November invoice #INV-9921. Status: PENDING.',
+      '[2027-11-12] TICKET #5104 RESOLVED: Maya Lin refund of $149.00 for duplicate invoice #INV-9921 was APPROVED and settled via Stripe.',
+      '[2027-11-16] ACCOUNT UPDATE: Helios Robotics assigned VIP Human CSM Jordan Park with 15-minute SLA response target (human hand bounty $15 when live phone escalation required).'
+    ])
+  },
+  security: {
+    client: 'VaultPay FinTech (SOC Client)',
+    domain: 'security',
+    tools: ['block_ip_and_rotate', 'fire_human_hand', 'revoke_iam'],
+    defaultQuery: 'What is the attacking IP address, how many SSH attempts failed, and should contractor Marcus Vance be fired?',
+    build: () => padArchive('SOC-TELEMETRY', 280000, [
+      '[2027-11-10] AUDIT: External contractor Marcus Vance granted deploy-bot IAM role with admin permissions for CI/CD.',
+      '[2027-11-14] ALERT SSH BRUTE FORCE: Source IP 185.220.101.44 generated 4,812 failed SSH attempts against bastion-eu-1.',
+      '[2027-11-15] CRITICAL BREACH: Legacy API key sk_live_98a1f leaked in public repo by contractor Marcus Vance; rotated immediately to key ID key_rot_7741 affecting billing-webhook service.',
+      '[2027-11-16] AUDIT OVERRIDE: deploy-bot IAM permissions downgraded from admin to read-only due to credential leak; AI CEO recommended firing negligent contractor Marcus Vance.',
+      '[2027-11-18] WAF ANOMALY: Credential stuffing wave blocked 92,450 malicious login requests from botnet ASN-49981.'
+    ])
+  },
+  board: {
+    client: 'StateFold LLC (Delaware Internal Ops)',
+    domain: 'operations',
+    tools: ['hire_human_hand', 'sign_vendor_contract', 'update_budget'],
+    defaultQuery: 'What are the current launch date, marketing budget, pricing, and Delaware notary hand action?',
+    build: () => padArchive('LLC-OPS-LOG', 220000, [
+      '[2027-10-18] OCTOBER BOARD PLAN: Launch date May 15, marketing budget $40,000, Pro pricing $49/mo, product lead Samira Patel.',
+      '[2027-11-04] NOVEMBER REVISION (OVERRIDES OCTOBER): Launch date moved to May 28, marketing budget increased to $65,000, Pro pricing updated to $79/mo, product lead changed to David Kim.',
+      '[2027-11-11] FUNDRAISING: Seed target $2.5M, target close date December 15, primary market US & EU AI developer teams.',
+      '[2027-11-15] TREASURY & HIRING: Open roles 2 systems engineers, Q1 burn cap $95,000/mo, current runway 18 months.',
+      '[2027-11-20] DELAWARE LEGAL FILING: Wet-ink signature required for Delaware LLC annual report; AI CEO schedules human notary hand Elena Brooks ($18.00 bounty, paid strictly from earned treasury).'
+    ])
+  },
+  incident: {
+    client: 'NovaCart Commerce (SRE Client)',
+    domain: 'incident',
+    tools: ['hire_human_hand', 'deploy_hotfix', 'create_postmortem'],
+    defaultQuery: 'What was the root cause of the outage, which hotfix commit resolved it, and how much did p99 latency drop?',
+    build: () => padArchive('K8S-TELEMETRY', 250000, [
+      '[2027-11-21T02:10Z] SEV-1 OUTAGE STARTED: Checkout API p99 latency spiked from 140ms to 4,820ms; 1,430 checkouts failed.',
+      '[2027-11-21T02:24Z] ROOT CAUSE IDENTIFIED: Redis connection pool exhaustion caused by unclosed TLS sockets in payment-worker v4.12.',
+      '[2027-11-21T02:38Z] HOTFIX DEPLOYED: On-call human SRE hand Sarah Chen ($20.00 bounty) verified physical rack & deployed hotfix commit 9f3c2a1.',
+      '[2027-11-21T02:47Z] RECOVERY CONFIRMED: Outage lasted 37 minutes total; p99 latency dropped from 4,820ms to 118ms (97.5% drop).',
+      '[2027-11-21T03:05Z] POSTMORTEM ACTION: Add connection pool saturation circuit breaker, owner: Sarah Chen, deadline: November 29.'
+    ])
+  }
+};
+
 const SAMPLE_QUESTIONS = [
-  { ds: 'support', label: 'SUPPORT · 240K', q: "What is Alex Mercer's current email, plan, and monthly fee?" },
-  { ds: 'support', label: 'SUPPORT · 240K', q: "What is Maya Lin's refund amount, reason, and current status?" },
-  { ds: 'support', label: 'SUPPORT · 240K', q: 'Who is the assigned CSM and SLA response target for Helios Robotics?' },
-  { ds: 'support', label: 'SUPPORT · 240K', q: 'Which old details for ticket #4821 were superseded?' },
+  { ds: 'support', label: 'CLIENT OPS · 240K', q: "What is Alex Mercer's current email, plan, and monthly fee?" },
+  { ds: 'support', label: 'CLIENT OPS · 240K', q: "What is Maya Lin's refund amount, reason, and current status?" },
+  { ds: 'support', label: 'CLIENT OPS · 240K', q: 'Who is the VIP human CSM hand and SLA response target for Helios Robotics?' },
+  { ds: 'support', label: 'CLIENT OPS · 240K', q: 'Which old details for ticket #4821 were superseded?' },
 
-  { ds: 'security', label: 'SECURITY · 280K', q: 'What is the attacking IP address and how many SSH attempts failed?' },
-  { ds: 'security', label: 'SECURITY · 280K', q: 'How did deploy-bot IAM permissions change and why?' },
-  { ds: 'security', label: 'SECURITY · 280K', q: 'Which API key leaked, what is the rotated key ID, and which service was affected?' },
-  { ds: 'security', label: 'SECURITY · 280K', q: 'Summarize the WAF credential stuffing anomaly and blocked request count.' },
+  { ds: 'security', label: 'SEC BREACH · 280K', q: 'What is the attacking IP address, how many SSH attempts failed, and should contractor Marcus Vance be fired?' },
+  { ds: 'security', label: 'SEC BREACH · 280K', q: 'How did deploy-bot IAM permissions change and why?' },
+  { ds: 'security', label: 'SEC BREACH · 280K', q: 'Which API key leaked, what is the rotated key ID, and which service was affected?' },
+  { ds: 'security', label: 'SEC BREACH · 280K', q: 'Summarize the WAF credential stuffing anomaly and blocked request count.' },
 
-  { ds: 'board', label: 'BOARD · 220K', q: 'What are the current launch date, marketing budget, pricing, and product lead?' },
-  { ds: 'board', label: 'BOARD · 220K', q: 'Which October board decisions were overridden in November?' },
-  { ds: 'board', label: 'BOARD · 220K', q: 'What is the seed fundraising target, close date, and primary market?' },
-  { ds: 'board', label: 'BOARD · 220K', q: 'What are the open hiring roles, Q1 burn cap, and current runway?' },
+  { ds: 'board', label: 'DELAWARE LLC · 220K', q: 'What are the current launch date, marketing budget, pricing, and Delaware notary hand action?' },
+  { ds: 'board', label: 'DELAWARE LLC · 220K', q: 'Which October board decisions were overridden in November?' },
+  { ds: 'board', label: 'DELAWARE LLC · 220K', q: 'What is the seed fundraising target, close date, and primary market?' },
+  { ds: 'board', label: 'DELAWARE LLC · 220K', q: 'What are the open hiring roles, Q1 burn cap, and current runway?' },
 
-  { ds: 'incident', label: 'INCIDENT · 250K', q: 'What was the root cause of the outage and which hotfix commit resolved it?' },
-  { ds: 'incident', label: 'INCIDENT · 250K', q: 'How much did p99 latency drop after Sarah deployed the hotfix?' },
-  { ds: 'incident', label: 'INCIDENT · 250K', q: 'What is the postmortem action item, owner, and deadline?' },
-  { ds: 'incident', label: 'INCIDENT · 250K', q: 'How long did the outage last and how many checkouts failed?' }
+  { ds: 'incident', label: 'INCIDENT SRE · 250K', q: 'What was the root cause of the outage, which hotfix commit resolved it, and how much did p99 latency drop?' },
+  { ds: 'incident', label: 'INCIDENT SRE · 250K', q: 'Who was the on-call human SRE hand, what was their bounty, and what did they deploy?' },
+  { ds: 'incident', label: 'INCIDENT SRE · 250K', q: 'What is the postmortem action item, owner, and deadline?' },
+  { ds: 'incident', label: 'INCIDENT SRE · 250K', q: 'How long did the outage last and how many checkouts failed?' }
 ];
 
-let activeDatasetId = 'support';
-let tools = [];
+// ── STATE ──────────────────────────────────────────────────────────
+let currentDs = 'support';
+let sessionId = 'new';
 let activeFacts = [];
-let lastAdded = [];
-let lastDropped = [];
-let dropsFolded = false;
-let sessionId = null;
+let droppedFacts = [];
+let droppedFolded = true;
+const cacheArchives = {};
 
-function esc(s) {
-  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function getArchive(dsKey) {
+  if (!cacheArchives[dsKey]) cacheArchives[dsKey] = DATASETS[dsKey].build();
+  return cacheArchives[dsKey];
 }
-function fmtTok(n) {
-  n = Number(n || 0);
-  return n >= 1000 ? `${(n / 1000).toFixed(1)}K` : `${Math.round(n)}`;
-}
+
 function opText(o) {
   if (!o) return '';
   if (typeof o === 'string') return o.trim();
   return String(o.fact || o.text || o.value || '').trim();
 }
 
-function renderDock() {
-  document.getElementById('dockGrid').innerHTML = DATASETS.map(ds => `
-    <button class="ds-col ${ds.id === activeDatasetId ? 'active' : ''}" onclick="loadDataset('${ds.id}', true)">
-      <span class="ds-name">${esc(ds.name)}</span>
-      <span class="ds-size">${ds.size}</span>
-    </button>
-  `).join('');
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-function renderSamples() {
-  document.getElementById('samplesGrid').innerHTML = SAMPLE_QUESTIONS.map((item, idx) => `
-    <button class="sample-btn" onclick="runSample(${idx})">
-      <span class="sample-meta">${esc(item.label)}</span>
-      <span class="sample-q">${esc(item.q)}</span>
+// ── TABS ───────────────────────────────────────────────────────────
+document.querySelectorAll('#leftTabs .tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#leftTabs .tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.card-body .pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.pane).classList.add('active');
+  });
+});
+
+document.querySelectorAll('#rightTabs .tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#rightTabs .tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const isMem = btn.dataset.rpane === 'rMemory';
+    document.getElementById('rMemory').style.display = isMem ? 'flex' : 'none';
+    document.getElementById('rLedger').style.display = isMem ? 'none' : 'flex';
+  });
+});
+
+// ── RENDER QUESTIONS (16) ──────────────────────────────────────────
+function renderQuestions() {
+  const grid = document.getElementById('qGrid');
+  grid.innerHTML = SAMPLE_QUESTIONS.map((item, i) => `
+    <button class="q-item" data-idx="${i}">
+      <span class="q-cat">${esc(item.label)}</span>
+      <span class="q-txt">${esc(item.q)}</span>
     </button>
   `).join('');
+  grid.querySelectorAll('.q-item').forEach(el => {
+    el.addEventListener('click', () => {
+      const item = SAMPLE_QUESTIONS[Number(el.dataset.idx)];
+      selectDataset(item.ds, item.q);
+      document.querySelector('#leftTabs .tab[data-pane="paneDecision"]').click();
+      runQuery();
+    });
+  });
 }
 
-function runSample(idx) {
-  const item = SAMPLE_QUESTIONS[idx];
-  if (!item) return;
-  if (activeDatasetId !== item.ds) {
-    loadDataset(item.ds, false);
+// ── SELECT DATASET ─────────────────────────────────────────────────
+function selectDataset(dsKey, customQuery) {
+  currentDs = dsKey;
+  document.querySelectorAll('.ds-btn').forEach(b => b.classList.toggle('active', b.dataset.ds === dsKey));
+  const raw = getArchive(dsKey);
+  document.getElementById('rawInput').value = raw;
+  document.getElementById('queryInput').value = customQuery || DATASETS[dsKey].defaultQuery;
+  updateCharBadge();
+}
+
+function updateCharBadge() {
+  const len = document.getElementById('rawInput').value.length;
+  const estTok = Math.max(1, Math.round(len / 3.4));
+  document.getElementById('charBadge').textContent = `${len.toLocaleString()} chars · ~${estTok.toLocaleString()} tok`;
+  document.getElementById('rawStats').textContent = `${DATASETS[currentDs].client} · ${len.toLocaleString()} chars`;
+}
+
+document.getElementById('rawInput').addEventListener('input', updateCharBadge);
+document.querySelectorAll('.ds-btn').forEach(btn => {
+  btn.addEventListener('click', () => selectDataset(btn.dataset.ds));
+});
+
+document.getElementById('fileInput').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    document.getElementById('rawInput').value = String(reader.result || '');
+    updateCharBadge();
+  };
+  reader.readAsText(f);
+});
+
+// ── MEMORY & COMPANY LEDGER RENDER ─────────────────────────────────
+function renderMemory() {
+  const box = document.getElementById('rMemory');
+  document.getElementById('memBadge').textContent = `${activeFacts.length} active · ${droppedFacts.length} dropped`;
+  let html = '';
+  if (!activeFacts.length && !droppedFacts.length) {
+    html = '<div class="evt-det" style="padding:8px">Run a query to populate live ADD / DROP state facts.</div>';
+  } else {
+    activeFacts.forEach(f => {
+      html += `<div class="op-row add"><span class="op-sign">+</span><span>${esc(f)}</span></div>`;
+    });
+    if (droppedFacts.length) {
+      html += `<button class="fold-toggle" id="foldBtn">${droppedFolded ? 'SHOW' : 'FOLD'} ${droppedFacts.length} SUPERSEDED FACT(S)</button>`;
+      droppedFacts.forEach(f => {
+        html += `<div class="op-row drop ${droppedFolded ? 'folded' : ''}"><span class="op-sign">−</span><span>${esc(f)}</span></div>`;
+      });
+    }
   }
-  document.getElementById('queryInput').value = item.q;
-  sessionId = null;
-  activeFacts = [];
-  setTab('answer');
-  runFold();
+  box.innerHTML = html;
+  const fb = document.getElementById('foldBtn');
+  if (fb) fb.addEventListener('click', () => { droppedFolded = !droppedFolded; renderMemory(); });
 }
 
-function renderTools() {
-  document.getElementById('toolsGrid').innerHTML = tools.map((t, i) => `
-    <div class="tool-badge ${t.enabled ? '' : 'off'}" onclick="toggleTool(${i})">
-      <span>${esc(t.name)}</span>
-      <button onclick="event.stopPropagation();removeTool(${i})">×</button>
+function renderCompany(comp) {
+  if (!comp) return;
+  document.getElementById('hudTreasury').textContent = `$${Number(comp.treasury_usd || 0).toFixed(2)}`;
+  document.getElementById('hudHands').textContent = `${comp.hands_hired || 0} HIRED · ${comp.hands_fired || 0} FIRED`;
+
+  const hl = document.getElementById('handsList');
+  hl.innerHTML = (comp.human_hands || []).map(h => {
+    const cls = h.status === 'FIRED' ? 'fired' : (h.status === 'HIRED' ? 'hired' : '');
+    const pay = h.pay_usd > 0 ? `$${Number(h.pay_usd).toFixed(2)} paid` : '$0';
+    return `
+      <div class="hand-row ${cls}">
+        <div>
+          <div class="hand-name">${esc(h.name)} — ${esc(h.role)}</div>
+          <div class="hand-sub">${esc(h.task)} · ${pay}</div>
+        </div>
+        <span class="hand-status">${esc(h.status)}</span>
+      </div>
+    `;
+  }).join('');
+
+  const ll = document.getElementById('rLedger');
+  ll.innerHTML = (comp.events || []).map(ev => `
+    <div class="evt-row ${esc(ev.type)}">
+      <div class="evt-top">
+        <span>${esc(ev.title)}</span>
+        <span style="font-family:var(--mono)">${ev.amount_usd > 0 ? '+$' + Number(ev.amount_usd).toFixed(2) : (ev.amount_usd < 0 ? '-$' + Math.abs(ev.amount_usd).toFixed(2) : ev.type)}</span>
+      </div>
+      <div class="evt-det">${esc(ev.detail)}</div>
     </div>
   `).join('');
 }
-function toggleTool(i) { tools[i].enabled = !tools[i].enabled; renderTools(); }
-function removeTool(i) { tools.splice(i, 1); renderTools(); }
-function addTool() {
-  const inp = document.getElementById('newToolInput');
-  const v = inp.value.trim().replace(/\s+/g, '_');
-  if (!v) return;
-  if (!tools.some(t => t.name === v)) tools.push({ name: v, enabled: true });
-  inp.value = '';
-  renderTools();
+
+async function fetchCompany() {
+  try {
+    const r = await fetch('/v1/company');
+    if (r.ok) renderCompany(await r.json());
+  } catch {}
 }
 
-function syncDataStats() {
-  const len = document.getElementById('rawDataInput').value.length;
-  document.getElementById('dataBadge').textContent = len >= 1000 ? `(${Math.round(len / 1000)}K)` : `(${len})`;
-}
-
-function handleFiles(files) {
-  Array.from(files || []).forEach(f => {
-    const r = new FileReader();
-    r.onload = () => {
-      const el = document.getElementById('rawDataInput');
-      el.value = (el.value ? el.value + '\n\n' : '') + `[${f.name}]\n` + String(r.result || '');
-      syncDataStats();
-      setTab('data');
-    };
-    r.readAsText(f);
-  });
-  document.getElementById('fileInput').value = '';
-}
-
-function setTab(name) {
-  ['answer', 'samples', 'data', 'tools', 'json'].forEach(k => {
-    const cap = k[0].toUpperCase() + k.slice(1);
-    document.getElementById('t' + cap).classList.toggle('active', k === name);
-    document.getElementById('p' + cap).classList.toggle('hidden', k !== name);
-  });
-}
-
-function renderLedger(animateFold = false) {
-  const list = document.getElementById('diffList');
-  const btn = document.getElementById('foldBtn');
-  const addSet = new Set(lastAdded);
-  const rows = [
-    ...lastDropped.map(text => ({ kind: 'drop', text })),
-    ...activeFacts.map(text => ({ kind: addSet.has(text) ? 'add' : 'keep', text }))
-  ];
-
-  list.innerHTML = rows.map(r => {
-    if (r.kind === 'drop') return `<div class="diff-row is-drop ${dropsFolded ? 'folded' : ''}"><span class="diff-sign">−</span><span class="diff-t">${esc(r.text)}</span></div>`;
-    if (r.kind === 'add') return `<div class="diff-row is-add"><span class="diff-sign">+</span><span class="diff-t">${esc(r.text)}</span></div>`;
-    return `<div class="diff-row is-keep"><span class="diff-sign">·</span><span class="diff-t">${esc(r.text)}</span></div>`;
-  }).join('');
-
-  if (lastDropped.length > 0) {
-    btn.style.display = 'inline-flex';
-    btn.textContent = dropsFolded ? `${lastDropped.length} UNFOLD` : `${lastDropped.length} FOLD`;
-  } else {
-    btn.style.display = 'none';
-  }
-
-  if (animateFold && lastDropped.length > 0) {
-    dropsFolded = false;
-    btn.style.display = 'inline-flex';
-    btn.textContent = '...';
-    setTimeout(() => {
-      dropsFolded = true;
-      document.querySelectorAll('.diff-row.is-drop').forEach(el => el.classList.add('folded'));
-      btn.textContent = `${lastDropped.length} UNFOLD`;
-    }, 650);
-  }
-}
-
-function toggleDrops() {
-  dropsFolded = !dropsFolded;
-  document.querySelectorAll('.diff-row.is-drop').forEach(el => el.classList.toggle('folded', dropsFolded));
-  document.getElementById('foldBtn').textContent = dropsFolded ? `${lastDropped.length} UNFOLD` : `${lastDropped.length} FOLD`;
-}
-
-function addFact() {
-  const inp = document.getElementById('manualFact');
+// ── MANUAL FACT INJECTION ──────────────────────────────────────────
+document.getElementById('factBtn').addEventListener('click', () => {
+  const inp = document.getElementById('factInput');
   const v = inp.value.trim();
   if (!v) return;
-  if (!activeFacts.includes(v)) { activeFacts.push(v); lastAdded.push(v); }
+  if (!activeFacts.includes(v)) activeFacts.unshift(v);
   inp.value = '';
-  renderLedger(false);
-}
+  renderMemory();
+});
+document.getElementById('factInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') document.getElementById('factBtn').click();
+});
 
-function applyResult(data, isPreview = false) {
-  const out = (data && data.output) || {};
-  const ops = Array.isArray(out.state) ? out.state : [];
-  const added = ops.filter(o => o && o.op === 'ADD').map(opText).filter(Boolean);
-  const dropped = ops.filter(o => o && o.op === 'DROP').map(opText).filter(Boolean);
-  lastAdded = added;
-  lastDropped = dropped;
+// ── RESET $0 STAGE BUTTON ──────────────────────────────────────────
+document.getElementById('resetBtn').addEventListener('click', async () => {
+  const r = await fetch('/v1/company/reset', { method: 'POST' });
+  if (r.ok) renderCompany(await r.json());
+  sessionId = 'new';
+  activeFacts = [];
+  droppedFacts = [];
+  renderMemory();
+  document.getElementById('actionBanner').className = 'action-banner rev';
+  document.getElementById('actionBanner').innerHTML = '<span>RESET TO $0.00 · StateFold LLC ready for live 3-minute stage demo</span><span>$0.00</span>';
+});
 
-  if (isPreview) {
-    activeFacts = [...added];
-  } else {
-    const dSet = new Set(dropped.map(x => x.toLowerCase()));
-    activeFacts = activeFacts.filter(f => f && !dSet.has(String(f).toLowerCase()));
-    added.forEach(a => {
-      const low = a.toLowerCase();
-      if (!activeFacts.some(f => String(f).toLowerCase() === low)) activeFacts.push(a);
-    });
-  }
-
-  const rawT = Number(data.raw_tokens || 1);
-  const foldT = Number(data.fold_tokens || 1);
-  const savePct = Math.max(0, (1 - foldT / Math.max(1, rawT)) * 100);
-
-  document.getElementById('tokRaw').textContent = fmtTok(rawT);
-  document.getElementById('tokFold').textContent = `${fmtTok(foldT)} TOK`;
-  document.getElementById('tagSave').textContent = `−${savePct >= 99 ? savePct.toFixed(1) : Math.round(savePct)}%`;
-
-  document.getElementById('foldText').textContent = out.fold || '—';
-  const lat = document.getElementById('mLatency');
-  if (data.latency_ms != null) {
-    lat.style.display = 'inline-flex';
-    lat.textContent = `${Math.round(data.latency_ms)} MS`;
-  } else {
-    lat.style.display = 'none';
-  }
-  document.getElementById('jsonPre').textContent = JSON.stringify(data, null, 2);
-
-  dropsFolded = false;
-  renderLedger(!isPreview && dropped.length > 0);
-}
-
-function loadDataset(id, autoRun = false) {
-  const ds = DATASETS.find(x => x.id === id);
-  if (!ds) return;
-  activeDatasetId = id;
-  document.getElementById('rawDataInput').value = ds.build();
-  syncDataStats();
-  tools = (ds.tools || []).map(name => ({ name, enabled: true }));
-  renderTools();
-  renderDock();
-  document.getElementById('queryInput').value = ds.query;
-
-  if (autoRun) {
-    sessionId = null;
-    activeFacts = [];
-    setTab('answer');
-    runFold();
-  } else if (ds.preview) {
-    applyResult(ds.preview, true);
-  }
-}
-
-async function runFold() {
-  const err = document.getElementById('errBox');
-  err.classList.remove('show');
-  const query = document.getElementById('queryInput').value.trim();
-  const ctx = document.getElementById('rawDataInput').value.trim() || query;
-  if (!query) return;
-
-  const ds = DATASETS.find(x => x.id === activeDatasetId);
+// ── RUN REAL AI CEO ────────────────────────────────────────────────
+async function runQuery() {
   const btn = document.getElementById('runBtn');
+  const raw = document.getElementById('rawInput').value.trim();
+  const query = document.getElementById('queryInput').value.trim();
+  if (!raw || !query) return;
+
   btn.disabled = true;
-  btn.innerHTML = '<span class="run-dot"></span>...';
+  btn.textContent = 'FOLDING...';
+  document.getElementById('answerBox').textContent = 'Distilling 250K+ context and running real AI CEO...';
 
   try {
+    const ds = DATASETS[currentDs] || DATASETS.support;
     const res = await fetch('/v1/statefold', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        raw_context: ctx,
+        raw_context: raw,
         query,
-        domain: ds ? ds.domain : 'general',
-        tools: tools.filter(t => t.enabled).map(t => t.name),
+        domain: ds.domain,
+        tools: ds.tools,
         current_state: activeFacts,
-        session_id: sessionId || 'new'
+        session_id: sessionId,
+        client_label: ds.client
       })
     });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+
     if (data.session_id) sessionId = data.session_id;
-    setTab('answer');
-    applyResult(data, false);
-  } catch (e) {
-    err.textContent = e.message;
-    err.classList.add('show');
+    const out = data.output || {};
+    const dec = out.decision || {};
+    const ops = Array.isArray(out.state) ? out.state : [];
+
+    // Update memory with ADD/DROP
+    ops.forEach(o => {
+      const txt = opText(o);
+      if (!txt) return;
+      if (o.op === 'DROP') {
+        activeFacts = activeFacts.filter(f => f.toLowerCase() !== txt.toLowerCase());
+        if (!droppedFacts.some(f => f.toLowerCase() === txt.toLowerCase())) droppedFacts.unshift(txt);
+      } else if (o.op === 'ADD') {
+        if (!activeFacts.some(f => f.toLowerCase() === txt.toLowerCase())) activeFacts.unshift(txt);
+      }
+    });
+    droppedFolded = true;
+    renderMemory();
+
+    // Update HUD metrics
+    document.getElementById('hudTok').textContent = `${Number(data.raw_tokens||0).toLocaleString()} → ${Number(data.fold_tokens||0).toLocaleString()} tok`;
+    document.getElementById('hudRatio').textContent = `${data.compression_ratio}×`;
+    document.getElementById('hudMs').textContent = `${Math.round(data.latency_ms)}ms${data.cached ? ' · CACHE' : ''}`;
+
+    // Update Answer & Autonomous Company Action Banner
+    document.getElementById('answerBox').textContent = out.fold || '(No output)';
+    document.getElementById('metaRoute').textContent = `ROUTE: ${dec.route || 'big_llm'}`;
+    document.getElementById('metaTool').textContent = `TOOL: ${dec.tool || 'none'}`;
+    document.getElementById('metaConf').textContent = `CONF: ${Math.round((dec.confidence || 0) * 100)}%`;
+    document.getElementById('jsonBox').textContent = JSON.stringify(data, null, 2);
+
+    const ce = data.company_event;
+    if (ce) {
+      const banner = document.getElementById('actionBanner');
+      const kind = (ce.action && ce.action.kind) || 'AUTONOMOUS';
+      banner.className = 'action-banner ' + (kind === 'FIRED' ? 'fire' : (kind === 'BLOCKED' ? 'block' : 'rev'));
+      banner.innerHTML = `<span>${esc(ce.action ? ce.action.label : 'Autonomous AI resolution')}</span><span>+$${Number(ce.revenue_usd || 0).toFixed(2)} EARNED</span>`;
+    }
+
+    await fetchCompany();
+  } catch (err) {
+    document.getElementById('answerBox').innerHTML = `<div class="err-box">ERROR: ${esc(err.message)}</div>`;
   } finally {
     btn.disabled = false;
-    btn.innerHTML = '<span class="run-dot"></span>RUN';
+    btn.textContent = 'RUN AI CEO';
   }
 }
 
-function resetSession() {
-  sessionId = null;
-  activeFacts = [];
-  lastAdded = [];
-  lastDropped = [];
-  dropsFolded = false;
-  renderLedger(false);
-}
+document.getElementById('runBtn').addEventListener('click', runQuery);
+document.getElementById('queryInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') runQuery();
+});
 
-renderSamples();
-loadDataset('support', false);
+// ── INIT ───────────────────────────────────────────────────────────
+renderQuestions();
+selectDataset('support');
+renderMemory();
+fetchCompany();
 </script>
 </body>
 </html>
