@@ -598,7 +598,14 @@ async def run_statefold(inp: StateFoldInput) -> dict:
 @app.get("/", response_class=HTMLResponse)
 async def root():
     from statefold.server.ui import STUDIO_HTML
-    return HTMLResponse(STUDIO_HTML)
+    return HTMLResponse(
+        STUDIO_HTML,
+        headers={
+            "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma": "no-cache",
+            "Expires": "0",
+        },
+    )
 
 
 @app.get("/health")
@@ -821,6 +828,48 @@ async def _fetch_hn_frontpage() -> tuple[list[dict], int]:
             }
         )
     return stories, estimate_tokens(raw_html)
+
+
+class ChatRequest(BaseModel):
+    message: str
+    history: list[dict] = []
+    lang: str = "tr"
+
+
+@app.post("/v1/chat")
+async def chat_endpoint(req: ChatRequest):
+    """Fast real-AI chatbot with multi-turn history and automatic language matching."""
+    t0 = time.perf_counter()
+    lang_hint = "Turkish" if req.lang.lower().startswith("tr") else "English"
+    sys_msg = (
+        f"You are StateFold AI, a sharp, concise, helpful assistant. "
+        f"Respond in the exact language of the user's message (default {lang_hint}). "
+        f"Be direct, accurate, and clear."
+    )
+    msgs = [{"role": "system", "content": sys_msg}]
+    for h in req.history[-8:]:
+        role = h.get("role")
+        content = str(h.get("content", "")).strip()
+        if role in ("user", "assistant") and content:
+            msgs.append({"role": role, "content": content})
+    msgs.append({"role": "user", "content": req.message.strip()})
+
+    client = _get_client()
+    resp = await client.post(
+        f"{LLAMA_BACKEND_URL}/v1/chat/completions",
+        json={
+            "messages": msgs,
+            "max_tokens": 280,
+            "temperature": 0.2,
+            "reasoning_budget": 0,
+            "chat_template_kwargs": {"enable_thinking": False},
+            "cache_prompt": True,
+        },
+    )
+    resp.raise_for_status()
+    reply = resp.json()["choices"][0]["message"].get("content", "").strip()
+    latency_ms = round((time.perf_counter() - t0) * 1000, 1)
+    return {"reply": reply, "latency_ms": latency_ms}
 
 
 @app.post("/v1/automate/reset")
