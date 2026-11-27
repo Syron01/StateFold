@@ -1,4 +1,4 @@
-"""StateFold UI — Cold Midnight Golden-Ratio Monolith."""
+"""StateFold UI — Space Gray Full-Viewport Golden-Ratio Monolith."""
 
 STUDIO_HTML = r"""<!DOCTYPE html>
 <html lang="tr">
@@ -6,34 +6,34 @@ STUDIO_HTML = r"""<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>StateFold</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%230B1222'/%3E%3Cpath d='M9 11h14M9 16h10M9 21h6' stroke='%23E8F0FF' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%231C1D21'/%3E%3Cpath d='M9 11h14M9 16h10M9 21h6' stroke='%23F2F3F5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;border:none;outline:none}
 
-/* Cold Rich Midnight — 90 / 60 / 10 tonal layering (zero lines, pure layer depth) */
+/* Space Gray — 90 / 60 / 10 anodized graphite tonal layers (zero lines) */
 :root{
-  /* 90% Deep cold midnight base */
-  --l0:#050914;
-  --l0-glow:#0A1328;
+  /* 90% Deep Space Gray base */
+  --l0:#111214;
+  --l0-glow:#18191D;
 
-  /* 60% Tonal architectural layers */
-  --l1:#0C1426;
-  --l2:#131F38;
-  --l3:#1B2B4B;
-  --l4:#243860;
+  /* 60% Anodized graphite architectural layers */
+  --l1:#191A1E;
+  --l2:#222429;
+  --l3:#2C2E35;
+  --l4:#383B44;
 
-  /* 10% Crisp cold frost & ice focal accent */
-  --accent:#F0F6FF;
-  --accent-ink:#060B18;
-  --ice:#8CC8FF;
+  /* 10% Crisp machined silver & titanium white focal accent */
+  --accent:#F3F4F6;
+  --accent-ink:#111214;
+  --ice:#C4C8D1;
 
   /* Typography */
-  --ink:#EEF3FF;
-  --ink-2:#9FB0D0;
-  --ink-3:#65779B;
+  --ink:#F1F2F4;
+  --ink-2:#A4A8B2;
+  --ink-3:#6F737E;
 
   /* Semantic diff tones only */
   --add-bg:rgba(52,211,153,0.13);
@@ -41,10 +41,10 @@ STUDIO_HTML = r"""<!DOCTYPE html>
   --drop-bg:rgba(251,113,133,0.13);
   --drop-ink:#FDA4AF;
 
-  /* Golden Ratio (1.618) modular radii & scale */
-  --r-xl:36px;
-  --r-lg:26px;
-  --r-md:20px;
+  /* Golden Ratio (1.618) modular radii */
+  --r-xl:32px;
+  --r-lg:24px;
+  --r-md:18px;
   --pill:999px;
 
   --sans:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,sans-serif;
@@ -52,47 +52,51 @@ STUDIO_HTML = r"""<!DOCTYPE html>
 }
 
 html,body{
-  min-height:100%;
+  height:100%;
+  width:100%;
+  overflow:hidden;
   background:
-    radial-gradient(1200px 700px at 18% -10%, rgba(56,112,214,0.18), transparent 62%),
-    radial-gradient(900px 620px at 88% 108%, rgba(30,64,140,0.16), transparent 60%),
-    linear-gradient(168deg, var(--l0-glow) 0%, var(--l0) 58%, #040710 100%);
+    radial-gradient(1200px 680px at 18% -12%, rgba(255,255,255,0.055), transparent 62%),
+    radial-gradient(900px 600px at 88% 110%, rgba(180,186,198,0.05), transparent 60%),
+    linear-gradient(168deg, var(--l0-glow) 0%, var(--l0) 60%, #0D0E10 100%);
   color:var(--ink);
   font-family:var(--sans);
-  font-size:16px;
-  line-height:1.55;
+  font-size:15px;
+  line-height:1.5;
   -webkit-font-smoothing:antialiased;
 }
 
-/* Centered Golden-Ratio Stage */
+/* Full-PC-Screen Stage (100vw x 100vh) */
 .shell{
-  max-width:1280px;
-  margin:0 auto;
-  padding:28px 28px 44px;
+  width:100%;
+  height:100vh;
+  padding:14px 20px 18px;
   display:flex;
   flex-direction:column;
-  gap:22px;
+  gap:12px;
+  overflow:hidden;
 }
 
-/* Minimal Header — zero clutter */
+/* Minimal Header */
 .top{
+  flex-shrink:0;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:16px;
-  padding:0 10px;
+  gap:14px;
+  padding:0 6px;
 }
 .brand{
   display:flex;
   align-items:center;
-  gap:12px;
-  font-size:21px;
+  gap:10px;
+  font-size:19px;
   font-weight:700;
   letter-spacing:-0.025em;
 }
 .brand-dot{
-  width:36px;
-  height:36px;
+  width:34px;
+  height:34px;
   border-radius:var(--pill);
   background:var(--l2);
   display:grid;
@@ -105,16 +109,16 @@ html,body{
   gap:10px;
 }
 .status-pill{
-  height:42px;
-  padding:0 18px;
+  height:38px;
+  padding:0 16px;
   border-radius:var(--pill);
   background:var(--l1);
   color:var(--ink-2);
   font-family:var(--mono);
-  font-size:13px;
+  font-size:12.5px;
   display:inline-flex;
   align-items:center;
-  gap:9px;
+  gap:8px;
 }
 .dot-live{
   width:8px;
@@ -125,13 +129,13 @@ html,body{
 
 /* Tall Full-Round Buttons */
 .btn{
-  height:46px;
-  padding:0 22px;
+  height:42px;
+  padding:0 20px;
   border-radius:var(--pill);
   background:var(--l2);
   color:var(--ink);
   font-family:var(--sans);
-  font-size:14.5px;
+  font-size:14px;
   font-weight:600;
   cursor:pointer;
   display:inline-flex;
@@ -146,61 +150,65 @@ html,body{
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 
 .btn-hero{
-  height:56px;
-  padding:0 32px;
+  height:50px;
+  padding:0 30px;
   border-radius:var(--pill);
   background:var(--accent);
   color:var(--accent-ink);
-  font-size:16px;
+  font-size:15.5px;
   font-weight:700;
   letter-spacing:-0.01em;
 }
 .btn-hero:hover:not(:disabled){background:#FFFFFF}
 
 .btn-soft{
-  height:42px;
-  padding:0 18px;
-  font-size:13.5px;
+  height:38px;
+  padding:0 16px;
+  font-size:13px;
   background:var(--l2);
   color:var(--ink-2);
 }
 .btn-soft:hover{background:var(--l3);color:var(--ink)}
 .btn-soft.active{background:var(--l4);color:var(--ink)}
 
-/* ONE Unified Monolith — everything gathered together */
+/* ONE Unified Full-Viewport Monolith */
 .monolith{
+  flex:1;
+  min-height:0;
   background:var(--l1);
   border-radius:var(--r-xl);
-  padding:28px;
+  padding:18px 20px;
   display:flex;
   flex-direction:column;
-  gap:24px;
-  box-shadow:0 36px 90px rgba(2,5,14,0.62);
+  gap:14px;
+  box-shadow:0 28px 70px rgba(0,0,0,0.48);
+  overflow:hidden;
 }
 
-/* 1. Psychological Hero Metric Strip (Instant Pitch) */
+/* 1. Psychological Hero Metric Strip */
 .hero-strip{
+  flex-shrink:0;
   background:var(--l2);
   border-radius:var(--r-lg);
-  padding:24px 28px;
+  padding:16px 22px;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:24px;
+  gap:14px;
   flex-wrap:wrap;
 }
 .metric-main{
   display:flex;
   align-items:baseline;
-  gap:14px;
+  gap:12px;
   flex-wrap:wrap;
 }
 .tok-big{
   font-family:var(--mono);
-  font-size:clamp(28px,3.2vw,44px);
+  font-size:clamp(24px,2.6vw,38px);
   font-weight:600;
   letter-spacing:-0.03em;
-  line-height:1.1;
+  line-height:1.08;
 }
 .tok-dim{color:var(--ink-3)}
 .tok-arrow{color:var(--ice);font-weight:500}
@@ -209,16 +217,16 @@ html,body{
 .metric-pills{
   display:flex;
   align-items:center;
-  gap:10px;
+  gap:8px;
   flex-wrap:wrap;
 }
 .m-pill{
-  height:42px;
-  padding:0 18px;
+  height:36px;
+  padding:0 15px;
   border-radius:var(--pill);
   background:var(--l3);
   font-family:var(--mono);
-  font-size:14px;
+  font-size:13.5px;
   font-weight:600;
   color:var(--ink);
   display:inline-flex;
@@ -230,7 +238,7 @@ html,body{
 /* Visual Compression Bar inside Hero Strip */
 .bar-wrap{
   width:100%;
-  height:10px;
+  height:8px;
   border-radius:var(--pill);
   background:var(--l1);
   overflow:hidden;
@@ -242,30 +250,34 @@ html,body{
   transition:width .6s cubic-bezier(.22,1,.36,1);
 }
 
-/* 2. Golden Ratio Split: 1.618fr Primary Hub + 1fr Live State Ledger */
+/* 2. Golden Ratio Split: fills remaining screen height cleanly */
 .golden-grid{
+  flex:1;
+  min-height:0;
   display:grid;
   grid-template-columns:1.618fr 1fr;
-  gap:22px;
-  align-items:start;
+  gap:16px;
+  align-items:stretch;
 }
 
 .hub-left,
 .hub-right{
   display:flex;
   flex-direction:column;
-  gap:18px;
+  gap:12px;
   min-width:0;
+  min-height:0;
 }
 
 /* Tall Full-Round Query Composer */
 .composer{
+  flex-shrink:0;
   background:var(--l2);
   border-radius:var(--pill);
-  padding:8px 8px 8px 26px;
+  padding:6px 6px 6px 22px;
   display:flex;
   align-items:center;
-  gap:12px;
+  gap:10px;
   transition:background .16s ease;
 }
 .composer:focus-within{background:var(--l3)}
@@ -275,25 +287,26 @@ html,body{
   background:transparent;
   color:var(--ink);
   font-family:var(--sans);
-  font-size:17px;
+  font-size:16px;
   font-weight:500;
 }
 .composer input::placeholder{color:var(--ink-3)}
 
-/* Quick Alternative Questions (so users immediately try changing questions on massive data) */
+/* Quick Alternative Questions */
 .q-chips{
+  flex-shrink:0;
   display:flex;
   flex-wrap:wrap;
   gap:8px;
 }
 .q-chip{
-  height:38px;
-  padding:0 16px;
+  height:34px;
+  padding:0 14px;
   border-radius:var(--pill);
   background:var(--l2);
   color:var(--ink-2);
   font-family:var(--sans);
-  font-size:13.5px;
+  font-size:13px;
   font-weight:500;
   cursor:pointer;
   transition:background .14s,color .14s;
@@ -302,6 +315,7 @@ html,body{
 
 /* Unified Mode Switcher inside Left Hub */
 .mode-bar{
+  flex-shrink:0;
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -314,13 +328,13 @@ html,body{
   flex-wrap:wrap;
 }
 .tab-btn{
-  height:42px;
-  padding:0 20px;
+  height:38px;
+  padding:0 18px;
   border-radius:var(--pill);
   background:var(--l2);
   color:var(--ink-2);
   font-family:var(--sans);
-  font-size:14px;
+  font-size:13.5px;
   font-weight:600;
   cursor:pointer;
   transition:background .14s,color .14s;
@@ -328,45 +342,52 @@ html,body{
 .tab-btn:hover{background:var(--l3);color:var(--ink)}
 .tab-btn.active{background:var(--l4);color:var(--ink)}
 
-/* Primary Surface Card */
+/* Primary Surface Card — fills available height, scrolls internally if long */
 .surface{
+  flex:1;
+  min-height:0;
   background:var(--l2);
   border-radius:var(--r-lg);
-  padding:24px 26px;
+  padding:20px 22px;
   display:flex;
   flex-direction:column;
-  gap:18px;
+  justify-content:space-between;
+  gap:14px;
+  overflow:auto;
 }
 .answer-text{
-  font-size:18px;
-  line-height:1.68;
+  font-size:17px;
+  line-height:1.65;
   color:var(--ink);
   font-weight:400;
   white-space:pre-wrap;
+  overflow:auto;
 }
 .answer-foot{
+  flex-shrink:0;
   display:flex;
   align-items:center;
-  gap:10px;
+  gap:8px;
   flex-wrap:wrap;
 }
 .kv-pill{
-  height:38px;
-  padding:0 16px;
+  height:34px;
+  padding:0 14px;
   border-radius:var(--pill);
   background:var(--l1);
   color:var(--ink-2);
   font-family:var(--mono);
-  font-size:13px;
+  font-size:12.5px;
   display:inline-flex;
   align-items:center;
-  gap:7px;
+  gap:6px;
 }
 .kv-pill strong{color:var(--ink);font-weight:600}
 
 /* Data / Tools / JSON Panels inside Unified Surface */
 .panel-hidden{display:none !important}
 .data-bar{
+  flex-shrink:0;
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -375,35 +396,35 @@ html,body{
 }
 .data-stat{
   font-family:var(--mono);
-  font-size:13.5px;
+  font-size:13px;
   color:var(--ice);
 }
 .data-textarea{
+  flex:1;
+  min-height:120px;
   width:100%;
-  min-height:240px;
-  max-height:360px;
-  resize:vertical;
+  resize:none;
   background:var(--l1);
   color:var(--ink);
   border-radius:var(--r-md);
-  padding:18px 20px;
+  padding:14px 16px;
   font-family:var(--mono);
-  font-size:13px;
-  line-height:1.55;
+  font-size:12.5px;
+  line-height:1.5;
 }
 .tools-wrap{
   display:flex;
   flex-wrap:wrap;
-  gap:10px;
+  gap:8px;
 }
 .tool-item{
-  height:44px;
-  padding:0 18px;
+  height:40px;
+  padding:0 16px;
   border-radius:var(--pill);
   background:var(--l3);
   color:var(--ink);
   font-family:var(--mono);
-  font-size:13.5px;
+  font-size:13px;
   display:inline-flex;
   align-items:center;
   gap:10px;
@@ -418,61 +439,67 @@ html,body{
 }
 .tool-x:hover{color:var(--ink)}
 .inline-add{
+  flex-shrink:0;
   display:flex;
-  gap:10px;
+  gap:8px;
 }
 .pill-input{
   flex:1;
   min-width:0;
-  height:46px;
-  padding:0 20px;
+  height:42px;
+  padding:0 18px;
   border-radius:var(--pill);
   background:var(--l1);
   color:var(--ink);
   font-family:var(--sans);
-  font-size:14.5px;
+  font-size:14px;
 }
 .pill-input::placeholder{color:var(--ink-3)}
 .json-pre{
+  flex:1;
+  min-height:0;
   background:var(--l1);
   border-radius:var(--r-md);
-  padding:20px;
+  padding:16px;
   font-family:var(--mono);
-  font-size:13px;
-  line-height:1.55;
+  font-size:12.5px;
+  line-height:1.5;
   color:var(--ink-2);
   overflow:auto;
-  max-height:360px;
 }
 
-/* Right 38.2%: Live State Ledger (ADD / DROP + Fold Animation) */
+/* Right 38.2%: Live State Ledger — fills available height */
 .ledger{
+  flex:1;
+  min-height:0;
   background:var(--l2);
   border-radius:var(--r-lg);
-  padding:22px;
+  padding:18px;
   display:flex;
   flex-direction:column;
-  gap:14px;
+  gap:12px;
+  overflow:hidden;
 }
 .ledger-top{
+  flex-shrink:0;
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:10px;
 }
 .ledger-title{
-  font-size:16px;
+  font-size:15.5px;
   font-weight:700;
   letter-spacing:-0.015em;
 }
 .fold-btn{
-  height:36px;
-  padding:0 15px;
+  height:32px;
+  padding:0 14px;
   border-radius:var(--pill);
   background:var(--drop-bg);
   color:var(--drop-ink);
   font-family:var(--mono);
-  font-size:12.5px;
+  font-size:12px;
   font-weight:600;
   cursor:pointer;
   display:none;
@@ -480,31 +507,36 @@ html,body{
 .fold-btn.show{display:inline-flex;align-items:center;gap:6px}
 
 .diff-list{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
   display:flex;
   flex-direction:column;
-  gap:9px;
+  gap:8px;
+  padding-right:2px;
 }
 .diff-item{
+  flex-shrink:0;
   border-radius:var(--r-md);
-  padding:13px 16px;
+  padding:11px 14px;
   display:flex;
   align-items:flex-start;
-  gap:12px;
-  font-size:14.5px;
-  line-height:1.45;
+  gap:10px;
+  font-size:13.5px;
+  line-height:1.42;
   transition:max-height .45s cubic-bezier(.22,1,.36,1),
              opacity .32s ease,
              padding .4s ease,
              margin .4s ease,
              transform .4s ease;
-  max-height:160px;
+  max-height:140px;
   overflow:hidden;
   transform-origin:top center;
 }
 .diff-sign{
   font-family:var(--mono);
   font-weight:700;
-  font-size:15px;
+  font-size:14px;
   flex-shrink:0;
 }
 .diff-item.is-add{background:var(--add-bg);color:var(--add-ink)}
@@ -516,64 +548,74 @@ html,body{
   opacity:0;
   padding-top:0;
   padding-bottom:0;
-  margin-top:-9px;
+  margin-top:-8px;
   transform:scaleY(0.7);
 }
 
 /* Error pill */
 .err-pill{
+  flex-shrink:0;
   display:none;
-  padding:14px 20px;
+  padding:10px 18px;
   border-radius:var(--pill);
   background:var(--drop-bg);
   color:var(--drop-ink);
-  font-size:14px;
+  font-size:13.5px;
   font-weight:500;
 }
 .err-pill.show{display:block}
 
 /* 3. Massive Test Datasets Strip (160K–220K+ chars) */
 .datasets{
+  flex-shrink:0;
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:14px;
+  gap:12px;
 }
 .ds-btn{
   text-align:left;
-  padding:20px 22px;
+  padding:14px 18px;
   border-radius:var(--r-lg);
   background:var(--l2);
   color:var(--ink);
   cursor:pointer;
   display:flex;
   flex-direction:column;
-  gap:8px;
+  gap:4px;
   transition:background .16s ease, transform .14s ease;
 }
-.ds-btn:hover{background:var(--l3);transform:translateY(-2px)}
+.ds-btn:hover{background:var(--l3);transform:translateY(-1px)}
 .ds-btn.active{background:var(--l4)}
 .ds-size{
   font-family:var(--mono);
-  font-size:13px;
+  font-size:12px;
   font-weight:600;
   color:var(--ice);
 }
 .ds-name{
-  font-size:16px;
+  font-size:15px;
   font-weight:700;
   letter-spacing:-0.015em;
 }
 
 .running .tok-new{opacity:.55}
 
+/* Custom subtle Space Gray scrollbars inside inner panes */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--l4);border-radius:999px}
+
 @media (max-width:1020px){
+  html,body{height:auto;overflow:auto}
+  .shell{height:auto;overflow:visible}
+  .monolith{overflow:visible}
   .golden-grid{grid-template-columns:1fr}
   .datasets{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:640px){
-  .shell{padding:16px}
-  .monolith{padding:18px;border-radius:26px}
-  .composer{flex-wrap:wrap;border-radius:26px;padding:12px}
+  .shell{padding:12px}
+  .monolith{padding:14px;border-radius:24px}
+  .composer{flex-wrap:wrap;border-radius:24px;padding:10px}
   .btn-hero{width:100%}
   .datasets{grid-template-columns:1fr}
 }
