@@ -673,6 +673,19 @@ async def root():
     )
 
 
+@app.get("/architecture", response_class=HTMLResponse)
+async def architecture_page():
+    from statefold.server.architecture import ARCHITECTURE_HTML
+    return HTMLResponse(
+        ARCHITECTURE_HTML,
+        headers={
+            "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma": "no-cache",
+            "Expires": "0",
+        },
+    )
+
+
 @app.get("/health")
 async def health():
     return {

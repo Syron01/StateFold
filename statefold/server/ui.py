@@ -528,6 +528,7 @@ html,body{
     </nav>
 
     <div class="top-right">
+      <a class="export-btn" href="/architecture" target="_blank" rel="noopener" id="archBtn" style="height:46px;padding:0 16px;font-size:14px">AI MİMARİSİ ↗</a>
       <div class="lang-switch">
         <button class="lang-btn active" data-lang="tr">TR</button>
         <button class="lang-btn" data-lang="en">EN</button>
@@ -864,6 +865,7 @@ function setLang(l) {
   document.getElementById('kUsdLbl').textContent = lang === 'tr' ? 'BULUT TASARRUFU' : 'CLOUD $ SAVED';
   document.getElementById('kLedLbl').textContent = lang === 'tr' ? 'SQLITE DEFTER' : 'SQLITE LEDGER';
   document.getElementById('exportBtn').textContent = lang === 'tr' ? 'JSON DIŞA AKTAR' : 'EXPORT JSON';
+  document.getElementById('archBtn').textContent = lang === 'tr' ? 'AI MİMARİSİ ↗' : 'HOW AI WORKS ↗';
   renderPresets();
 }
 
